@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Agent Quit. The Student Made the Top 10%. · TDS open design meeting · 30 Nov 2026</title>
+<meta name="description" content="The day after the Tools in Data Science exam, a student whose agent quit mid-exam asked if she had learned anything. She was in the top 10%. A 108-minute postmortem on what marks can and cannot see, and on a course team under examination.">
+<meta property="og:title" content="The Agent Quit. The Student Made the Top 10%.">
+<meta property="og:description" content="TDS open design meeting, 30 Nov 2026: practice that predicted marks, three ways to share the wheel with an agent, two deadline changes, 700 ms that didn't match a student's lag, and what the faculty said after the instructor left.">
+<meta property="og:image" content="https://talks.s-anand.net/2026-11-30-tds-ideation/comic-strip.avif">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f6f3ea'/%3E%3Cpath d='M14 34l10 10 26-26' fill='none' stroke='%23b3261e' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&amp;family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;family=JetBrains+Mono:wght@500;700&amp;family=Caveat:wght@600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script>
+  (() => {
+    let t = null;
+    try { t = localStorage.getItem("tds-ideation-8-theme"); } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+/* =========================================================
+   Design note: an answer booklet, marked twice. Ruled paper,
+   a red margin line and an examiner's red pen; blue ink for
+   what students said. This time the red pen also marks the
+   course team. Slate bands for the moments after the
+   instructor left the call.
+   ========================================================= */
+:root {
+  --paper: #f6f3ea; --paper2: #ece6d6; --card: #fffdf7; --ink: #17181c; --muted: #4c4d55; --line: #d8d1c0; --rule: #c9d6ea;
+  --red: #b3261e; --red-soft: #f8ddd9; --blue: #1f4e9c; --blue-soft: #dde6f6; --green: #1f6b45; --green-soft: #d8ede1;
+  --amber: #855400; --amber-soft: #f5e5bf; --plum: #6a3a8c; --plum-soft: #ece0f4; --link: #1f4e9c;
+  --slate: #1b2130; --slate2: #262e40; --on-slate: #eef0f4; --slate-muted: #b9c0cf; --slate-link: #ffd27a; --slate-line: #3a4458; --glow: #ffd27a;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-body: "Literata", Georgia, serif;
+  --font-ui: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-pen: "Caveat", "Comic Sans MS", cursive;
+  --measure: 700px; --pad: 1.4rem; --dock-w: 400px;
+  --shadow: 0 14px 40px rgba(30, 25, 10, .15);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #131418; --paper2: #1d1f25; --card: #1f2128; --ink: #eeece6; --muted: #bcbcc4; --line: #3a3c45; --rule: #262c38;
+    --red: #ff8f84; --red-soft: #3d1f1d; --blue: #9dbdff; --blue-soft: #1d2840; --green: #7fd6a6; --green-soft: #183126;
+    --amber: #f2c45a; --amber-soft: #3a2e12; --plum: #d6b0f2; --plum-soft: #2f2240; --link: #a9c6ff; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #131418; --paper2: #1d1f25; --card: #1f2128; --ink: #eeece6; --muted: #bcbcc4; --line: #3a3c45; --rule: #262c38;
+  --red: #ff8f84; --red-soft: #3d1f1d; --blue: #9dbdff; --blue-soft: #1d2840; --green: #7fd6a6; --green-soft: #183126;
+  --amber: #f2c45a; --amber-soft: #3a2e12; --plum: #d6b0f2; --plum-soft: #2f2240; --link: #a9c6ff; color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+body { font: 400 20px/1.7 var(--font-body); background: var(--paper); color: var(--ink); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; border-radius: 3px; }
+.slate :focus-visible, .dock :focus-visible { outline-color: var(--glow); }
+button { font: inherit; cursor: pointer; color: inherit; }
+img, svg, video { max-width: 100%; display: block; }
+b, strong { font-weight: 700; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -3rem; z-index: 1000; background: var(--ink); color: var(--paper); padding: .5rem 1rem; border-radius: 6px; font: 700 .9rem var(--font-ui); }
+.skip:focus { top: 1rem; }
+#progress { position: fixed; top: 0; left: 0; height: 4px; background: var(--red); z-index: 950; width: 0; }
+
+/* ---------- top bar + hero: ruled answer-sheet ---------- */
+.topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: .8rem 1.2rem; font: 700 .8rem var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.topbar a { color: var(--ink); text-decoration: none; }
+.icon-btn { background: var(--card); border: 1px solid var(--line); color: var(--ink); width: 2.6rem; height: 2.6rem; border-radius: 50%; display: inline-grid; place-items: center; font-size: 1.05rem; }
+.icon-btn:hover { border-color: var(--ink); }
+.hero { position: relative; padding: 5rem var(--pad) 3.2rem; overflow: hidden; border-bottom: 1px solid var(--line);
+  background: repeating-linear-gradient(to bottom, transparent 0 2.1rem, var(--rule) 2.1rem calc(2.1rem + 1px)), var(--paper); }
+.hero::before { content: ""; position: absolute; top: 0; bottom: 0; left: max(1.2rem, calc(50% - 640px)); width: 2px; background: var(--red); opacity: .55; }
+.hero-grid { position: relative; max-width: 1220px; margin: 0 auto; display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem; align-items: center; padding-left: 1.2rem; }
+.kicker { font: 700 .82rem var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--red); margin-bottom: 1rem; }
+.hero h1 { font: 400 clamp(2.8rem, 6.4vw, 5.2rem)/.98 var(--font-display); letter-spacing: -.01em; margin-bottom: 1.3rem; }
+.hero h1 em { font-style: italic; color: var(--red); display: block; }
+.dek { font-size: 1.2rem; line-height: 1.6; color: var(--ink); max-width: 37rem; margin-bottom: 1.3rem; background: color-mix(in srgb, var(--paper) 82%, transparent); }
+.meta { font: .95rem/1.6 var(--font-ui); color: var(--muted); margin-bottom: 1.4rem; max-width: 38rem; background: color-mix(in srgb, var(--paper) 82%, transparent); }
+.btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+.btn { display: inline-flex; align-items: center; gap: .45rem; padding: .7rem 1.15rem; border-radius: 999px; font: 700 .95rem var(--font-ui); text-decoration: none; border: 1.5px solid var(--ink); color: var(--ink); background: var(--card); min-height: 2.9rem; }
+.btn:hover { background: var(--paper2); text-decoration: none; }
+.btn.primary { background: var(--red); color: #fff; border-color: var(--red); }
+:root[data-theme="dark"] .btn.primary { color: #1a0d0b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { color: #1a0d0b; } }
+.btn.primary:hover { filter: brightness(1.08); background: var(--red); }
+.hero-fig { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: .8rem; box-shadow: var(--shadow); transform: rotate(1.2deg); }
+.hero-fig a { display: block; cursor: zoom-in; }
+.hero-fig img { width: 100%; height: auto; }
+.hero-fig figcaption { font: .88rem/1.5 var(--font-ui); color: #44454c; margin-top: .6rem; }
+.pen { font: 600 1.35rem/1.15 var(--font-pen); color: var(--red); }
+.hero-fig .pen { color: #b3261e; }
+.hero-fig a.ts { background: #dde6f6; color: #1f4e9c; border-color: #9fb3d9; }
+.hero-fig a.ts:hover, .hero-fig a.ts:focus-visible { background: #1f4e9c; color: #fff; }
+
+/* ---------- how to read ---------- */
+.howto { max-width: 1220px; margin: 0 auto; padding: 2.4rem var(--pad) 1.2rem; display: grid; grid-template-columns: 1fr 1.7fr; gap: 2rem; align-items: start; }
+.howto h2 { font: 400 1.8rem/1.15 var(--font-display); margin-bottom: .4rem; }
+.howto p { font: 1.02rem/1.6 var(--font-ui); color: var(--muted); }
+.legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; list-style: none; }
+.legend li { font: .92rem/1.45 var(--font-ui); color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .65rem .8rem; }
+.legend li .ev { margin-bottom: .3rem; }
+.ev { display: inline-flex; align-items: center; gap: .35rem; font: 700 .74rem/1 var(--font-ui); letter-spacing: .05em; text-transform: uppercase; padding: .34rem .55rem; border-radius: 999px; border: 1px solid; white-space: nowrap; vertical-align: middle; }
+.ev::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: currentColor; }
+.ev-rec { color: var(--blue); background: var(--blue-soft); }
+.ev-data { color: var(--green); background: var(--green-soft); }
+.ev-sec { color: var(--amber); background: var(--amber-soft); }
+.ev-said { color: var(--plum); background: var(--plum-soft); }
+.ev-toy { color: var(--muted); background: var(--paper2); border-style: dashed; }
+.ev-toy::before { border-radius: 2px; }
+
+/* ---------- room: story + dock ---------- */
+.room { display: flex; align-items: flex-start; max-width: 1680px; margin: 0 auto; }
+.story { flex: 1 1 auto; min-width: 0; padding: 0 var(--pad) 2rem; }
+.chap { max-width: var(--measure); margin: 0 auto; padding: 3.8rem 0 1.4rem; scroll-margin-top: 1rem; }
+.chap + .chap { border-top: 1px solid var(--line); }
+.act { font: 700 .8rem var(--font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--red); margin-bottom: .7rem; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.chap h2 { font: 400 clamp(2.1rem, 4vw, 2.9rem)/1.08 var(--font-display); margin-bottom: 1.2rem; }
+.chap h2 em { color: var(--red); }
+.chap > p { margin-bottom: 1.15rem; }
+.chap h3 { font: 700 1.15rem/1.3 var(--font-ui); margin: 2rem 0 .6rem; }
+.chap.is-now h2::after { content: " ▶"; font-size: .45em; vertical-align: middle; color: var(--red); }
+a.ts { display: inline-flex; align-items: center; gap: .15rem; font: 700 .8rem/1 var(--font-mono); padding: .26rem .45rem .24rem .32rem; border-radius: 5px; background: var(--blue-soft); color: var(--blue); text-decoration: none; border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent); vertical-align: .1em; white-space: nowrap; }
+a.ts:hover, a.ts:focus-visible { background: var(--blue); color: var(--paper); }
+a.ts .bi { font-size: .85rem; }
+a.ts.flash { animation: flash 1.1s var(--ease); }
+@keyframes flash { 0%, 40% { box-shadow: 0 0 0 4px var(--glow); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.tip { border-bottom: 2px dotted var(--muted); cursor: help; position: relative; }
+.tip:hover::after, .tip:focus::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + .45rem); transform: translateX(-50%); width: min(280px, 70vw); background: var(--ink); color: var(--paper); font: .9rem/1.45 var(--font-ui); padding: .6rem .75rem; border-radius: 8px; z-index: 30; box-shadow: var(--shadow); white-space: normal; pointer-events: none; }
+
+/* quotes */
+.say { margin: 2rem -3rem; padding: 1.4rem 1.6rem 1.2rem 2rem; border-left: 5px solid var(--blue); background: var(--card); border-radius: 0 12px 12px 0; box-shadow: 0 1px 0 var(--line); }
+.say p { font: italic 400 1.5rem/1.4 var(--font-body); margin-bottom: .6rem; }
+.say cite { font: 700 .92rem var(--font-ui); font-style: normal; color: var(--muted); display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.say.staff { border-left-color: var(--red); }
+.say.big p { font: 400 clamp(1.9rem, 3.4vw, 2.5rem)/1.18 var(--font-display); font-style: italic; }
+.exch { margin: 1.8rem -3rem; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.3rem; }
+.exch .line { display: grid; grid-template-columns: 7.6rem 1fr; gap: 1rem; padding: .55rem 0; border-bottom: 1px dashed var(--line); }
+.exch .line:last-child { border-bottom: 0; }
+.exch .who { font: 700 .92rem/1.4 var(--font-ui); color: var(--muted); padding-top: .2rem; }
+.exch .who.st { color: var(--blue); }
+.exch .who.fa { color: var(--red); }
+.exch .what { font-size: 1.08rem; line-height: 1.55; }
+.exch .note { font: italic .95rem/1.5 var(--font-ui); color: var(--muted); }
+.qbox { margin: 2rem 0; padding: 1.3rem 1.5rem; border: 2px solid var(--red); border-radius: 14px; background: var(--red-soft); }
+.qbox .lab { font: 700 .8rem var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--red); margin-bottom: .3rem; }
+.qbox p { font: 400 1.6rem/1.25 var(--font-display); margin: 0; color: var(--ink); }
+.note-aside { font: .98rem/1.55 var(--font-ui); color: var(--muted); border-left: 3px solid var(--line); padding: .2rem 0 .2rem 1rem; margin: 0 0 1.2rem; }
+
+/* widgets & figures */
+.widget, .fig { margin: 2.2rem -3rem; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.5rem 1.6rem; box-shadow: var(--shadow); }
+.widget > header, .fig > header { margin-bottom: 1rem; }
+.widget h3, .fig h3 { font: 700 1.2rem/1.3 var(--font-ui); margin: .3rem 0 .3rem; }
+.widget .sub, .fig .sub { font: .98rem/1.5 var(--font-ui); color: var(--muted); }
+.fig figcaption, .widget .cap { font: .92rem/1.5 var(--font-ui); color: var(--muted); margin-top: 1rem; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.chip { font: 700 1rem var(--font-ui); border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: .55rem 1rem; min-height: 2.8rem; }
+.chip:hover { border-color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.go { font: 700 1rem var(--font-ui); background: var(--red); color: #fff; border: 0; border-radius: 999px; padding: .6rem 1.2rem; min-height: 2.8rem; }
+:root[data-theme="dark"] .go { color: #1a0d0b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .go { color: #1a0d0b; } }
+.go:disabled { opacity: .45; cursor: default; }
+.out { font: 1.02rem/1.55 var(--font-ui); margin-top: 1rem; padding: .9rem 1rem; border-radius: 10px; background: var(--paper2); }
+.out b { color: var(--ink); }
+
+/* W1: practice chart */
+.pchart { display: grid; gap: .9rem; margin-top: 1.2rem; }
+.prow { display: grid; grid-template-columns: 8.5rem 1fr 4.6rem; gap: .8rem; align-items: center; font: 1rem var(--font-ui); }
+.prow .lab b { display: block; font-size: 1.02rem; }
+.prow .lab small { color: var(--muted); font-size: .88rem; }
+.ptrack { position: relative; height: 2.4rem; background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 10%); border-radius: 6px; }
+.piqr { position: absolute; top: .55rem; bottom: .55rem; background: color-mix(in srgb, var(--green) 26%, transparent); border: 1.5px solid var(--green); border-radius: 4px; transition: left .7s var(--ease), width .7s var(--ease); }
+.pmed { position: absolute; top: .1rem; bottom: .1rem; width: 5px; margin-left: -2.5px; background: var(--ink); border-radius: 2px; transition: left .7s var(--ease); }
+.pval { font: 700 1.15rem var(--font-mono); text-align: right; }
+.pchart.hidden .piqr { width: 0 !important; }
+.pchart.hidden .pmed { left: 0 !important; opacity: 0; }
+.pchart.hidden .pval { color: transparent; }
+.paxis { display: grid; grid-template-columns: 8.5rem 1fr 4.6rem; gap: .8rem; font: .85rem var(--font-mono); color: var(--muted); }
+.paxis .ticks { display: flex; justify-content: space-between; }
+.pkey { font: .9rem/1.5 var(--font-ui); color: var(--muted); display: flex; gap: 1.2rem; flex-wrap: wrap; margin-top: .6rem; }
+.pkey i { display: inline-block; vertical-align: middle; margin-right: .3rem; }
+.pkey .k-med { width: 5px; height: 1.1rem; background: var(--ink); }
+.pkey .k-iqr { width: 1.6rem; height: .8rem; background: color-mix(in srgb, var(--green) 26%, transparent); border: 1.5px solid var(--green); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: 1.6rem -3rem; }
+.stat { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--green); border-radius: 12px; padding: 1rem 1.1rem; }
+.stat .n { font: 400 2.4rem/1 var(--font-display); margin-bottom: .35rem; }
+.stat p { font: .95rem/1.45 var(--font-ui); color: var(--muted); }
+.stat.warn { border-top-color: var(--red); }
+.stat.sec { border-top-color: var(--amber); }
+
+/* decomposition bars */
+.decomp { display: grid; gap: 1rem; }
+.drow { display: grid; grid-template-columns: 11rem 1fr; gap: .8rem; align-items: center; font: .98rem/1.35 var(--font-ui); }
+.dbars { display: grid; gap: .3rem; }
+.dbar { position: relative; height: 1.7rem; }
+.dbar::before { content: ""; position: absolute; left: 30%; top: -.2rem; bottom: -.2rem; width: 1.5px; background: var(--muted); opacity: .6; }
+.dbar span { position: absolute; top: 0; bottom: 0; border-radius: 3px; display: flex; align-items: center; font: 700 .85rem var(--font-mono); white-space: nowrap; }
+.dbar .up { background: var(--green); color: #fff; justify-content: flex-end; padding-right: .35rem; }
+.dbar .down { background: var(--red); color: #fff; justify-content: flex-start; padding-left: .35rem; }
+:root[data-theme="dark"] .dbar .up, :root[data-theme="dark"] .dbar .down { color: #111; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dbar .up, :root:not([data-theme="light"]) .dbar .down { color: #111; } }
+.dbar .tag { position: absolute; top: .15rem; font: 700 .8rem var(--font-ui); color: var(--muted); white-space: nowrap; }
+.dkey { display: flex; gap: 1.2rem; flex-wrap: wrap; font: .9rem var(--font-ui); color: var(--muted); margin-bottom: .8rem; }
+
+/* W2: handoff */
+.lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin-top: 1rem; }
+.lane { border: 1.5px solid var(--line); border-radius: 12px; padding: .9rem; background: var(--paper); display: flex; flex-direction: column; gap: .55rem; }
+.lane h4 { font: 700 1.02rem/1.3 var(--font-ui); }
+.lane .who-note { font: .88rem/1.4 var(--font-ui); color: var(--muted); }
+.role { display: grid; grid-template-columns: 5.2rem 1fr; gap: .4rem; align-items: center; font: .92rem/1.35 var(--font-ui); padding: .4rem .5rem; border-radius: 8px; background: var(--card); border: 1px solid var(--line); }
+.role .k { font: 700 .74rem var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.role.h { border-left: 4px solid var(--blue); }
+.role.a { border-left: 4px solid var(--green); }
+.lanes.quit .role.a.q { border-left-color: var(--red); background: var(--red-soft); text-decoration: line-through; text-decoration-color: var(--red); }
+.lane .after { font: .95rem/1.45 var(--font-ui); border-top: 1px dashed var(--line); padding-top: .55rem; min-height: 5.5rem; }
+.lanes:not(.quit) .after .q-txt, .lanes.quit .after .ok-txt { display: none; }
+
+/* ledger (score vs story) */
+.ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 1rem 0 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.ledger > div { padding: 1rem 1.1rem; }
+.ledger .l { background: var(--paper2); }
+.ledger h4 { font: 700 .8rem var(--font-ui); letter-spacing: .12em; text-transform: uppercase; margin-bottom: .5rem; }
+.ledger .l h4 { color: var(--green); } .ledger .r h4 { color: var(--blue); }
+.ledger .big { font: 400 2.6rem/1 var(--font-display); margin: .2rem 0 .3rem; }
+.ledger ul { list-style: none; font: 1rem/1.5 var(--font-ui); }
+.ledger li { margin-bottom: .35rem; }
+.evgrid { width: 100%; border-collapse: collapse; margin-top: 1.2rem; font: .98rem/1.4 var(--font-ui); }
+.evgrid th, .evgrid td { border-bottom: 1px solid var(--line); padding: .55rem .5rem; text-align: left; vertical-align: top; }
+.evgrid th { font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.evgrid td.y { color: var(--green); font-weight: 700; } .evgrid td.p { color: var(--amber); font-weight: 700; } .evgrid td.n { color: var(--red); font-weight: 700; }
+
+/* W3: clocks */
+.clock-tl { position: relative; margin: 1.4rem 0 .4rem; }
+.tl-row { display: grid; grid-template-columns: 7.5rem 1fr; gap: .8rem; align-items: center; margin-bottom: 1rem; }
+.tl-row .nm { font: 700 .98rem/1.3 var(--font-ui); }
+.tl-row .nm small { display: block; font-weight: 400; color: var(--muted); font-size: .85rem; }
+.tl-track { position: relative; height: 3.4rem; border-radius: 8px; background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc(100% / 6)); border: 1px solid var(--line); }
+.tl-seg { position: absolute; top: .45rem; height: 1rem; border-radius: 4px; transition: width .6s var(--ease), left .6s var(--ease); }
+.tl-seg.believed { background: repeating-linear-gradient(45deg, var(--blue) 0 4px, color-mix(in srgb, var(--blue) 40%, transparent) 4px 8px); }
+.tl-seg.real { top: auto; bottom: .45rem; background: var(--ink); }
+.tl-lab { position: absolute; font: 700 .78rem var(--font-mono); white-space: nowrap; }
+.tl-axis { display: grid; grid-template-columns: 7.5rem 1fr; gap: .8rem; font: .85rem var(--font-mono); color: var(--muted); }
+.tl-axis .ticks { display: flex; justify-content: space-between; }
+.tl-key { display: flex; gap: 1.2rem; flex-wrap: wrap; font: .9rem var(--font-ui); color: var(--muted); margin-top: .4rem; }
+.tl-key i { display: inline-block; width: 1.6rem; height: .7rem; border-radius: 3px; vertical-align: middle; margin-right: .3rem; }
+.tl-key .k-b { background: repeating-linear-gradient(45deg, var(--blue) 0 4px, color-mix(in srgb, var(--blue) 40%, transparent) 4px 8px); }
+.tl-key .k-r { background: var(--ink); }
+.verdicts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin: 1.6rem -3rem; }
+.verdict { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; font: .98rem/1.5 var(--font-ui); }
+.verdict h4 { font: 700 .8rem var(--font-ui); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .45rem; }
+.verdict.v1 { border-top: 4px solid var(--red); } .verdict.v1 h4 { color: var(--red); }
+.verdict.v2 { border-top: 4px solid var(--amber); } .verdict.v2 h4 { color: var(--amber); }
+.verdict.v3 { border-top: 4px solid var(--plum); } .verdict.v3 h4 { color: var(--plum); }
+.verdict.v4 { border-top: 4px solid var(--green); } .verdict.v4 h4 { color: var(--green); }
+.verdict ul { margin-left: 1.1rem; } .verdict li { margin-bottom: .3rem; }
+
+/* latency stack */
+.lat { display: grid; gap: .45rem; margin-top: .6rem; }
+.lat-row { display: grid; grid-template-columns: 12.5rem 1fr; gap: .8rem; align-items: center; font: .95rem/1.35 var(--font-ui); }
+.lat-row .bar { height: 1.5rem; border-radius: 4px; background: repeating-linear-gradient(45deg, var(--muted) 0 3px, transparent 3px 8px); border: 1.5px solid var(--muted); opacity: .85; }
+.lat-row .bar.meas { background: var(--green); border-color: var(--green); opacity: 1; }
+.lat-row small { color: var(--muted); display: block; font-size: .84rem; }
+
+/* chat lines */
+.chatbox { margin: 1.8rem -3rem; background: var(--plum-soft); border-radius: 14px; padding: 1rem 1.2rem; display: grid; gap: .6rem; }
+.chatbox .hd { font: 700 .8rem var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--plum); }
+.chatbox .m { background: var(--card); border-radius: 10px 10px 10px 2px; padding: .6rem .85rem; font: 1rem/1.5 var(--font-ui); max-width: 40rem; }
+.chatbox .m b { color: var(--plum); margin-right: .35rem; }
+
+/* full-width slate bands within the story column */
+.slate { background: var(--slate); color: var(--on-slate); color-scheme: dark; }
+.slate a { color: var(--slate-link); }
+.chap.slate-head { max-width: none; margin: 2rem calc(-1 * var(--pad)) 0; padding: 4rem var(--pad) 2.5rem; border-top: 0; }
+.chap.slate-head > * { max-width: var(--measure); margin-left: auto; margin-right: auto; }
+.chap.slate-head h2 { color: #fff; }
+.chap.slate-head h2 em { color: var(--glow); }
+.chap.slate-head .act { color: var(--glow); }
+.chap.slate-head > p { color: #dfe3ea; }
+.chap.slate-head b { color: #fff; }
+.chap.slate-head .say { background: var(--slate2); border-left-color: var(--glow); box-shadow: none; }
+.chap.slate-head .say p { color: #fff; }
+.chap.slate-head .say cite { color: var(--slate-muted); }
+.chap.slate-head a.ts { background: #2f3a52; color: #ffe2a3; border-color: #56627c; }
+.chap.slate-head a.ts:hover, .chap.slate-head a.ts:focus-visible { background: var(--glow); color: #1b1606; }
+.chap.slate-head .ev-rec { color: #b6cdff; background: #24324f; }
+.clockface { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin: 1.4rem auto; }
+.clockface div { background: var(--slate2); border: 1px solid var(--slate-line); border-radius: 12px; padding: .9rem 1rem; font: .95rem/1.45 var(--font-ui); color: var(--slate-muted); }
+.clockface b { display: block; font: 700 1.3rem var(--font-mono); color: var(--glow); margin-bottom: .2rem; }
+
+/* comic band (wide, inside the story column) */
+.chap.wide { max-width: 1120px; }
+.comic-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.8rem; align-items: start; }
+.comic-grid > a { display: block; cursor: zoom-in; border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); background: #fff; }
+.comic-grid img { width: 100%; height: auto; }
+.fixes { list-style: none; display: grid; gap: .6rem; }
+.fixes li { display: grid; grid-template-columns: 3.4rem 1fr; gap: .7rem; font: .98rem/1.5 var(--font-ui); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .75rem .9rem; color: var(--muted); }
+.fixes li b { color: var(--ink); }
+.fixes .pn { font: 600 1.35rem/1 var(--font-pen); color: var(--red); border: 2px solid var(--red); border-radius: 50%; width: 3rem; height: 3rem; display: grid; place-items: center; transform: rotate(-6deg); }
+.fixes s { color: var(--muted); }
+
+/* friction table */
+.ftable { width: 100%; border-collapse: collapse; font: .96rem/1.45 var(--font-ui); }
+.ftable th, .ftable td { text-align: left; vertical-align: top; padding: .6rem .55rem; border-bottom: 1px solid var(--line); }
+.ftable th { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ftable td:first-child { font-weight: 700; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: 1.6rem -3rem; }
+.three > div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; font: .98rem/1.5 var(--font-ui); }
+.three h4 { font: 400 1.6rem/1.1 var(--font-display); margin-bottom: .4rem; }
+.three .k { font: 700 .78rem var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: .6rem 0 .2rem; }
+.three > div:nth-child(1) { border-top: 4px solid var(--green); }
+.three > div:nth-child(2) { border-top: 4px solid var(--blue); }
+.three > div:nth-child(3) { border-top: 4px solid var(--red); }
+
+/* ---------- dock (one persistent player) ---------- */
+.dock { flex: 0 0 var(--dock-w); position: sticky; top: .8rem; align-self: flex-start; margin: .8rem var(--pad) 0 0; background: var(--slate); color: var(--on-slate); border-radius: 16px; padding: .8rem; display: flex; flex-direction: column; gap: .6rem; max-height: calc(100vh - 1.6rem); box-shadow: var(--shadow); transition: flex-basis .45s var(--ease); z-index: 40; color-scheme: dark; scrollbar-color: var(--slate-line) transparent; }
+body.watch .dock { flex-basis: 56%; }
+.dock a { color: var(--slate-link); }
+.dock-head { display: flex; justify-content: space-between; gap: .5rem; font: .74rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--slate-muted); }
+.dock-head b { color: var(--on-slate); }
+.dock-head, .now, .dock-ctrls { flex: none; }
+.vwrap { position: relative; background: #000; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; flex: none; }
+.vwrap video { width: 100%; height: 100%; }
+.resume { position: absolute; inset: auto 0 3.2rem 0; display: none; justify-content: center; }
+.resume.show { display: flex; }
+.resume button { background: var(--glow); color: #1b1606; border: 0; border-radius: 999px; padding: .55rem 1.1rem; font: 700 .95rem var(--font-ui); display: inline-flex; gap: .3rem; align-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+.fallback-note { display: none; font: .85rem/1.4 var(--font-ui); color: var(--slate-muted); }
+.dock.audio-mode .fallback-note { display: block; }
+.dock audio { width: 100%; display: none; }
+.dock.audio-mode audio { display: block; }
+.dock.audio-mode .vwrap { display: none; }
+.now { font: .92rem/1.4 var(--font-ui); color: var(--on-slate); min-height: 2.4rem; }
+.now .t { font: 700 .88rem var(--font-mono); color: var(--glow); margin-right: .45rem; }
+.now .in-story { display: block; font-size: .85rem; color: var(--slate-muted); }
+.dock-ctrls { display: flex; flex-wrap: wrap; gap: .4rem; }
+.dbtn { display: inline-flex; align-items: center; gap: .35rem; background: var(--slate2); border: 1px solid var(--slate-line); color: var(--on-slate); border-radius: 999px; padding: .45rem .75rem; font: 700 .84rem var(--font-ui); text-decoration: none; min-height: 2.4rem; }
+.dbtn:hover { background: #333d53; }
+.dock a.dbtn { color: var(--on-slate); }
+.dbtn[aria-pressed="true"] { background: var(--glow); color: #1b1606; border-color: var(--glow); }
+.dbtn select { background: transparent; color: inherit; border: 0; font: inherit; }
+.dbtn select option { color: #111; }
+.chapters { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.chapters summary { font: 700 .76rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--slate-muted); cursor: pointer; padding: .2rem 0; }
+.chapters ol { list-style: none; overflow-y: auto; flex: 1 1 auto; min-height: 0; max-height: 42vh; padding-right: .2rem; scrollbar-width: thin; }
+body.watch .chapters ol { max-height: none; }
+.dock .chapters li a { display: grid; grid-template-columns: 3.4rem 1fr; gap: .4rem; padding: .32rem .4rem; border-radius: 6px; font: .9rem/1.35 var(--font-ui); color: var(--on-slate); text-decoration: none; }
+.dock .chapters li a:hover { background: var(--slate2); }
+.dock .chapters li a .ct { font: .8rem var(--font-mono); color: var(--slate-muted); }
+.dock .chapters li a.is-now { background: var(--on-slate); color: var(--slate); }
+.dock .chapters li a.is-now .ct { color: var(--slate); }
+.dock .chapters li a.in-view { box-shadow: inset 3px 0 0 var(--glow); }
+.dock .chapters li a.is-target { background: var(--slate2); outline: 1px solid var(--glow); }
+.chapters li.sep { font: 700 .74rem var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--glow); padding: .65rem .4rem .2rem; }
+.dock .dock-min { display: none; }
+
+/* ---------- bands after the room ---------- */
+.band { width: 100vw; margin-left: calc(50% - 50vw); padding: 4rem var(--pad); margin-bottom: 0; }
+.band-inner { max-width: 1220px; margin: 0 auto; }
+.band h2 { font: 400 clamp(2.1rem, 4vw, 2.9rem)/1.1 var(--font-display); margin-bottom: .6rem; }
+.band .lede { max-width: 46rem; margin-bottom: 1.6rem; font-size: 1.08rem; }
+.takeaways { background: var(--slate); color: var(--on-slate); color-scheme: dark; }
+.takeaways h2 { color: #fff; }
+.takeaways .lede { color: var(--slate-muted); }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.card { background: var(--slate2); border: 1px solid var(--slate-line); border-radius: 14px; padding: 1.3rem 1.3rem 1.2rem; }
+.card .n { font: 600 2rem/1 var(--font-pen); color: var(--glow); margin-bottom: .4rem; }
+.card h3 { font: 700 1.12rem/1.35 var(--font-ui); color: #fff; margin-bottom: .45rem; }
+.card p { font-size: 1rem; line-height: 1.55; color: #dfe3ea; }
+.card a { color: var(--slate-link); }
+.after { max-width: 1220px; margin: 0 auto; padding: 3.5rem var(--pad) 2rem; }
+.after > h2 { font: 400 2rem var(--font-display); margin: 0 0 1rem; }
+.series { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin-bottom: 3rem; }
+.series a { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .85rem .95rem; font: 700 1rem/1.35 var(--font-ui); color: var(--ink); text-decoration: none; }
+.series a small { display: block; font-weight: 400; font-size: .85rem; color: var(--muted); margin-bottom: .2rem; }
+.series a:hover { border-color: var(--ink); }
+.series a.here { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.series a.here small { color: var(--paper2); }
+.sources { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; font: .98rem/1.6 var(--font-ui); color: var(--muted); }
+.sources h3 { font: 700 1.05rem var(--font-ui); color: var(--ink); margin: 1rem 0 .4rem; }
+.sources ul { margin-left: 1.1rem; }
+.sources li { margin-bottom: .5rem; }
+.foot { max-width: 1220px; margin: 0 auto; padding: 1.5rem var(--pad) 6.5rem; border-top: 1px solid var(--line); font: .95rem/1.6 var(--font-ui); color: var(--muted); }
+
+/* ---------- jump nav ---------- */
+.jump-backdrop { position: fixed; inset: 0; background: rgba(15, 12, 6, .35); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 850; }
+.jump-backdrop.open { opacity: 1; pointer-events: auto; }
+.jump { position: fixed; left: 50%; bottom: .9rem; transform: translateX(-50%); z-index: 900; display: flex; align-items: center; gap: .2rem; background: var(--ink); color: var(--paper); border-radius: 999px; padding: .3rem; box-shadow: 0 10px 30px rgba(0,0,0,.25), 0 0 0 1px rgba(255,255,255,.14); transition: opacity .25s, transform .25s; max-width: calc(100vw - 1.4rem); }
+.jump.on-hero { opacity: 0; pointer-events: none; transform: translate(-50%, 1rem); }
+.jump > button { background: none; border: 0; color: var(--paper); border-radius: 999px; padding: .5rem .75rem; font: 700 .92rem var(--font-ui); display: inline-flex; align-items: center; gap: .35rem; min-width: 2.6rem; min-height: 2.6rem; justify-content: center; }
+.jump > button:hover:not(:disabled) { background: rgba(127,127,127,.25); }
+.jump > button:disabled { opacity: .35; cursor: default; }
+.jump-cur { max-width: 16rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jump-menu { position: absolute; bottom: calc(100% + .6rem); left: 50%; transform: translateX(-50%); width: min(760px, calc(100vw - 1.4rem)); max-height: 70vh; overflow-y: auto; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: .9rem; box-shadow: var(--shadow); display: none; text-align: left; }
+.jump-menu.open { display: block; }
+.jm-group { font: 700 .76rem var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--red); margin: .6rem 0 .35rem; }
+.jm-group:first-child { margin-top: 0; }
+.jump-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.jump-grid a { display: block; padding: .55rem .65rem; border-radius: 8px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); font: 700 .92rem/1.3 var(--font-ui); }
+.jump-grid a small { display: block; font: 400 .82rem/1.3 var(--font-ui); color: var(--muted); margin-top: .15rem; }
+.jump-grid a:hover, .jump-grid a.is-cur { border-color: var(--red); background: var(--red-soft); }
+
+/* ---------- dialogs ---------- */
+dialog { border: 0; padding: 0; background: transparent; color: var(--ink); max-width: 100vw; max-height: 100vh; }
+dialog::backdrop { background: rgba(15, 12, 6, .62); }
+.pop { width: min(860px, calc(100vw - 1.4rem)); height: min(88vh, 1000px); margin: auto; background: var(--card); border-radius: 14px; overflow: hidden; }
+.pop[open] { display: flex; flex-direction: column; }
+.pop-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .9rem 1.2rem; border-bottom: 1px solid var(--line); }
+.pop-head h2 { font: 400 1.6rem var(--font-display); }
+.close-x { background: var(--paper2); border: 1px solid var(--line); border-radius: 999px; padding: .45rem .9rem; font: 700 .92rem var(--font-ui); min-height: 2.6rem; }
+.pop-search { display: none; gap: .6rem; align-items: center; padding: .6rem 1.2rem; border-bottom: 1px solid var(--line); font: .92rem var(--font-ui); color: var(--muted); }
+.pop-search.on { display: flex; }
+.pop-search input { flex: 1; font: 1rem var(--font-ui); padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); }
+#pop-body { overflow-y: auto; padding: 1rem 1.3rem 2rem; font-size: 1.02rem; line-height: 1.6; }
+#pop-body p, #pop-body ul, #pop-body ol, #pop-body blockquote { margin: 0 0 .8rem; }
+#pop-body ul, #pop-body ol { margin-left: 1.4rem; }
+#pop-body li { margin-bottom: .3rem; }
+#pop-body h2, #pop-body h3 { font: 700 1.1rem var(--font-ui); margin: 1.2rem 0 .5rem; }
+#pop-body .intro { font: .95rem/1.5 var(--font-ui); color: var(--muted); background: var(--paper2); padding: .7rem .9rem; border-radius: 8px; }
+#pop-body .hide { display: none; }
+#pop-body mark { background: var(--amber-soft); color: var(--ink); }
+#pop-body hr { border: 0; border-top: 1px solid var(--line); margin: 1rem 0; }
+.lightbox { width: 100vw; height: 100vh; margin: 0; background: rgba(15, 12, 6, .94); }
+.lightbox[open] { display: flex; flex-direction: column; }
+.lightbox img { flex: 1 1 auto; min-height: 0; object-fit: contain; margin: 1rem auto 0; max-width: calc(100vw - 2rem); cursor: zoom-out; }
+.lb-bar { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: .8rem 1.2rem; font: .95rem var(--font-ui); color: #eee; }
+.lb-bar a { color: #ffd27a; margin-right: 1rem; }
+.lb-bar button { background: #333; color: #fff; border: 0; border-radius: 999px; padding: .45rem 1rem; font: 700 .9rem var(--font-ui); min-height: 2.4rem; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1320px) { :root { --dock-w: 350px; } .say, .exch, .widget, .fig, .stats, .verdicts, .chatbox, .three { margin-left: -1.2rem; margin-right: -1.2rem; } }
+@media (max-width: 1019px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .hero-fig { max-width: 520px; }
+  .howto { grid-template-columns: 1fr; }
+  .room { display: block; }
+  .dock { position: fixed; right: .7rem; bottom: 4.6rem; top: auto; margin: 0; width: min(56vw, 300px); max-height: none; padding: .45rem; gap: .4rem; z-index: 700; transition: width .4s var(--ease); }
+  .dock .dock-head, .dock .now, .dock .chapters, .dock .dock-ctrls .wide-only { display: none; }
+  .dock .dbtn { padding: .4rem .55rem; font-size: .8rem; flex: 1 1 auto; justify-content: center; }
+  .dock .dock-min { display: inline-flex; }
+  body.dock-collapsed:not(.watch) .dock .vwrap, body.dock-collapsed:not(.watch) .dock audio { display: none; }
+  body.dock-collapsed:not(.watch) .dock { width: auto; }
+  body.dock-collapsed:not(.watch) .dock #share-btn { display: none; }
+  body.watch .dock { left: 0; right: 0; top: 0; bottom: auto; width: auto; border-radius: 0 0 12px 12px; padding: .5rem .6rem .6rem; }
+  body.watch .dock .now { display: block; font-size: .85rem; min-height: 0; }
+  body.watch .dock .now .in-story { display: none; }
+  body.watch .dock .dock-min { display: none; }
+  body.watch { padding-top: var(--dock-h, 0px); }
+  body.watch .chap { scroll-margin-top: calc(var(--dock-h, 0px) + .5rem); }
+  .comic-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  body { font-size: 18px; }
+  .hero h1 { font-size: clamp(2.5rem, 11vw, 3.4rem); }
+  .say, .exch, .widget, .fig, .stats, .verdicts, .chatbox, .three { margin-left: 0; margin-right: 0; }
+  .say { padding: 1.1rem 1.1rem 1rem 1.3rem; } .say p { font-size: 1.3rem; }
+  .widget, .fig { padding: 1.1rem 1rem; }
+  .stats, .verdicts, .three, .lanes, .ledger, .clockface, .sources, .legend { grid-template-columns: 1fr; }
+  .exch .line { grid-template-columns: 1fr; gap: .15rem; }
+  .prow, .paxis { grid-template-columns: 6.2rem 1fr 3.8rem; gap: .5rem; }
+  .drow { grid-template-columns: 1fr; gap: .3rem; }
+  .tl-row, .tl-axis { grid-template-columns: 5.4rem 1fr; gap: .5rem; }
+  .lat-row { grid-template-columns: 1fr; gap: .2rem; }
+  .cards, .series { grid-template-columns: 1fr; }
+  .jump-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jump-cur { max-width: 52vw; }
+  .ftable thead { display: none; }
+  .ftable tr { display: block; border-bottom: 1px solid var(--line); padding: .5rem 0; }
+  .ftable td { display: block; border: 0; padding: .2rem 0; }
+  .ftable td::before { content: attr(data-h); display: block; font: 700 .76rem var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+}
+@media (min-width: 761px) and (max-width: 1100px) { .cards, .series { grid-template-columns: repeat(2, minmax(0, 1fr)); } .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (forced-colors: active) { .ev, .chip, .role, .stat { border: 1px solid CanvasText; } }
+@media print { .dock, .jump, .jump-backdrop, #progress, .topbar { display: none !important; } .room { display: block; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<div id="progress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="../">Talks · S Anand</a>
+  <button class="icon-btn" id="theme-btn" type="button" aria-label="Toggle dark mode"><i class="bi bi-moon-stars" aria-hidden="true"></i></button>
+</header>
+
+<section class="hero" aria-labelledby="title">
+  <div class="hero-grid">
+    <div>
+      <p class="kicker">TDS open design meeting · episode 8 · Monday 30 November 2026</p>
+      <h1 id="title">The agent quit. <em>The student made the top 10%.</em></h1>
+      <p class="dek">The day after the Tools in Data Science exam, a student whose AI agent walked out mid-exam asked if she had learned anything from the course. <b>Her score said yes. Her question said she wasn’t sure.</b> For the next hour and three quarters, students and faculty worked out what a mark can and can’t see, and <b>the course team found itself being examined.</b></p>
+      <p class="meta">Anand S, instructor (until 64:36) · Jayakrishnan Warriem (JK) and Carlton D’Silva, IIT Madras · students Lavanya, Sarang, Preethi, Adwitiya, Susmita, Kartikkumar and others · <a href="https://tds.s-anand.net/">Tools in Data Science</a>, IIT Madras BS in Data Science · 108:26 recording</p>
+      <div class="btns">
+        <a class="btn primary" href="#cold"><i class="bi bi-book" aria-hidden="true"></i> Read the story</a>
+        <a class="btn" href="?view=video" id="hero-watch"><i class="bi bi-play-btn-fill" aria-hidden="true"></i> Watch alongside</a>
+        <a class="btn" href="transcript.md" data-transcript><i class="bi bi-file-text" aria-hidden="true"></i> Transcript</a>
+      </div>
+    </div>
+    <!-- Single-panel comic-strip.avif: AI-generated; provenance kept in prompts.md (private authoring link, not published). -->
+    <figure class="hero-fig">
+      <a href="comic-strip.avif" data-lightbox data-caption="AI-drawn gag panel about the 30 Nov 2026 meeting. The two refusals echo real reports; the cheering examiner is invented."><img src="comic-strip.avif" width="1254" height="1254" alt="Black-and-white cartoon. At the gate of a maze labelled “Exam Arena”, a sweating student is pulled in two directions by two cables. On the left a boxy robot labelled AI #1 folds its arms and says “I can’t help, it’s an exam!”. On the right a helmeted robot labelled AI #2 walks away saying “I’m not going to play the game.” Above the maze wall a beaming professor with a clipboard gives a thumbs-up: “Excellent! This is human-AI collaboration!”"></a>
+      <figcaption><span class="pen">Both refusals happened.</span> One student’s agent said it couldn’t join “any form of malpractice” (meeting chat); Lavanya’s Claude said <q>I’m not going to play the game</q> <a class="ts" href="?t=47:28">47:28</a>. The cheering examiner is the cartoonist’s invention. AI-generated illustration; tap to enlarge.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="howto" aria-labelledby="howto-h">
+  <div>
+    <h2 id="howto-h">Five kinds of evidence</h2>
+    <p>This meeting mixed achievements, grievances and guesses. Each claim below carries a tag for where it comes from. Tap any <a class="ts" href="?t=49:52">49:52</a> to play that moment; the video stays put as you read, and works the same in the <b>Watch alongside</b> view.</p>
+  </div>
+  <ul class="legend">
+    <li><span class="ev ev-rec">Recording</span><br>Said in the meeting. Quotes are checked against the recording’s captions. Times are video times.</li>
+    <li><span class="ev ev-data">Course data</span><br>Recounted for this page from the maze’s own player records: 806 exam accounts and nine practice worlds.</li>
+    <li><span class="ev ev-sec">Secondary analysis</span><br>An AI-assisted analysis of the same logs, run on 29–30 Nov. Reported with its own definitions, not re-derived here.</li>
+    <li><span class="ev ev-said">Meeting chat</span><br>Typed by a participant during the call. One person’s account, not checked or adjudicated.</li>
+    <li><span class="ev ev-toy">Illustration</span><br>Invented numbers, drawings or scenarios that explain a mechanism. Not the real exam.</li>
+  </ul>
+</section>
+
+<div class="room" id="room">
+<main class="story" id="story">
+
+<!-- ===================== OPENING ===================== -->
+<section class="chap" id="cold" data-act="Opening" data-title="Fifteen minutes left">
+  <p class="act">Opening <span class="ev ev-rec">Recording</span></p>
+  <h2>“Am I missing out something <em>from the course?</em>”</h2>
+  <p>Forty-six minutes into the call, Lavanya unmuted to say something that sounded like a confession. <q>Honestly speaking, sir, I don’t know the layout of the maze. I don’t know where what is it. I just had my agents doing it. Zero experience of the maze.</q> <a class="ts" href="?t=46:36">46:36</a></p>
+  <p>The exam the day before, the <span class="tip" tabindex="0" data-tip="Remotely-proctored online exam. This one was a 45-minute shared maze on Sunday 29 Nov 2026, worth 20% of the course.">ROE</span>, had been a maze: 45 minutes, more tasks than anyone could finish, and every AI tool allowed. Lavanya had practised in it with her agents through the week. On the day <b>she wired two of them together: Claude to walk the maze, ChatGPT for any long task</b>, answers handed back and posted <a class="ts" href="?t=47:08">47:08</a>. It worked. Then, with what she remembers as 15 to 20 minutes still on her clock, it stopped.</p>
+
+  <blockquote class="say big">
+    <p>“Claude said suddenly, ‘I’m not going to play the game.’”</p>
+    <cite>— Lavanya, student <a class="ts" href="?t=47:28">47:28</a></cite>
+  </blockquote>
+
+  <p>She’d had her hand up for a while, and waited as others raised lag, deadlines and bugs. When she got the floor back, her question wasn’t about the maze at all.</p>
+
+  <div class="exch" role="group" aria-label="Exchange between Lavanya and Anand">
+    <div class="line"><div class="who st">Lavanya <a class="ts" href="?t=49:32">49:32</a></div><div class="what">All through the practice sessions, I employed the agents, and they were doing things for me. Suddenly, in the final, they ditched me. And I didn’t know anything about the maze. <b>So, am I missing out something from the course?</b></div></div>
+    <div class="line"><div class="who fa">Anand <a class="ts" href="?t=49:52">49:52</a></div><div class="what">So, firstly, Lavanya, <b>despite Claude ditching you, you are in the top 10%.</b> I don’t know, did you know that?</div></div>
+    <div class="line"><div class="who st">Lavanya</div><div class="what">No, sir. I didn’t know that, sir.</div></div>
+    <div class="line"><div class="who fa">JK <a class="ts" href="?t=50:08">50:08</a></div><div class="what">Are you on a Pro plan or a Max plan? … Specifically because I am heavily reliant on Claude. <b>If Claude ditches me, then it’s going to be a big disaster.</b></div></div>
+  </div>
+
+  <p>That’s the whole meeting in two lines. <b>The scoreboard says she excelled. Her question says something was missing.</b> It isn’t a contradiction to be waved away. The exam rewarded <i>orchestration</i>: picking tools, splitting the work, getting answers posted. By that measure she did very well. What it didn’t record is whether she could notice an agent faltering, take the wheel, and carry on alone. <b>She doesn’t know either.</b></p>
+
+  <p>Anand’s answer was thoughtful, not just reassuring <a class="ts" href="?t=50:33">50:33</a>. Taking over <i>before</i> the agent fails, the way another student had, <q>is a sign of heightened awareness</q>. Hers was <q>a forced shift</q>: having handed the agent everything, <q>you did not get enough of an opportunity to up your learning of how to manage the agent while it runs. This was effectively a forced opportunity.</q> <a class="ts" href="?t=51:52">51:52</a> His verdict: <q>Are you missing something out? No, but continue practicing the same.</q></p>
+
+  <p class="note-aside"><span class="ev ev-data">Course data</span> “Top 10%” was the instructor reading raw maze marks live. In the maze’s own records, the top tenth of the 806 exam accounts began at about 83 raw marks. That is a raw standing, not a final grade; moderation was still under way.</p>
+
+  <div class="qbox">
+    <div class="lab">The question this meeting kept circling</div>
+    <p>What happens when the partnership between a student and an agent succeeds on the scoreboard, but fails the student’s own sense of what she learned?</p>
+  </div>
+
+  <p>Lavanya’s question was the quietest of the night, and it ended up as the night’s main topic. The rest of the meeting tested it from both sides: <b>a surprising number about practice</b>, three students who split the work with their agents in three different ways, two deadline changes, a <b>lag that didn’t show in the server logs</b>, a sharp exchange that ended with the instructor leaving, and <b>44 more minutes in which the remaining faculty were asked, in effect, the same question about their own course</b>.</p>
+</section>
+
+<!-- ===================== ACT I ===================== -->
+<section class="chap" id="poll" data-act="I · What practice predicted" data-title="Guess first">
+  <p class="act">Act I · What practice predicted <span class="ev ev-rec">Recording</span> <span class="ev ev-data">Course data</span></p>
+  <h2>Guess first. <em>Everyone in the room did.</em></h2>
+  <p>The meeting had opened with a poll. The exam was designed to answer one question, Anand said: <q>can students orchestrate an agent, possibly even an agent swarm … and score?</q> <a class="ts" href="?t=04:32">04:32</a> Before it there had been <b>nine practice versions of the maze</b> over the week, a first for the course. And <q>the biggest learning for me was everyone accomplished things this week that there’s no way they could have accomplished a week ago. The marks just capture some of that, not all of it.</q> <a class="ts" href="?t=04:44">04:44</a></p>
+  <p>Then the poll <a class="ts" href="?t=05:04">05:04</a>: compare students who entered four or more practice rounds with those who entered none. How much higher was the first group’s score? Preethi said 50%. Susmita said 20 to 27. Hritik said 80, Mayank “90 plus”. When Anand read out the live poll <a class="ts" href="?t=09:38">09:38</a>, it had one vote for no difference, two for 20%, two for 60%, one for 80% and two for more than 80%.</p>
+
+  <div class="widget" id="w-guess" aria-labelledby="w-guess-h">
+    <header>
+      <span class="ev ev-data">Course data · 806 exam accounts</span>
+      <h3 id="w-guess-h">Your turn. Students who entered 4+ practice worlds vs none: how much higher was their median exam mark?</h3>
+      <p class="sub">Pick a guess, then reveal. Marks are raw maze marks from Sunday’s exam; the maze was weighted at 250.</p>
+    </header>
+    <div class="row" role="group" aria-label="Your guess" id="guess-opts">
+      <button class="chip" type="button" aria-pressed="false" data-g="0">No difference</button>
+      <button class="chip" type="button" aria-pressed="false" data-g="20">About 20%</button>
+      <button class="chip" type="button" aria-pressed="false" data-g="60">About 60%</button>
+      <button class="chip" type="button" aria-pressed="false" data-g="80">About 80%</button>
+      <button class="chip" type="button" aria-pressed="false" data-g="150">More than 100%</button>
+      <button class="go" type="button" id="guess-go" disabled>Reveal</button>
+    </div>
+    <div class="pchart hidden" id="pchart" aria-hidden="true">
+      <div class="prow" data-q1="4.9" data-med="17.86" data-q3="31.3"><div class="lab"><b>None</b><small>442 students</small></div><div class="ptrack"><div class="piqr"></div><div class="pmed"></div></div><div class="pval">17.86</div></div>
+      <div class="prow" data-q1="9.0" data-med="23.24" data-q3="54.6"><div class="lab"><b>1 world</b><small>123 students</small></div><div class="ptrack"><div class="piqr"></div><div class="pmed"></div></div><div class="pval">23.24</div></div>
+      <div class="prow" data-q1="15.0" data-med="29.10" data-q3="54.6"><div class="lab"><b>2–3 worlds</b><small>133 students</small></div><div class="ptrack"><div class="piqr"></div><div class="pmed"></div></div><div class="pval">29.10</div></div>
+      <div class="prow" data-q1="29.8" data-med="56.81" data-q3="83.9"><div class="lab"><b>4+ worlds</b><small>108 students</small></div><div class="ptrack"><div class="piqr"></div><div class="pmed"></div></div><div class="pval">56.81</div></div>
+      <div class="paxis" aria-hidden="true"><span></span><div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><span></span></div>
+      <div class="pkey"><span><i class="k-med"></i>Median raw maze mark</span><span><i class="k-iqr"></i>Middle half of students (25th–75th percentile)</span></div>
+    </div>
+    <div class="out" id="guess-out" aria-live="polite">The chart appears when you reveal. Text version: medians of 17.86 (no practice, 442 students), 23.24 (one world, 123), 29.10 (two or three, 133) and 56.81 (four or more, 108).</div>
+    <p class="cap">Practice count = distinct practice worlds an account entered (of nine), not serious full attempts. Raw maze marks only; the four short games are excluded. Exam accounts with IIT Madras student email, matched to the nine practice worlds’ player files, recounted for this page.</p>
+  </div>
+
+  <p>Anand’s own answer <a class="ts" href="?t=11:00">11:00</a>: <q>Short answer: 320%. From 18 to 57. I did not expect this, frankly.</q> He had guessed 20 to 30 himself <a class="ts" href="?t=11:49">11:49</a>. Either way, <b>the real answer was far above every guess in the room.</b></p>
+  <p class="note-aside"><span class="ev ev-data">Correction</span> <b>“320%” was a slip, and Anand has since flagged it himself.</b> 57 is about <b>3.2 times</b> 18, which he said as “320%”. But the poll asked how much <i>higher</i> the 4+ group scored, and by that measure it is <b>218% higher</b> (56.81 ÷ 17.86 = 3.18). The quote above is left as he said it; the chart uses the right number. The comic below repeats the slip.</p>
+
+  <p>Carlton offered the obvious mechanism <a class="ts" href="?t=11:32">11:32</a>: practice <q>gives them some sort of context … rather than being hit blind by what question they’re going to get, or the shape of the question.</q> Anand added a second one <a class="ts" href="?t=12:16">12:16</a>: <q>How much was the student learning versus how much was the agent learning? And the agents were learning remarkably well.</q> That second question is Lavanya’s question, asked by the teacher from the other side.</p>
+
+  <h3>Different students, not the same students twice</h3>
+  <p>But the chart doesn’t show practice <i>causing</i> anything. It compares <b>different groups of students who chose differently</b>. Those who entered four or more worlds may have had more time, more motivation, stronger skills, paid agents, or a study group. Some with no record may have prepared another way. The middle halves of the groups overlap heavily. And the same records hold surprises that cut against an easy story:</p>
+  <div class="stats">
+    <div class="stat warn"><div class="n">25 of 81</div><p>students in the top tenth of exam scores had <b>no recorded practice at all</b>.</p></div>
+    <div class="stat warn"><div class="n">47</div><p>students with no practice scored above the <b>4+ group’s median</b> of 56.81.</p></div>
+    <div class="stat"><div class="n">9 of 108</div><p>students with four or more practice worlds scored below the <b>no-practice median</b> of 17.86.</p></div>
+  </div>
+  <p>This is the gap between performance and learning that psychologists have mapped for decades. <a href="https://bjorklab.psych.ucla.edu/publication/soderstrom-n-c-bjork-r-a-2015-learning-versus-performance-an-integrative-review-perspectives-on-psychological-science-10-176-199-doi-10-11771745691615569000/" target="_blank" rel="noopener">Soderstrom and Bjork’s review</a> (<a href="https://www.psychologicalscience.org/journals/perspectives/1745691615569000/" target="_blank" rel="noopener"><i>Perspectives on Psychological Science</i>, 2015</a>) shows that how well people perform during or right after practice is an unreliable guide to what they keep. <b>A large, honest association; not yet proof of learning.</b> It says nothing directly about TDS. It does say why a strong mark and a doubtful student can both be right.</p>
+</section>
+
+<section class="chap" id="diversify" data-act="I · What practice predicted" data-title="Better at choosing">
+  <p class="act">Act I · What practice predicted <span class="ev ev-rec">Recording</span> <span class="ev ev-sec">Secondary analysis</span></p>
+  <h2>Better at choosing, <em>not only at solving</em></h2>
+  <p>Anand had found a second pattern in the scores. Some students had gone deep on one task and stayed there. Several who scored under 40 overall <q>have scored remarkably high marks on specific questions … one question was contributing to more than 50% of their score.</q> <a class="ts" href="?t=17:00">17:00</a> <q>The tradeoff between breadth and depth is perhaps the learning opportunity there.</q> <a class="ts" href="?t=18:12">18:12</a></p>
+  <p>The maze was built to reward breadth. Harder levels of one task earned more, but the extra marks <b>tapered off</b>: <q>The intent was you, or your agent, or both, learn the tapering-off behavior and start going in for diversity.</q> <a class="ts" href="?t=45:12">45:12</a> He also hoped students would share and improve each other’s <span class="tip" tabindex="0" data-tip="Programs or agent setups that play the maze and solve its tasks. Some students had posted theirs in the course’s group chat.">solvers</span>. When he asked who had used one, the line went quiet: <q>Not many people using solvers, that is a pity.</q> <a class="ts" href="?t=18:52">18:52</a></p>
+
+  <p>A follow-up analysis of the logs tested this directly. It took the <b>97 students who had already earned at least 20 marks in their latest practice</b>, counting only the task types that survived into the exam, and compared each one’s practice with their own exam. <b>69 improved; 28 declined.</b> Then it asked where each student’s change came from.</p>
+
+  <figure class="fig" aria-labelledby="dec-h">
+    <header>
+      <span class="ev ev-sec">Secondary analysis · 97 students</span>
+      <h3 id="dec-h">The improvers gained mostly by attempting task types they hadn’t done in practice</h3>
+      <p class="sub">Average change in marks per student, practice to exam, split by where it came from.</p>
+    </header>
+    <div class="dkey"><span><b style="color:var(--green)">■</b> 69 who improved</span><span><b style="color:var(--red)">■</b> 28 who declined</span></div>
+    <div class="decomp" id="decomp">
+      <div class="drow" data-a="7.43" data-b="-9.02"><div>Task types done in both</div><div class="dbars"><div class="dbar"></div><div class="dbar"></div></div></div>
+      <div class="drow" data-a="27.61" data-b="6.71"><div><b>Task types new in the exam</b></div><div class="dbars"><div class="dbar"></div><div class="dbar"></div></div></div>
+      <div class="drow" data-a="-5.73" data-b="-10.39"><div>Practised, but skipped in the exam</div><div class="dbars"><div class="dbar"></div><div class="dbar"></div></div></div>
+      <div class="drow" data-a="29.31" data-b="-12.70"><div><b>Net change</b></div><div class="dbars"><div class="dbar"></div><div class="dbar"></div></div></div>
+    </div>
+    <figcaption>Text version. Improvers: +7.43 on task types done in both, <b>+27.61 from task types newly attempted</b>, −5.73 from practised types they skipped; net +29.31. Decliners: −9.02, +6.71 and −10.39; net −12.70. Forecasting alone cost the decliners 8.79 marks on average. Source: an AI-assisted analysis of the maze logs, 30 Nov; its definitions, not re-derived here. Scoring weights changed between practice and exam, and the analysis found the gain <b>shrinks considerably</b> when tasks whose marks went up are excluded.</figcaption>
+  </figure>
+
+  <p>The improvers did get a little better at familiar tasks. Most of their gain came from <b>trying more kinds of task</b>. The decliners lost ground on what they knew, forecasting especially, and didn’t make it up elsewhere. <b>The skill that showed up was allocation: what to try, what to drop, when to move on.</b> That is exactly what the tapering rewards were for, so it is a fair skill to score. It is also a skill an agent and a human can share without either knowing who supplied it.</p>
+  <p>One finding hints at transfer. The exam had a <b>hosted-API task that never appeared in practice</b>. Among students who had practised, 21.7% attempted it, against 12.2% of those who hadn’t. That is suggestive, not proof: the same selection effects apply.</p>
+  <p class="note-aside"><span class="ev ev-sec">Secondary analysis</span> The same analysis ranks its own explanations. Better allocation of time across tasks: <b>strong</b> evidence. Greater persistence when marks mattered: <b>strong</b>. Better ability to adapt agents and verify results: <b>moderate</b>. Improved independent human understanding: <b>not yet established</b>. The last line is Lavanya’s question again, in a researcher’s words.</p>
+</section>
+
+<!-- ===================== ACT II ===================== -->
+<section class="chap" id="wheel" data-act="II · Who holds the wheel" data-title="Three ways to share the wheel">
+  <p class="act">Act II · Who holds the wheel <span class="ev ev-rec">Recording</span> <span class="ev ev-said">Meeting chat</span></p>
+  <h2>Three ways to share the wheel, <em>and none of them universal</em></h2>
+  <p>Among the big improvers Anand read out <a class="ts" href="?t=13:12">13:12</a>: Sarang, <q>from 2 in the first practice session all the way to 94.</q> (The two mazes were scored differently, so this isn’t a 47-fold gain on one scale. It is a big jump.) <q>What did you do?</q></p>
+
+  <div class="exch" role="group" aria-label="Exchange between Anand and Sarang">
+    <div class="line"><div class="who st">Sarang <a class="ts" href="?t=14:32">14:32</a></div><div class="what">I tried to build [an] agent, but it didn’t work well. So, <b>the final ROE I did it without using any agent.</b></div></div>
+    <div class="line"><div class="who fa">Anand</div><div class="what">Oh, wait. So, the 94 you scored was manually?</div></div>
+    <div class="line"><div class="who st">Sarang</div><div class="what">Yes.</div></div>
+  </div>
+
+  <p>Except that, as he went on, it wasn’t “manual” in the way the word sounds. For the deployment task, <q>I asked Claude to build a single page HTML</q> where he could paste a GitHub token, create a repo and turn on GitHub Pages <a class="ts" href="?t=15:04">15:04</a>. For other tasks he used Gemini inside Chrome, on a plan he <q>got for free using student account</q> <a class="ts" href="?t=15:56">15:56</a>. For the console task, <q>I made an extension that records everything from the moment I enter</q>, then handed the capture to an AI <a class="ts" href="?t=16:20">16:20</a>. And the summary:</p>
+
+  <blockquote class="say">
+    <p>“I did navigation by myself, and for the task, I just copy-pasted to Claude.”</p>
+    <cite>— Sarang, student <a class="ts" href="?t=16:44">16:44</a></cite>
+  </blockquote>
+
+  <p>Anand hadn’t expected that. <q>I had assumed that most people would be using agents to do the navigation as well</q> <a class="ts" href="?t=16:36">16:36</a>. <b>“Manually” meant the human drives and the AI solves.</b> Sarang didn’t avoid AI. He worked out which job to give it, and built tools that would still be useful after the exam.</p>
+
+  <p>Lavanya had made the opposite split: <b>the agent drives and the agents solve; the human sets it up</b>. Adwitiya had tried that too, <q>giving autonomous control to ChatGPT and Claude of not just that specific tab, but the computer and the browser</q>, then took over by hand when the agents stalled <a class="ts" href="?t=47:42">47:42</a>. Carlton, the course’s faculty member, argued for a third setup <a class="ts" href="?t=40:24">40:24</a>:</p>
+
+  <blockquote class="say staff">
+    <p>“Don’t have the human interact with the interface at all. Agents can see things that human beings can’t see.”</p>
+    <cite>— Carlton D’Silva, faculty <a class="ts" href="?t=40:24">40:24</a></cite>
+  </blockquote>
+
+  <p>He had sat the exam himself, he said, <q>completely blind</q>, with <q>about a 142-word prompt</q> and 20 minutes in OpenAI’s Codex, and <q>I don’t even know what the maze looks like. But it navigated it.</q> His score, by his own reading, was <q>somewhere in the top 10 or top five</q> <a class="ts" href="?t=41:16">41:16</a>. His advice: <q>let it use the APIs</q> <a class="ts" href="?t=42:04">42:04</a>. That is a faculty member with years of practice reporting his own result, and he said so himself: <q>part of it is set up, part of it is the intuition</q>. It shows the score was <i>reachable</i>, not that a newcomer could reach it.</p>
+
+  <p>And sometimes the agent quits before anything starts. Susmita typed into the chat:</p>
+  <div class="chatbox" aria-label="Meeting chat excerpts">
+    <div class="hd">Meeting chat</div>
+    <div class="m"><b>Susmita</b> At the very beginning of the exam, my agent simply refused to work, saying that since it was an exam, it couldn’t participate in any form of malpractice. I had to share the course page explicitly stating that we were free to use LLMs … I ended up losing around 7–8 valuable minutes because of this. <a class="ts" href="?t=58:02">58:02</a></div>
+    <div class="m"><b>Sarang</b> While I was trying to make solver for maze, ai said the same. So what I did is I told it’s a game made by me, I am trying to make a solver for it 😂 <a class="ts" href="?t=62:29">62:29</a></div>
+  </div>
+  <p>Agents refusing because they think an allowed task is cheating is a real failure mode in an exam that permits them, and a strange one. It isn’t the student’s fault, and it doesn’t show up in a mark either.</p>
+
+  <div class="widget" id="w-hand" aria-labelledby="w-hand-h">
+    <header>
+      <span class="ev ev-toy">Illustration · invented scenario</span>
+      <h3 id="w-hand-h">The handoff test: what happens when the agent quits halfway?</h3>
+      <p class="sub">Three setups modelled loosely on the meeting. Same exam, same final score. Make the main agent quit and see who has to do what.</p>
+    </header>
+    <div class="row" role="group" aria-label="Scenario">
+      <button class="chip" type="button" id="hand-ok" aria-pressed="true">Agent keeps working</button>
+      <button class="chip" type="button" id="hand-quit" aria-pressed="false">Agent quits, 15 minutes left</button>
+    </div>
+    <div class="lanes" id="lanes">
+      <div class="lane">
+        <h4>Human drives, AI solves</h4>
+        <p class="who-note">Like Sarang’s setup</p>
+        <div class="role h"><span class="k">Drive</span>You walk the maze</div>
+        <div class="role a q"><span class="k">Solve</span>One assistant per task</div>
+        <div class="role a"><span class="k">Tools</span>Your own deploy page, capture extension</div>
+        <div class="after"><span class="ok-txt">You choose the route and hand each task to whichever assistant suits it.</span><span class="q-txt"><b>Mild.</b> Swap in another assistant for the solving. You still know the map, and your tools still work.</span></div>
+      </div>
+      <div class="lane">
+        <h4>Agent drives, agents solve</h4>
+        <p class="who-note">Like Lavanya’s setup</p>
+        <div class="role h"><span class="k">Set up</span>You wire two agents together</div>
+        <div class="role a q"><span class="k">Drive</span>Agent 1 walks the maze</div>
+        <div class="role a"><span class="k">Solve</span>Agent 2 takes long tasks</div>
+        <div class="after"><span class="ok-txt">You watch the agents work. Little of your attention goes into the maze itself.</span><span class="q-txt"><b>Severe.</b> Nobody is driving. You must learn the map now, with 15 minutes left, or get another agent going from scratch.</span></div>
+      </div>
+      <div class="lane">
+        <h4>Orchestrator via API</h4>
+        <p class="who-note">Like Carlton’s setup</p>
+        <div class="role h"><span class="k">Watch</span>You read its reasoning; step in when stuck</div>
+        <div class="role a q"><span class="k">Lead</span>Orchestrator agent</div>
+        <div class="role a"><span class="k">Work</span>Sub-agents, using the API, not the screen</div>
+        <div class="after"><span class="ok-txt">You prompt once, then check in now and then.</span><span class="q-txt"><b>Depends on you.</b> If you were reading its reasoning, you know where it stopped and can restart it. If not, you are where Lavanya was.</span></div>
+      </div>
+    </div>
+    <div class="out" id="hand-out" aria-live="polite"><b>Same score, three different amounts of risk.</b> A final mark records what got solved. It doesn’t record who noticed the agent struggling, who switched modes, or who could have recovered. Make the agent quit to compare.</div>
+  </div>
+
+  <p>This is why Lavanya’s question is a good one. On Sunday the scoreboard measured her output. It can’t tell her whether she was in the left-hand lane or the middle one when things went wrong. <b>The skill the course wants (knowing when to delegate, when to watch, when to step in) leaves no trace in a total.</b> JK said the same once the instructor had left: the point was learning <q>when to collaborate with AI, when not to collaborate with AI</q> <a class="ts" href="?t=66:36">66:36</a>.</p>
+</section>
+
+<section class="chap" id="ledger" data-act="II · Who holds the wheel" data-title="The score and the story">
+  <p class="act">Act II · Who holds the wheel <span class="ev ev-rec">Recording</span></p>
+  <h2>The score and the story <em>measured different things</em></h2>
+  <p>The meeting’s clearest evidence of learning didn’t come from the data. It came from Preethi, half an hour in, and it almost got lost.</p>
+
+  <blockquote class="say">
+    <p>“At first, I felt that it’s a bit of a waste of time, you know, practicing to play a game. But then the kind of synergy we had … we felt, you know, really empowered. After each game, we felt like, okay, yeah, this is doable.”</p>
+    <cite>— Preethi, student <a class="ts" href="?t=34:28">34:28</a></cite>
+  </blockquote>
+
+  <p>Anand’s reply came before she had finished: <q>Preethi, you’ve scored 154 in your fourth practice, I’m just looking at the scores. Fantastic.</q> <a class="ts" href="?t=34:52">34:52</a> It was meant kindly. But it answered a story about a group of strangers who had become a team with a number. Preethi took it in her stride (<q>Exactly, sir … that’s what I’m saying</q>) and went on to the harder part. One day Claude in Chrome worked well and the next only manual play did: <q>it was like a mixed signal.</q> In the exam, the time change and the unusual music tasks came all at once: <q>it was too much to take, sir.</q> She scored about 90 that day. <q>Obviously, I couldn’t score 154.</q> <a class="ts" href="?t=36:08">36:08</a></p>
+
+  <figure class="fig" aria-labelledby="ledger-h">
+    <header>
+      <span class="ev ev-rec">Recording</span>
+      <h3 id="ledger-h">Two records of the same week</h3>
+      <p class="sub">What the teacher’s screen showed, next to what the student said. Neither column is the whole story.</p>
+    </header>
+    <div class="ledger">
+      <div class="l"><h4>The scoreboard</h4><div class="big">154 → ~90</div><ul><li>Fourth practice round: 154</li><li>Sunday’s exam: about 90, <q>a fantastic score</q> <a class="ts" href="?t=36:12">36:12</a></li><li>Consistent across rounds</li></ul></div>
+      <div class="r"><h4>The student</h4><div class="big">“Empowered”</div><ul><li>Practice felt like a waste of time at first</li><li>A group formed; <q>synergy</q></li><li><q>This is doable</q> after each game</li><li>Mixed signals: agent or manual?</li><li>Too much at once in 45 minutes</li></ul></div>
+    </div>
+    <table class="evgrid">
+      <thead><tr><th scope="col">What we’d want to know</th><th scope="col">Score shows it?</th><th scope="col">Her account shows it?</th></tr></thead>
+      <tbody>
+        <tr><td>Tasks got done, under time pressure</td><td class="y">Yes</td><td class="p">Partly</td></tr>
+        <tr><td>She learned with and from others</td><td class="n">No</td><td class="y">Yes</td></tr>
+        <tr><td>Her confidence grew</td><td class="n">No</td><td class="y">Yes, in her words</td></tr>
+        <tr><td>She’d cope with a new task, or a failed agent, next month</td><td class="n">No</td><td class="n">No</td></tr>
+      </tbody>
+    </table>
+    <figcaption>Self-reports can be sincere and still not measure lasting skill. Scores can be precise and still miss what changed. The last row is empty in both columns: neither one tests transfer.</figcaption>
+  </figure>
+
+  <p>Anand went on to say something important <a class="ts" href="?t=37:04">37:04</a>: <q>It’s not [a] human that is taking the exam. <b>It’s a human and their agent that is taking the exam.</b></q> The intuition to build, he said, is <q>the kinds of things that it tends to do better at, kinds of things that it tends to do worse at.</q> Then he asked whether anyone had used the maze’s <b>replay</b> feature to share sessions and study each other’s agents. <q>No, sir. The replay, no.</q> <q>Oh dear.</q> <a class="ts" href="?t=38:04">38:04</a></p>
+
+  <p>The data had another blind spot in the same stretch. Anand praised Adwitiya’s jump from <q>a 9.9</q> in an open practice to 43 in the exam, <q>like 4x improvement</q> <a class="ts" href="?t=39:44">39:44</a>. Minutes later Adwitiya explained that the 9.9 run wasn’t an attempt at all: <q>I didn’t even play the maze when I entered … That was purely for data retrieval purposes.</q> He had recorded the interface to prepare his agents <a class="ts" href="?t=47:42">47:42</a>. <b>The “before” in the before-and-after was a scouting trip.</b> The logs had no way of knowing.</p>
+</section>
+
+<!-- ===================== ACT III ===================== -->
+<section class="chap" id="clocks" data-act="III · The exam on trial" data-title="Two clocks, one page">
+  <p class="act">Act III · The exam on trial <span class="ev ev-rec">Recording</span> <span class="ev ev-data">Course data</span></p>
+  <h2>Two clocks, <em>one page</em></h2>
+  <p>Anand owned the first problem before anyone raised it <a class="ts" href="?t=22:04">22:04</a>. <q>There was one mistake that I made.</q> The exam page had said students could enter the maze until 1:45 PM. <q>I then changed my mind about 5–7 minutes later to 1:15</q>, because a late entry plus 45 minutes plus agent time made the exam run too long. Two students had opened the page in that window and never reloaded it; he asked JK to work out a fair remedy, perhaps <q>the average of their scores across the rest of it</q> <a class="ts" href="?t=23:12">23:12</a>. His lesson for himself: <q>change it during the practice sessions, not at the last minute.</q> <a class="ts" href="?t=23:24">23:24</a></p>
+  <p>The second change he did not count as a mistake. The four short games (air guitar, sign language, a celebrity selfie and singing, 15 marks each, needing a webcam or microphone) had first shown a 4:00 PM deadline, later cut to 1:45. <q>My expectation is you or your agents would see the change in timing … That’s not a change that I would expect people not to notice.</q> <a class="ts" href="?t=24:52">24:52</a> Adwitiya explained why students might not <a class="ts" href="?t=25:38">25:38</a>: you read the instructions at the top once, open the maze in another tab, and plan around what you read. <q>There was no flare, there was no notification as such.</q></p>
+
+  <div class="widget" id="w-clock" aria-labelledby="w-clock-h">
+    <header>
+      <span class="ev ev-toy">Illustration · real deadlines, invented student</span>
+      <h3 id="w-clock-h">What did your page tell you? Sunday 29 Nov, India time</h3>
+      <p class="sub">Two deadlines changed on the day. Pick how you last saw the instructions.</p>
+    </header>
+    <div class="row" role="group" aria-label="How you last saw the instructions">
+      <button class="chip" type="button" data-s="stale" aria-pressed="true">Read once, early; never reloaded</button>
+      <button class="chip" type="button" data-s="fresh" aria-pressed="false">Reloaded after both changes</button>
+      <button class="chip" type="button" data-s="group" aria-pressed="false">Stale page, but on a call with your group</button>
+    </div>
+    <div class="clock-tl" aria-hidden="true">
+      <div class="tl-row"><div class="nm">Maze entry<small>must enter by</small></div><div class="tl-track"><div class="tl-seg believed" id="cb-maze"></div><div class="tl-seg real" id="cr-maze"></div></div></div>
+      <div class="tl-row"><div class="nm">Four games<small>must finish by</small></div><div class="tl-track"><div class="tl-seg believed" id="cb-games"></div><div class="tl-seg real" id="cr-games"></div></div></div>
+      <div class="tl-axis"><span></span><div class="ticks"><span>1:00</span><span>1:30</span><span>2:00</span><span>2:30</span><span>3:00</span><span>3:30</span><span>4:00</span></div></div>
+      <div class="tl-key"><span><i class="k-b"></i>What you believe</span><span><i class="k-r"></i>What the system enforced</span></div>
+    </div>
+    <div class="out" id="clock-out" aria-live="polite"></div>
+    <p class="cap">Final deadlines from the exam page and the maze’s configuration: entry from 1:00 PM to just before 1:15 PM; the four games closed at 1:45 PM (2:00 PM for students with approved extra time); results could be saved until 2:00 PM. The exact minute of each change isn’t on the record, so the drawing doesn’t show it.</p>
+  </div>
+
+  <p>The two changes look alike but they are different kinds of thing. The first was a <b>mistake the instructor acknowledged</b>, with a remedy under way for the two students he identified. The second was a <b>design stance</b>: in this course deadlines move, and noticing them, or having an agent notice them for you, is part of the skill. That stance has a real rationale; Carlton spelled it out later. But <b>a student who knows deadlines can change has not thereby been told that this one did</b>. One student’s group was its own alarm system:</p>
+  <div class="chatbox" aria-label="Meeting chat excerpts about the deadline">
+    <div class="hd">Meeting chat</div>
+    <div class="m"><b>Swarnam</b> Sir, actually our group noticed the time from 4 to 1:45 and we were in a gmeet and we called on phone and got on track <a class="ts" href="?t=63:10">63:10</a></div>
+    <div class="m"><b>Lavanya</b> If not for the group, we would not have noticed it <a class="ts" href="?t=63:53">63:53</a></div>
+  </div>
+
+  <div class="verdicts">
+    <div class="verdict v1"><h4>Acknowledged mistake</h4><ul><li>Maze entry cut from 1:45 to 1:15 PM after the page was live <a class="ts" href="?t=22:04">22:04</a></li></ul></div>
+    <div class="verdict v2"><h4>Design choice, contested</h4><ul><li>Games cut from 4:00 to 1:45 PM with no banner <a class="ts" href="?t=24:44">24:44</a></li><li>Rolling, midweek deadlines all term <a class="ts" href="?t=102:06">102:06</a></li></ul></div>
+    <div class="verdict v3"><h4>Reported by students, not yet settled</h4><ul><li>Clicks that stalled, then fired all at once</li><li>Crowd markers hiding task icons</li><li>Group-jigsaw pop-ups covering the map; pieces that wouldn’t move</li></ul></div>
+    <div class="verdict v4"><h4>Decided, on the record</h4><ul><li>No re-run of the exam <a class="ts" href="?t=62:24">62:24</a></li><li>Unsaved marks copied from the game’s ledger <a class="ts" href="?t=23:56">23:56</a></li><li>Review and moderation, <q>not … a blank check</q> <a class="ts" href="?t=92:56">92:56</a></li></ul></div>
+  </div>
+
+  <h3>The exchange that ended Anand’s part of the call</h3>
+  <p>Near the hour mark, already past time, Adwitiya came back to the deadline. The exam carried <q>20% of our score</q>; he proposed optional assignments instead, something other than <q>the gamified interface for 20% of the marks</q> <a class="ts" href="?t=59:06">59:06</a>. What followed was short and sharp. Here it is in order, from the recording:</p>
+  <div class="exch" role="group" aria-label="Exchange between Adwitiya and Anand, 61 to 65 minutes">
+    <div class="line"><div class="who st">Adwitiya <a class="ts" href="?t=60:56">60:56</a></div><div class="what">There was no notification, no flare, nothing of the sort to indicate on the webpage that the instructions had been changed.</div></div>
+    <div class="line"><div class="who fa">Anand <a class="ts" href="?t=61:04">61:04</a></div><div class="what">Just like with the GAs, like with the projects. And there will not be also, going forward. By now, that is something that you are aware of, that these things change dynamically.</div></div>
+    <div class="line"><div class="who fa">Anand <a class="ts" href="?t=61:40">61:40</a></div><div class="what">In this, I’m just going to straightaway overrule you. We can’t have it both ways.</div></div>
+    <div class="line"><div class="who fa">Anand <a class="ts" href="?t=62:08">62:08</a></div><div class="what">Adwitiya, just mute you for a minute, hold on. … No, 4:00 p.m., no. 1:45 p.m. for two people, fine. … We are not going to conduct the ROE again.</div></div>
+    <div class="line"><div class="who fa">Anand <a class="ts" href="?t=63:12">63:12</a></div><div class="what">Is arbitrarily reducing the time unethical? Interesting choice of words.</div></div>
+    <div class="line"><div class="who st">Adwitiya <a class="ts" href="?t=63:28">63:28</a></div><div class="what">Reducing the time from 4:00 p.m. to 1:45 nonetheless, that is a little bit … it was a little jarring and troubling. And, again, this brings us to the point that the course does indeed affect our CGPA.</div></div>
+    <div class="line"><div class="who fa">Anand <a class="ts" href="?t=64:16">64:16</a></div><div class="what">And you did not do it well, Adwitiya?</div></div>
+    <div class="line"><div class="who st">Adwitiya</div><div class="what">Yeah, sir, not at all. … 42 is not even a score to talk about, much less boast about.</div></div>
+    <div class="line"><div class="who fa">Anand <a class="ts" href="?t=64:36">64:36</a></div><div class="what">Got you. With that, I will be exiting this session. Thank you.</div></div>
+  </div>
+  <p>Twenty-five minutes earlier, Anand had called the same score <q>like 4x improvement</q>. The closing question can be heard as sympathy or as a jab; the captions can’t settle tone, and this page won’t guess. What the recording does settle: <b>two separate questions got merged</b>. Was the communication good enough? And does it warrant a remedy? The answer to the first can be “no” while the answer to the second is also “no”. <b>Conceding the point is not the same as conceding the marks.</b> After Anand left, Adwitiya said reassurance, not marks, was what he had been asking for.</p>
+</section>
+
+<section class="chap" id="lag" data-act="III · The exam on trial" data-title="Seven hundred milliseconds">
+  <p class="act">Act III · The exam on trial <span class="ev ev-rec">Recording</span> <span class="ev ev-data">Course data</span> <span class="ev ev-toy">Illustration</span></p>
+  <h2>Seven hundred milliseconds, <em>and a room you couldn’t leave</em></h2>
+  <p>Adwitiya’s second complaint was <b>lag</b>, <q>the constant lag on the website due to the concurrent load</q>, and the coloured circles that showed other players, which sometimes sat on top of task icons so <q>that wasn’t showing up</q> <a class="ts" href="?t=26:40">26:40</a>. The chat filled in more. Swarnam: <q>For the first 10 mins, my agent did not move out of a single room sir.</q> Preethi: <q>group activity pop-ups were slowing down the agents big time.</q> Swarnam again: the group-jigsaw notifications <q>blocked the north side of the maze, and every time on closing, new notification came up.</q> <a class="ts" href="?t=30:08">30:08</a></p>
+  <p>Anand had measured. <q>The highest lag was … the server-side, about 700 milliseconds</q>, the same as in his 1,000-student load test <a class="ts" href="?t=52:40">52:40</a>. And the lag, he said, was partly the point:</p>
+
+  <blockquote class="say staff">
+    <p>“The agents asked me, ‘Do you want to reduce the lag?’ I said, ‘No. What I want is to introduce an API that will allow the agent to navigate without having to rely on the UI’s feedback.’ That was the intended discovery.”</p>
+    <cite>— Anand S, instructor <a class="ts" href="?t=53:00">53:00</a></cite>
+  </blockquote>
+
+  <p>The pop-ups were not deliberate, he said, but they would stay: <q>What we can’t see, it sees. What it can’t see, we see.</q> <a class="ts" href="?t=54:00">54:00</a> Then Adwitiya described something more specific <a class="ts" href="?t=56:12">56:12</a>: he clicked a room, nothing happened, and one or two seconds later he was somewhere else entirely.</p>
+
+  <div class="exch" role="group" aria-label="Exchange about traps and queued clicks">
+    <div class="line"><div class="who fa">Anand <a class="ts" href="?t=56:40">56:40</a></div><div class="what">Yes, that is a trap. There’s a teleport button.</div></div>
+    <div class="line"><div class="who st">Adwitiya</div><div class="what">No, no, sir. … I am well aware of that. <b>I was not talking about the traps.</b></div></div>
+    <div class="line"><div class="who st">Adwitiya <a class="ts" href="?t=57:32">57:32</a></div><div class="what">The clicks were apparently bottled up … as if they were <b>bottled up in a queue</b>, and when the lag was over, all of them would get executed.</div></div>
+    <div class="line"><div class="who fa">Anand <a class="ts" href="?t=57:48">57:48</a></div><div class="what">If that happened … the connection is probably poor. And that is a pity. But the important thing is the whole connection issue had designed to be bypassable. Which is where the APIs come in.</div></div>
+  </div>
+
+  <p>Both of them can be right. <b>A server that answers in under a second says nothing about how long a click takes to come back on a student’s screen.</b> Between the two sit the browser, a queue of inputs, the network both ways, the page redrawing under pop-ups, and an agent that looks at the screen only every few seconds.</p>
+
+  <figure class="fig" aria-labelledby="lat-h">
+    <header>
+      <span class="ev ev-toy">Illustration</span> <span class="ev ev-data">Course data</span>
+      <h3 id="lat-h">Where a click’s time goes, and which parts anyone measured</h3>
+      <p class="sub">Bar lengths are illustrative, not real timings. Solid = measured on Sunday; hatched = not measured.</p>
+    </header>
+    <div class="lat">
+      <div class="lat-row"><div>Agent or human looks at the screen<small>agent turn, screenshot, reasoning</small></div><div class="bar" style="width:90%"></div></div>
+      <div class="lat-row"><div>Click waits in the browser<small>queued behind earlier inputs</small></div><div class="bar" style="width:55%"></div></div>
+      <div class="lat-row"><div>Network, out<small>home Wi-Fi, mobile data</small></div><div class="bar" style="width:18%"></div></div>
+      <div class="lat-row"><div><b>Server handles it</b><small>the one part measured: up to ~0.7 s</small></div><div class="bar meas" style="width:12%"></div></div>
+      <div class="lat-row"><div>Network, back</div><div class="bar" style="width:18%"></div></div>
+      <div class="lat-row"><div>Page redraws<small>under pop-ups and crowd markers</small></div><div class="bar" style="width:35%"></div></div>
+    </div>
+    <figcaption>What was measured: Anand’s live server figure (up to about 700 ms per request). On Sunday morning, a 500-bot rehearsal on the production server recorded server round trips of 9 ms median and 120 ms worst, while the bots’ own round trips were about 650 ms, because one laptop was driving all 500. <b>That rehearsal is itself a small proof that the client side can dominate.</b> No end-to-end trace from a student’s browser was available, so neither “the server was fine” nor “the student’s connection was poor” is established.</figcaption>
+  </figure>
+
+  <p>The API was a real way round, and finding it was meant to be part of the test. But <b>there were three separate questions</b>, and the conversation kept merging them. Did the interface misbehave? Could a capable agent bypass it? Should that change anyone’s marks? “Yes, it could be bypassed” doesn’t answer the first. And the first can be “yes” while the third is still “no”. A course that asks students to verify AI output can test its own interface the same way, with a student’s replay and a client-side trace.</p>
+</section>
+
+<!-- Full-color comic-page.avif: AI-generated; provenance kept in prompts.md (private authoring link, not published). -->
+<section class="chap wide" id="comic" data-act="Interlude" data-title="The comic, marked">
+  <p class="act">Interlude <span class="ev ev-toy">AI-generated illustration</span></p>
+  <h2>The meeting as a comic, <em>marked in red</em></h2>
+  <p style="max-width:var(--measure)">An image model drew the whole meeting as eight numbered panels. It gets the shape of the night right, and the dragon is a nice touch. It also makes the same mistakes the meeting warned against. Here are the corrections, panel by panel. Tap the page for full size.</p>
+  <div class="comic-grid">
+    <a href="comic-page.avif" data-lightbox data-caption="AI-generated eight-panel comic of the 30 Nov 2026 TDS meeting. Illustrative, not a record; see the corrections beside it."><img src="comic-page.avif" width="1055" height="1491" loading="lazy" alt="An eight-panel colour comic. 1: Anand on a video call beside a maze labelled TDS course ROE exam, with ChatGPT and Claude logos and a dragon: “Let’s unpack this.” 2: a bar chart from 18 (no practice) to 57 (4+ practices) with a starburst “320% improvement” and a student riding a dragon past a sign “Practice = major boost”. 3: three winning methods: agent drives (autopilot), human at the wheel with AI help, and a multi-AI orchestra of ChatGPT plus Claude. 4: students hit a time change from 4:00 to 1:45, lag, and a comically large pop-up blocking the maze. 5: Anand explains that the visible maze is messy and slow while the API and tools layer underneath is the real power; when humans act, when agents act, which tools to use. 6: a student holds a CGPA grade sheet: real grades are not a game maze. 7: JK and Carlton beside a clipboard “Review in progress”: review the data, moderate scores, avoid arbitrary penalties. 8: Anand, JK and Carlton with a student riding a dragon; scrolls read “Judgment: when and how to use AI” and a shield “Fairness: clear, supportive, reliable”."></a>
+    <ol class="fixes">
+      <li><span class="pn">P2</span><span><s>“320% improvement”</s> → <b>218% higher, and different students, not the same students improving.</b> The comic copies Anand’s slip (see the correction above): the 4+ group’s median was 3.2 times the no-practice median, which is 218% higher. That’s an association, and 25 of the top 81 scorers never practised.</span></li>
+      <li><span class="pn">P3</span><span><b>Close, but “winners” is too neat.</b> The three setups match Lavanya, Sarang and Carlton. Carlton is faculty, and Lavanya’s “top 10%” was a live raw reading. Each setup had a different risk when an agent failed.</span></li>
+      <li><span class="pn">P4</span><span><b>One change drawn, two happened.</b> The games went from 4:00 to 1:45; maze entry went from 1:45 to 1:15. Only the second was called a mistake.</span></li>
+      <li><span class="pn">P5</span><span><b>Fair to Anand’s words</b> <a class="ts" href="?t=53:00">53:00</a>, but it skips the open question: whether the interface itself misbehaved. “The API was underneath” doesn’t answer that.</span></li>
+      <li><span class="pn">P6</span><span><b>A composite.</b> The student who pressed hardest on CGPA and the 20% weight was Adwitiya. Read the figure as the argument, not the person.</span></li>
+      <li><span class="pn">P7</span><span><b>Promised, not done.</b> JK and Carlton promised review and normalization (<q>it does not mean that everyone will get good marks</q> <a class="ts" href="?t=80:04">80:04</a>). No specific remedy was agreed in the meeting.</span></li>
+      <li><span class="pn">P8</span><span><b>The dragon is Carlton’s</b> <a class="ts" href="?t=83:16">83:16</a>. “Abandoned” is the comic’s word. The student’s word was <q>tolerating</q>.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================== ACT IV ===================== -->
+<section class="chap slate slate-head" id="after" data-act="IV · After the instructor left" data-title="Forty-four more minutes">
+  <p class="act">Act IV · After the instructor left <span class="ev ev-rec">Recording</span></p>
+  <h2>The instructor left at 64 minutes. <em>The meeting went on for 44 more.</em></h2>
+  <div class="clockface">
+    <div><b>64:36</b>Anand leaves the call</div>
+    <div><b>80:32</b>JK leaves; it is after midnight in New Zealand</div>
+    <div><b>108:26</b>Carlton closes with students still asking</div>
+  </div>
+  <p>JK had joined from New Zealand, late at night, apologising for looking <q>half sleepy</q> <a class="ts" href="?t=08:06">08:06</a>. Now he was the one holding the meeting. He started with what students most needed to hear: <q>We are trying to make sure that there are <b>no arbitrary penalties</b>. … Any technical issue, any kind of other issues that the TAs and the team validate from Discourse, we are going to consider it.</q> <a class="ts" href="?t=64:52">64:52</a></p>
+  <p>Then the course’s purpose, as he put it: <q><b>what can you do, what can AI do?</b> There is a combination which will be the most optimal.</q> <a class="ts" href="?t=66:12">66:12</a> He brought up Lavanya’s Claude and Susmita’s, which had called the exam <q>illegal, even though the prompt really said it</q> <a class="ts" href="?t=68:08">68:08</a>. Agent behaviour like that is exactly what students have to learn to manage, he argued, <q>because whether we like it or not, a significant portion of data science applications is being offloaded to AI.</q> And then a promise with limits:</p>
+  <blockquote class="say">
+    <p>“It does not mean that everyone will get good marks, okay? … Based on what you have done and what has the overall performance has been of the cohort, there is going to be a way of normalizing this entire thing.”</p>
+    <cite>— Jayakrishnan Warriem (JK), IIT Madras <a class="ts" href="?t=80:04">80:04</a></cite>
+  </blockquote>
+</section>
+
+<section class="chap" id="tolerate" data-act="IV · After the instructor left" data-title="We look up to you">
+  <p class="act">Act IV · After the instructor left <span class="ev ev-rec">Recording</span></p>
+  <h2>“We just don’t look at you, <em>we look up to you</em>”</h2>
+  <p>Adwitiya asked whether JK and Carlton were still there. Then he said, in a quieter voice, what the earlier argument had really been about.</p>
+  <blockquote class="say">
+    <p>“There is a thing that we as students, we just don’t look at you, we look up to you. Like, we do expect a certain level of communication, I would highlight this word, and secondly, sir, that sense of reassurance needs to be there beforehand.”</p>
+    <cite>— Adwitiya, student <a class="ts" href="?t=72:28">72:28</a></cite>
+  </blockquote>
+  <p>He was explicit about what he wasn’t asking for: <q>I’m not saying that, you know, give me marks because I lost out.</q> <a class="ts" href="?t=73:16">73:16</a> He had used the word “unethical”, he said, because he felt he had to <q>to make Anand sir even listen.</q> And then the line that matters most for a course about learning:</p>
+  <blockquote class="say big">
+    <p>“We are learning, but we are not learning as much as we would. … That feeling to learn … just withered down to a sense of being tolerating the course.”</p>
+    <cite>— Adwitiya, student <a class="ts" href="?t=74:04">74:04</a></cite>
+  </blockquote>
+  <p>This is a student who had scouted the interface, built a dataset to brief his agents, and later tested a reverse-engineering tool by cloning a macOS app <a class="ts" href="?t=58:48">58:48</a>. <b>His complaint came from caring about the course, not from wanting to skip the work.</b> JK answered honestly: CGPA is <q>the current currency</q>, the course is only three credits, and students have to understand <q>what you are capable of doing with AI</q> <a class="ts" href="?t=79:29">79:29</a>. Adwitiya’s reply was the sharpest line of the night about grades: <q>Rather it is seen as our ability to get a task done rather than our actual ability to get a task done.</q> <a class="ts" href="?t=78:40">78:40</a></p>
+
+  <h3>Carlton: “we are actually failing at this”</h3>
+  <p>Carlton began with a joke that was also a diagnosis: <q>One of the challenges we have faced over the past, let’s say, two years is <b>getting students to attend rather than their agents</b>.</q> <a class="ts" href="?t=80:52">80:52</a> He made the case for the course: an experiment <q>everyone is on this edge</q> with, faculty who face <q>cognitive overload</q> keeping up <a class="ts" href="?t=85:04">85:04</a>, and colleagues who act <q>as a counterweight to some of Anand’s very progressive approaches</q>, because <q>he doesn’t want yes-men around him</q> <a class="ts" href="?t=85:48">85:48</a>. His goal for students:</p>
+  <blockquote class="say staff">
+    <p>“If we can equip them to ride this dragon well, then we have succeeded.”</p>
+    <cite>— Carlton D’Silva, faculty <a class="ts" href="?t=83:16">83:16</a></cite>
+  </blockquote>
+  <p>Then he did what nobody had done in the first hour. He agreed with the criticism, in specifics. <q>I apologize about the communication issue. That is a real thing.</q> <a class="ts" href="?t=89:48">89:48</a> And on Adwitiya’s word:</p>
+  <blockquote class="say staff big">
+    <p>“Part of that is communicating what is the learning you’re gaining from it. … We are actually failing at this in some way.”</p>
+    <cite>— Carlton D’Silva, faculty <a class="ts" href="?t=90:16">90:16</a></cite>
+  </blockquote>
+  <p>The course, he said, <q>is lacking that sense of, ‘Okay, what have I gained from doing this activity?’ And I think that disconnect causes that feeling … where you’re tolerating it.</q> <a class="ts" href="?t=90:40">90:40</a> <b>That is Lavanya’s question again, this time answered from the faculty side.</b> She had asked whether she had missed something. Carlton was saying the course hadn’t been showing students what they had gained. He added that the team was <q>not afraid of criticism</q> <a class="ts" href="?t=91:08">91:08</a>. That is a stated ideal, and the previous hour had tested it. Adwitiya’s reply suggests what the students needed: <q>We really do need someone who can, you know, understand what we are facing as well.</q> <a class="ts" href="?t=91:58">91:58</a></p>
+</section>
+
+<section class="chap" id="proof" data-act="IV · After the instructor left" data-title="Show the workflow">
+  <p class="act">Act IV · After the instructor left <span class="ev ev-rec">Recording</span> <span class="ev ev-data">Course data</span></p>
+  <h2>Show the workflow, <em>not just the score</em></h2>
+  <p>Kartikkumar, a working professional, asked the question the scoreboard should have answered for everyone <a class="ts" href="?t=93:15">93:15</a>: <q>Would I be right if I say that most of the students have scored below 20 or 40 marks?</q> He suspected the task <q>was supposed to be attempted using certain tools or in a certain way</q> and that most students, himself included, hadn’t known how <a class="ts" href="?t=94:58">94:58</a>. Carlton didn’t have the breakdown to hand.</p>
+  <div class="stats">
+    <div class="stat"><div class="n">69%</div><p>of the 806 exam accounts scored <b>below 40</b> raw maze marks; 46% scored below 20.</p></div>
+    <div class="stat"><div class="n">22.5</div><p>was the <b>median</b>. The middle half scored roughly 7 to 49.</p></div>
+    <div class="stat warn"><div class="n">184</div><p>was the <b>highest</b> raw score. Nobody reached the maze’s 250-mark weight; conversion to course marks was still under review.</p></div>
+  </div>
+  <p class="note-aside"><span class="ev ev-data">Course data</span> Kartikkumar was right. Anand had said 250 was set as <q>the 90th percentile of what is achievable</q>, assuming students would pool and improve shared solvers <a class="ts" href="?t=21:16">21:16</a>, <q>which looks like maybe that had not happened.</q> In the actual exam the top tenth started at about 83.</p>
+  <p>Carlton’s answer was the most practical proposal of the night <a class="ts" href="?t=95:29">95:29</a>: <q>If we can capture what the best-performing students did, then that would actually be a more useful thing to produce for you guys.</q> He offered his own run as a first example. He had sat the exam <q>as if I was a lazy student who did not collaborate with anyone</q> <a class="ts" href="?t=96:44">96:44</a>, spent about 20 minutes, mostly in a support video call, and landed <q>in the top five</q> <a class="ts" href="?t=97:44">97:44</a>. He pinned the setup in the chat: a reasoning model as orchestrator, faster sub-agents, and <b>reading the agent’s thinking closely and stepping in wherever it struggled</b>.</p>
+  <blockquote class="say staff">
+    <p>“I’m trying to point out that it was possible to do it if you have the right understanding of the capabilities that we’re expecting from you, if you have the right setup. And it’s not something unreachable or unattainable.”</p>
+    <cite>— Carlton D’Silva, faculty <a class="ts" href="?t=97:48">97:48</a></cite>
+  </blockquote>
+  <p>That is a real data point and an honest one. It is also a <b>faculty member’s baseline</b>, with prior research into a cheap, capable setup, not a first-timer’s. It shows the bar was reachable. It doesn’t show how many students could have reached it. Publishing <i>workflows</i> rather than ranks is what would let other students learn from it, and it is the piece of Lavanya’s question the course could actually answer.</p>
+  <p>Kartikkumar’s other worry was simpler. His extra time ran past 2 PM and the Save button was disabled <a class="ts" href="?t=100:01">100:01</a>. Carlton read out Anand’s note: <q>I moved all the scores from maze and other games back into the exam portal. So, <b>even if students never pasted the token and pressed save</b>, their latest score before the deadline has been ported.</q> <a class="ts" href="?t=101:52">101:52</a></p>
+  <p class="note-aside"><span class="ev ev-data">Course data</span> The game’s ledger agrees. After the reconciliation on Sunday afternoon, all 806 maze results matched the ledger; 145 saved results that were <i>higher</i> than the ledger were set aside for review, never lowered. For the two automatically scored games, 8,132.95 marks were recorded for 541 students who hadn’t saved them; the selfie and singing games were still awaiting grading. <b>Recovering a mark is not the same as restoring a chance</b>: it can’t help a student whose page said 1:45 when the door closed at 1:15.</p>
+</section>
+
+<section class="chap" id="rolling" data-act="IV · After the instructor left" data-title="Not on your timetable">
+  <p class="act">Act IV · After the instructor left <span class="ev ev-rec">Recording</span></p>
+  <h2>Data doesn’t arrive <em>on your timetable</em></h2>
+  <p>The last word went to the working students. This was Kartikkumar’s final pending subject <a class="ts" href="?t=102:06">102:06</a>. Tests that start at 6 PM and end at 8 PM, deadlines in the middle of the week, and practice rounds where <q>it was very difficult to find out like which one started</q>. <b>The weekend buffer other courses give is gone.</b> Carlton’s reply was the most candid thing a faculty member said all night:</p>
+  <blockquote class="say staff">
+    <p>“I have raised it with the team when they were thinking about it, and I was very uncertain about whether this was a good idea or not. Not very uncertain, <b>I was actually dead against the idea.</b>”</p>
+    <cite>— Carlton D’Silva, faculty <a class="ts" href="?t=103:45">103:45</a></cite>
+  </blockquote>
+  <p>He then made the case he had lost, fairly <a class="ts" href="?t=104:08">104:08</a>: <q>In the real world, you have data that comes at you not based on your timetable, but based on whatever organization that’s providing the data.</q> The intended skill is to have agents <q>alert you that certain things, certain deadlines have come up</q>. Kartikkumar pointed out the irony: <q>there are other subjects where we are warned not to cheat … and then you have this subject where you can sort of do everything</q> <a class="ts" href="?t=105:17">105:17</a>. Carlton agreed it was deliberate: <q>quite countercultural … That is a goal, an internal goal.</q> <a class="ts" href="?t=107:38">107:38</a></p>
+  <p>Nobody resolved it, and the page shouldn’t pretend to. The useful question is narrower: <b>which friction teaches, and which only costs?</b> <a href="https://udlguidelines.cast.org/more/about-guidelines-3-0/" target="_blank" rel="noopener">CAST’s Universal Design for Learning guidelines</a> (version 3.0, 2024) draw the line this way: keep the difficulty that <i>is</i> the skill, and <a href="https://udlguidelines.cast.org/engagement/" target="_blank" rel="noopener">remove barriers that aren’t</a>. Applied to Sunday:</p>
+  <figure class="fig" aria-labelledby="fr-h">
+    <header><h3 id="fr-h">Five frictions from Sunday, sorted by what they might teach</h3><p class="sub">An editorial reading, not the course’s decision.</p></header>
+    <table class="ftable">
+      <thead><tr><th scope="col">Friction</th><th scope="col">What it could teach</th><th scope="col">What it costs</th><th scope="col">How to tell which</th></tr></thead>
+      <tbody>
+        <tr><td data-h="Friction">Rolling, midweek deadlines</td><td data-h="Could teach">Watching for change; delegating alerts to agents</td><td data-h="Costs">Working students’ only free time</td><td data-h="How to tell">Do students who automate alerts do better, whatever their schedule?</td></tr>
+        <tr><td data-h="Friction">A deadline cut on the day</td><td data-h="Could teach">The same, under pressure</td><td data-h="Costs">Trust; marks for anyone with a stale page</td><td data-h="How to tell">Was the change visible to someone who did read the page?</td></tr>
+        <tr><td data-h="Friction">A laggy, crowded interface</td><td data-h="Could teach">Finding the API underneath</td><td data-h="Costs">Time for anyone still using the screen</td><td data-h="How to tell">A client-side trace and replay; did API users avoid it?</td></tr>
+        <tr><td data-h="Friction">An agent that refuses an exam</td><td data-h="Could teach">Briefing agents; having a fallback</td><td data-h="Costs">Minutes, and confidence</td><td data-h="How to tell">Do students with a fallback recover faster?</td></tr>
+        <tr><td data-h="Friction">Pop-ups that cover the map</td><td data-h="Could teach">Little; not designed</td><td data-h="Costs">Navigation for humans and agents</td><td data-h="How to tell">Anand: not intended, but staying. Worth testing</td></tr>
+      </tbody>
+    </table>
+  </figure>
+</section>
+
+<section class="chap" id="measure" data-act="Close" data-title="What to measure next">
+  <p class="act">Close <span class="ev ev-rec">Recording</span> <span class="ev ev-toy">Editorial</span></p>
+  <h2>What the exam should <em>measure next</em></h2>
+  <p>Go back to Lavanya. Her rank answered a question she hadn’t asked. Her question needs different evidence, and so do the others raised that night. <b>Three things got called “the score” on Monday, and each needs its own measurement:</b></p>
+  <div class="three">
+    <div><h4>Performance</h4><p>What got solved, on the day, with every tool allowed.</p><p class="k">Evidence</p><p>Marks. The maze measured this well, and the ledger kept them safe.</p></div>
+    <div><h4>Learning</h4><p>What the student can do next time, on a task they haven’t seen.</p><p class="k">Evidence</p><p>A fresh task a week later; recovery when the agent is swapped out; explaining what the agent did and why.</p></div>
+    <div><h4>Fairness</h4><p>Everyone had the same information and an interface that worked as designed.</p><p class="k">Evidence</p><p>Visible change notices; end-to-end traces; a student’s replay, read before reaching a verdict.</p></div>
+  </div>
+  <p>The meeting contained the seeds of all three. Anand promised to reopen the maze <q>tomorrow or day after</q> so students could try again <a class="ts" href="?t=51:52">51:52</a>: a natural test of whether anything stuck. The maze’s replays, and an optional reflection after each run, could show <i>how</i> students handed off and recovered, if students used them. Carlton’s plan to publish what the best students did would turn ranks into workflows others can copy. And the data already holds a warning against easy stories: a quarter of the top scorers never practised, and 28 strong practisers went backwards.</p>
+  <p>The instructors wanted students to learn when to trust an agent. The students wanted to know when they could trust the exam. <b>On Monday both sides were still learning. The course that teaches students to verify AI output now has to check its own rules, interface and claims about learning in the same way.</b></p>
+</section>
+
+</main>
+
+<aside class="dock" id="dock" aria-label="Video of the meeting">
+  <div class="dock-head"><span><b>Meeting video</b> · 108:26</span><span id="dock-mode-label">Story focus</span></div>
+  <div class="vwrap">
+    <video id="vid" controls preload="metadata" playsinline>
+      <source src="https://media.s-anand.net/2026-11-30-tds-course-ideation.webm" type="video/webm">
+      <track kind="captions" src="captions.vtt" srclang="en" label="English (auto captions)" default>
+      <a href="https://media.s-anand.net/2026-11-30-tds-course-ideation.webm">Download the video</a>
+    </video>
+    <div class="resume" id="resume"><button type="button" id="resume-btn"><i class="bi bi-play-fill" aria-hidden="true"></i> <span>Play</span></button></div>
+  </div>
+  <audio id="aud" controls preload="none" aria-label="Audio-only recording of the meeting">
+    <source src="https://github.com/sanand0/talks/releases/download/talks/2026-11-30-tds-ideation.opus" type="audio/ogg; codecs=opus">
+  </audio>
+  <p class="fallback-note">Audio only. The timestamps in the story now play the audio recording. <a href="https://media.s-anand.net/2026-11-30-tds-course-ideation.webm">Download the video</a>.</p>
+  <div class="now" id="now" aria-live="polite"><span class="t" id="now-t">00:00</span><span id="now-title">Press play, or tap any ▶ time in the story</span><span class="in-story" id="now-story"></span></div>
+  <div class="dock-ctrls">
+    <button class="dbtn mode" id="mode-btn" type="button" aria-pressed="false"><i class="bi bi-arrows-angle-expand" aria-hidden="true"></i> <span>Focus video</span></button>
+    <button class="dbtn" id="share-btn" type="button"><i class="bi bi-link-45deg" aria-hidden="true"></i> <span>Share moment</span></button>
+    <label class="dbtn wide-only"><i class="bi bi-speedometer2" aria-hidden="true"></i><span class="sr">Playback speed</span><select id="rate"><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label>
+    <button class="dbtn wide-only" id="audio-btn" type="button" aria-pressed="false"><i class="bi bi-headphones" aria-hidden="true"></i> <span>Audio only</span></button>
+    <a class="dbtn wide-only" href="transcript.md" data-transcript><i class="bi bi-file-text" aria-hidden="true"></i> Transcript</a>
+    <button class="dbtn dock-min" id="min-btn" type="button" aria-expanded="true" aria-label="Hide the mini video"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+  </div>
+  <details class="chapters" open>
+    <summary>Chapters in meeting order · tap to jump</summary>
+    <ol id="chapters"></ol>
+  </details>
+</aside>
+</div>
+
+<section class="band takeaways" id="takeaways" data-act="Close" data-title="Takeaways" aria-labelledby="tk-h">
+  <div class="band-inner">
+    <h2 id="tk-h">What a mark can’t see</h2>
+    <p class="lede">Six things to take from the day the course team was examined.</p>
+    <div class="cards">
+      <div class="card"><div class="n">1</div><h3>A top score can hide a fragile workflow</h3><p>Lavanya made the top 10% after her agent quit. Sarang drove and let AI solve. Same kind of score, very different exposure when an agent fails. Practise the handoff, not just the prompt.</p></div>
+      <div class="card"><div class="n">2</div><h3>Practice predicts; it doesn’t prove</h3><p>The median for 4+ practice worlds was 3.2× the no-practice median (218% higher), but these were different students. 25 of the top 81 never practised.</p></div>
+      <div class="card"><div class="n">3</div><h3>Breadth beat polish</h3><p>Among 97 strong practisers, the 69 who improved gained mostly by trying task types they hadn’t done before. Choosing what to attempt was the skill that showed.</p></div>
+      <div class="card"><div class="n">4</div><h3>Ask for the story, not just the number</h3><p>Preethi described a group that made practice feel doable. The reply was “154”. The score and the story measure different things; neither tests transfer.</p></div>
+      <div class="card"><div class="n">5</div><h3>Concede the point; decide the remedy separately</h3><p>Two deadlines moved: one admitted as a mistake, one defended as design. Admitting a communication gap doesn’t commit anyone to extra marks.</p></div>
+      <div class="card"><div class="n">6</div><h3>Server time isn’t the student’s time</h3><p>700 ms at the server can sit beside seconds of queued clicks in a browser. Check the student’s replay and a client-side trace before reaching a verdict.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="after" aria-labelledby="series-h">
+  <h2 id="series-h">The series</h2>
+  <nav class="series" aria-label="Other episodes">
+    <a href="../2026-10-05-tds-orientation/"><small>5 Oct · orientation</small>Get the job done, and verify it</a>
+    <a href="../2026-10-12-tds-ideation/"><small>12 Oct · episode 2</small>The exam is a hypothesis</a>
+    <a href="../2026-10-19-tds-ideation/"><small>19 Oct · episode 3</small>The exam has to pass its own exam</a>
+    <a href="../2026-11-02-tds-ideation/"><small>2 Nov · episode 4</small>Should a student even read the exam?</a>
+    <a href="../2026-11-09-tds-ideation/"><small>9 Nov · episode 5</small>Who watches the deadline watchers?</a>
+    <a href="../2026-11-16-tds-ideation/"><small>16 Nov · episode 6</small>The score can’t see who built the solver</a>
+    <a href="../2026-11-23-tds-ideation/"><small>23 Nov · episode 7</small>The rat race has a team door</a>
+    <a class="here" href="#title" aria-current="page"><small>30 Nov · episode 8</small>The agent quit. The student made the top 10%.</a>
+  </nav>
+
+  <h2 id="foot-h">Sources and method</h2>
+  <div class="sources">
+    <div>
+      <h3>The meeting</h3>
+      <ul>
+        <li><a href="https://media.s-anand.net/2026-11-30-tds-course-ideation.webm">Video</a> (108:26, with English auto-captions) · <a href="https://github.com/sanand0/talks/releases/download/talks/2026-11-30-tds-ideation.opus">audio (Opus)</a> · <a href="transcript.md" data-transcript>transcript and meeting chat</a> · <a href="captions.vtt">captions (WebVTT)</a>.</li>
+        <li>Quotes are checked against the recording’s captions; small repetitions (“I I”, “uh”) are trimmed and marked with … where words are skipped. Times are video times and may be off by a few seconds. Tone is not inferred from captions.</li>
+        <li>Speakers: Anand S (instructor, until 64:36), Jayakrishnan Warriem (JK, until 80:32), Carlton D’Silva (faculty), and students and TAs including Lavanya, Sarang, Preethi, Adwitiya, Susmita, Kartikkumar, Hritik, Mayank and Agrim. Chat lines are from the meeting chat as recorded.</li>
+      </ul>
+      <h3>Background reading</h3>
+      <ul>
+        <li>Learning vs performance: Soderstrom &amp; Bjork, <a href="https://www.psychologicalscience.org/journals/perspectives/1745691615569000/" target="_blank" rel="noopener">Learning Versus Performance: An Integrative Review</a> (2015; <a href="https://bjorklab.psych.ucla.edu/publication/soderstrom-n-c-bjork-r-a-2015-learning-versus-performance-an-integrative-review-perspectives-on-psychological-science-10-176-199-doi-10-11771745691615569000/" target="_blank" rel="noopener">authors’ page</a>).</li>
+        <li>Barriers vs essential difficulty: CAST, <a href="https://udlguidelines.cast.org/more/about-guidelines-3-0/" target="_blank" rel="noopener">Universal Design for Learning Guidelines 3.0</a> (2024) and its <a href="https://udlguidelines.cast.org/engagement/" target="_blank" rel="noopener">engagement</a> principle.</li>
+        <li>How little is known yet about AI and learning: European Commission, <a href="https://op.europa.eu/webpub/eac/education-and-training-monitor/en/comparative-report/chapter-2.html" target="_blank" rel="noopener">Education and Training Monitor 2025</a>, chapter 2; OECD, <a href="https://www.oecd.org/en/publications/pisa-2025-results-volume-i_73451bc5-en/full-report/student-school-life-and-beyond_861e5904.html" target="_blank" rel="noopener">PISA 2025 results</a> (2026), on students’ AI use. Neither studies this course.</li>
+        <li><a href="https://tds.s-anand.net/" target="_blank" rel="noopener">Tools in Data Science</a> course site.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Numbers, and what they are</h3>
+      <ul>
+        <li><b>Practice vs exam</b> <span class="ev ev-data">Course data</span>: the scored maze’s player file (806 accounts with IIT Madras student email, synced 29 Nov), matched by account to the player files of nine practice worlds. Groups count <i>distinct worlds entered</i>, not serious attempts. Medians 17.86 / 23.24 / 29.10 / 56.81 for 0 / 1 / 2–3 / 4+ worlds (N = 442 / 123 / 133 / 108). Raw maze marks only. Recounted for this page; matches the figures the instructor showed.</li>
+        <li><b>Overlaps</b>: the top tenth = 81 accounts at or above 83.04; 25 had no practice record. 47 no-practice accounts scored above 56.81. 9 of 108 four-plus accounts scored below 17.86.</li>
+        <li><b>69 vs 28</b> <span class="ev ev-sec">Secondary analysis</span>: an AI-assisted analysis of the logs, 30 Nov, restricted to 97 students with ≥ 20 marks in their latest practice on task types kept in the exam. Not re-derived here; the analysis itself notes that scoring changes inflate the gain.</li>
+        <li><b>Recovered marks</b>: the game’s reconciliation records from 29 Nov. Counts of students and marks only.</li>
+        <li><b>Latency</b>: the instructor’s live server figure; the 500-bot production rehearsal from the game’s change log. No client-side trace was available.</li>
+      </ul>
+      <h3>Privacy</h3>
+      <ul><li>No student emails, roll numbers, player handles, maps, task answers, complaint records or private chat links are published here. Students not on the call who were named in it are not named here. Student remarks are quoted only where the students said them in the recorded meeting or its chat. Both comics are AI-generated illustrations, not records.</li></ul>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <p>Written from the recording of the TDS open course-design meeting of Monday 30 November 2026, IIT Madras BS in Data Science, and the maze records of the exam held the day before. Story and interactives drafted with Claude; numbers recounted from the sources above. Both comics are AI-generated. <a href="../">More talks</a>.</p>
+</footer>
+
+<div class="jump-backdrop" id="jump-backdrop"></div>
+<nav class="jump on-hero" aria-label="Jump to section">
+  <button id="jump-prev" type="button" aria-label="Previous section"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+  <button class="jump-cur" id="jump-cur" type="button" aria-expanded="false" aria-controls="jump-menu"><span id="jump-cur-label">Contents</span> <i class="bi bi-chevron-up" aria-hidden="true"></i></button>
+  <button id="jump-next" type="button" aria-label="Next section"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+  <div class="jump-menu" id="jump-menu" role="navigation" aria-label="All sections"></div>
+</nav>
+
+<dialog class="pop" id="pop" aria-labelledby="pop-title">
+  <div class="pop-head"><h2 id="pop-title">Transcript</h2><button class="close-x" id="pop-close" type="button">Close ✕</button></div>
+  <div class="pop-search" id="pop-search"><label class="sr" for="pop-q">Search the transcript</label><input id="pop-q" type="search" placeholder="Search the transcript…"><span id="pop-count"></span></div>
+  <div id="pop-body"></div>
+</dialog>
+
+<dialog class="lightbox" id="lightbox" aria-label="Image viewer">
+  <img id="lb-img" src="" alt="">
+  <div class="lb-bar"><span id="lb-cap"></span><span><a id="lb-open" href="#" target="_blank" rel="noopener">Open full size ↗</a><button id="lb-close" type="button">Close ✕</button></span></div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" defer></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const vid = $("#vid"), aud = $("#aud"), dock = $("#dock");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isNarrow = () => matchMedia("(max-width: 999px)").matches;
+  const cssVar = (n) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)) || 0;
+  const DURATION = 6506;
+  const store = {
+    get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+  };
+  const parseT = (s) => {
+    if (s == null || s === "") return null;
+    if (/^\d+(\.\d+)?$/.test(s)) return +s;
+    const p = String(s).split(":").map(Number);
+    if (p.some(isNaN)) return null;
+    return p.reduce((a, b) => a * 60 + b, 0);
+  };
+  const fmt = (t) => {
+    t = Math.max(0, Math.floor(t));
+    const m = Math.floor(t / 60), s = t % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  };
+
+  // ---------- theme ----------
+  const themeBtn = $("#theme-btn");
+  const isDark = () => document.documentElement.dataset.theme
+    ? document.documentElement.dataset.theme === "dark"
+    : matchMedia("(prefers-color-scheme: dark)").matches;
+  const syncThemeIcon = () => {
+    themeBtn.innerHTML = `<i class="bi ${isDark() ? "bi-sun" : "bi-moon-stars"}" aria-hidden="true"></i>`;
+    themeBtn.setAttribute("aria-label", `Switch to ${isDark() ? "light" : "dark"} mode`);
+  };
+  themeBtn.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    store.set("tds-ideation-8-theme", next);
+    syncThemeIcon();
+  });
+  syncThemeIcon();
+
+  // ---------- one player: the video, or the audio ----------
+  let player = vid;
+  const audioBtn = $("#audio-btn");
+  const switchTo = (p) => {
+    if (player === p) return;
+    const t = player.currentTime || 0, wasPlaying = !player.paused;
+    player.pause();
+    dock.classList.toggle("audio-mode", p === aud);
+    audioBtn.setAttribute("aria-pressed", String(p === aud));
+    audioBtn.querySelector("span").textContent = p === aud ? "Back to video" : "Audio only";
+    player = p;
+    if (t) seek(t).then(() => { if (wasPlaying) player.play().catch(() => {}); });
+  };
+  const useAudio = () => switchTo(aud);
+  vid.querySelector("source").addEventListener("error", useAudio);
+  vid.addEventListener("error", useAudio);
+  audioBtn.addEventListener("click", () => switchTo(player === aud ? vid : aud));
+
+  // ---------- chapters: [video time, title, story section] ----------
+  const RAW = [
+    ["sep", "02–22 · What practice predicted"],
+    ["02:04", "Arrivals; a student asks for two minutes", "poll"], ["04:32", "Can students orchestrate an agent swarm?", "poll"],
+    ["04:44", "“Everyone accomplished things this week”", "poll"], ["05:04", "The poll: 4+ practice rounds vs none", "poll"],
+    ["09:38", "The live poll results", "poll"], ["11:00", "“Short answer: 320%”", "poll"],
+    ["11:32", "Carlton: practice gives context", "poll"], ["12:16", "Student learning or agent learning?", "poll"],
+    ["13:12", "Big improvers: 2 → 94", "wheel"], ["14:32", "Sarang: “without using any agent”", "wheel"],
+    ["15:04", "A deploy page built with Claude", "wheel"], ["16:20", "An extension that records everything", "wheel"],
+    ["16:44", "“I did navigation by myself”", "wheel"], ["17:00", "Specialists: one task, half the score", "diversify"],
+    ["18:12", "Breadth versus depth", "diversify"], ["18:52", "Shared solvers, barely used", "diversify"],
+    ["21:16", "Why the maze was weighted 250", "proof"],
+    ["sep", "22–34 · Two clocks"],
+    ["22:04", "“One mistake that I made”: 1:45 → 1:15", "clocks"], ["23:12", "Two students on a stale page", "clocks"],
+    ["23:56", "Marks copied even without Save", "proof"], ["24:44", "The games: 4:00 → 1:45", "clocks"],
+    ["25:15", "Adwitiya: “no flare, no notification”", "clocks"], ["26:40", "Lag and crowd circles", "lag"],
+    ["28:28", "“Borders on … unachievable”", "clocks"], ["29:46", "Anand sums up the complaints", "clocks"],
+    ["30:08", "Chat: pop-ups block the maze", "lag"], ["32:26", "Were the TA agent demos planned?", "ledger"],
+    ["sep", "34–52 · Learners and their agents"],
+    ["34:19", "Preethi: “a bit of a waste of time”", "ledger"], ["34:52", "“You’ve scored 154”", "ledger"],
+    ["36:12", "“90 is a fantastic score”", "ledger"], ["37:04", "A human and their agent take the exam", "ledger"],
+    ["38:04", "The replay nobody shared", "ledger"], ["39:44", "Adwitiya: 9.9 to 43", "ledger"],
+    ["40:24", "Carlton: let the agent use the API", "wheel"], ["42:43", "Susmita: a bug that diverted her agents", "diversify"],
+    ["43:44", "Top 16%, all nine rounds; tapering", "diversify"], ["46:21", "Lavanya: “zero experience of the maze”", "cold"],
+    ["47:28", "“I’m not going to play the game”", "cold"], ["47:42", "Adwitiya: autonomous agents, then lag", "wheel"],
+    ["49:24", "“Am I missing out something?”", "cold"], ["49:52", "“You are in the top 10%”", "cold"],
+    ["50:08", "JK: which Claude plan?", "cold"], ["50:33", "“A forced opportunity”", "cold"],
+    ["sep", "52–65 · Lag, and the clash"],
+    ["52:27", "Server lag: about 700 ms", "lag"], ["53:00", "An API instead of less lag", "lag"],
+    ["54:00", "Pop-ups: not intended, staying", "lag"], ["55:05", "Could lag exceed 700 ms?", "lag"],
+    ["56:12", "Clicks that land seconds later", "lag"], ["56:40", "“That is a trap” / “not the traps”", "lag"],
+    ["57:48", "“The connection is probably poor”", "lag"], ["59:06", "Adwitiya: 20% of the course", "clocks"],
+    ["60:52", "No notification, no flare", "clocks"], ["61:40", "“Straightaway overrule you”", "clocks"],
+    ["62:08", "“Mute you for a minute”", "clocks"], ["63:12", "“Unethical”", "clocks"],
+    ["64:16", "“And you did not do it well?”", "clocks"], ["64:36", "Anand leaves", "after"],
+    ["sep", "64–81 · JK holds the room"],
+    ["64:52", "JK: no arbitrary penalties", "after"], ["66:12", "What can you do, what can AI do?", "after"],
+    ["68:08", "Agents that quit, agents that refuse", "after"], ["70:10", "“The overall evaluation would be fair”", "after"],
+    ["70:56", "Carlton: TA recordings", "after"], ["72:20", "Adwitiya: “we look up to you”", "tolerate"],
+    ["74:04", "“Tolerating the course”", "tolerate"], ["75:48", "JK: no blind mark conversion", "tolerate"],
+    ["76:47", "Machines and careers", "tolerate"], ["78:40", "CGPA as currency", "tolerate"],
+    ["80:04", "“Not everyone will get good marks”", "after"],
+    ["sep", "81–108 · Carlton stays"],
+    ["80:52", "Carlton: “rather than their agents”", "tolerate"], ["83:16", "“Ride this dragon”", "tolerate"],
+    ["85:04", "Faculty overload; counterweights", "tolerate"], ["87:42", "Soft skills over CGPA", "tolerate"],
+    ["89:48", "“I apologize about the communication”", "tolerate"], ["90:16", "“We are actually failing at this”", "tolerate"],
+    ["91:58", "Adwitiya thanks Carlton", "tolerate"], ["92:56", "Moderation, not a blank check", "proof"],
+    ["93:15", "Kartikkumar: did most score below 40?", "proof"], ["95:29", "Capture what the best did", "proof"],
+    ["96:26", "The “lazy student” benchmark", "proof"], ["100:01", "Unsaved marks", "proof"],
+    ["101:52", "“Even if students never … pressed save”", "proof"], ["102:06", "Working students, midweek deadlines", "rolling"],
+    ["103:45", "“I was actually dead against the idea”", "rolling"], ["104:08", "Data not on your timetable", "rolling"],
+    ["105:17", "“Other subjects warn us not to cheat”", "rolling"], ["106:30", "The hiring story", "rolling"],
+    ["107:38", "“Countercultural … a goal”", "rolling"], ["108:01", "Goodnight", "rolling"],
+  ];
+  const CHAPTERS = RAW.filter((r) => r[0] !== "sep").map(([t, title, sec]) => ({ t: parseT(t), label: t, title, sec }));
+  let ci = 0;
+  $("#chapters").innerHTML = RAW.map((r) => r[0] === "sep"
+    ? `<li class="sep" aria-hidden="true">${r[1]}</li>`
+    : `<li><a href="?t=${r[0]}" data-chap="${ci++}" class="ts-chap"><span class="ct">${r[0]}</span><span>${r[1]}</span></a></li>`).join("");
+
+  const sections = $$(".chap, #takeaways");
+  const secTitle = (id) => { const s = document.getElementById(id); return s ? s.dataset.title : ""; };
+
+  // ---------- URL state: ?t=mm:ss&view=video#section ----------
+  const urlState = () => {
+    const u = new URL(location.href);
+    return { t: parseT(u.searchParams.get("t")), view: u.searchParams.get("view"), hash: u.hash.slice(1) };
+  };
+  const buildUrl = ({ t, hash } = {}) => {
+    const u = new URL(location.href);
+    if (t != null) u.searchParams.set("t", fmt(t)); else if (t === null) u.searchParams.delete("t");
+    if (body.classList.contains("watch")) u.searchParams.set("view", "video"); else u.searchParams.delete("view");
+    if (hash !== undefined) u.hash = hash ? "#" + hash : "";
+    return u.pathname + u.search.replace(/%3A/gi, ":") + u.hash;
+  };
+  let urlT = urlState().t;
+
+  // ---------- player ----------
+  const resume = $("#resume"), resumeBtn = $("#resume-btn"), minBtn = $("#min-btn");
+  const seek = (t) => new Promise((res) => {
+    const p = player;
+    t = Math.min(Math.max(0, t), DURATION - 1);
+    const go = () => { try { p.currentTime = t; } catch (e) {} res(); };
+    if (p.readyState >= 1) go(); else { p.addEventListener("loadedmetadata", go, { once: true }); if (p.preload === "none") { p.preload = "metadata"; p.load(); } }
+  });
+  const showResume = (t) => {
+    if (player !== vid) return;
+    resumeBtn.querySelector("span").textContent = `Play from ${fmt(t)}`; resume.classList.add("show");
+  };
+  const syncMin = () => {
+    const c = body.classList.contains("dock-collapsed");
+    minBtn.setAttribute("aria-expanded", String(!c));
+    minBtn.setAttribute("aria-label", c ? "Show the mini video" : "Hide the mini video");
+    minBtn.innerHTML = `<i class="bi ${c ? "bi-chevron-up" : "bi-chevron-down"}" aria-hidden="true"></i>`;
+  };
+  const ensureDockVisible = () => {
+    if (isNarrow()) { body.classList.remove("dock-collapsed"); syncMin(); return; }
+    const r = dock.getBoundingClientRect();
+    if (r.top > innerHeight - 80 || r.bottom < 60) $("#room").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  };
+  const playAt = async (t, { push = false, el = null } = {}) => {
+    if (push) {
+      const sec = el && el.closest(".chap, #takeaways");
+      history.pushState({ t }, "", buildUrl({ t, hash: sec ? sec.id : undefined }));
+      urlT = t;
+    }
+    await seek(t);
+    ensureDockVisible();
+    try { await player.play(); resume.classList.remove("show"); } catch (e) { showResume(t); }
+    if (el && !reduced) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+  };
+  resumeBtn.addEventListener("click", () => { player.play(); resume.classList.remove("show"); });
+
+  const enhanceTs = (root = document) => {
+    $$("a.ts", root).forEach((a) => {
+      if (a.dataset.t) return;
+      const t = parseT(new URL(a.href, location.href).searchParams.get("t"));
+      a.dataset.t = t;
+      a.insertAdjacentHTML("afterbegin", '<i class="bi bi-play-fill" aria-hidden="true"></i>');
+      a.setAttribute("aria-label", `Play the meeting recording from ${a.textContent.trim()}`);
+    });
+  };
+  enhanceTs();
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a.ts, a.ts-chap");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    const t = a.classList.contains("ts-chap") ? CHAPTERS[+a.dataset.chap].t : +a.dataset.t;
+    const dlg = a.closest("dialog");
+    if (dlg) dlg.close();
+    playAt(t, { push: true, el: a.classList.contains("ts") && !dlg ? a : null });
+  });
+
+  // now-playing sync
+  const nowT = $("#now-t"), nowTitle = $("#now-title"), nowStory = $("#now-story");
+  const chapLinks = $$("#chapters a");
+  let curChap = -1;
+  const chapFor = (t) => { let i = -1; for (let k = 0; k < CHAPTERS.length; k++) if (CHAPTERS[k].t <= t + 0.5) i = k; return i; };
+  const onTime = () => {
+    const t = player.currentTime;
+    nowT.textContent = fmt(t);
+    const i = chapFor(t);
+    if (i === curChap) return;
+    curChap = i;
+    chapLinks.forEach((a, k) => { a.classList.toggle("is-now", k === i); if (k === i) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    if (i >= 0) {
+      const c = CHAPTERS[i];
+      nowTitle.textContent = c.title;
+      nowStory.innerHTML = `In the story: <a href="#${c.sec}">${secTitle(c.sec)} ↓</a>`;
+      sections.forEach((s) => s.classList.toggle("is-now", s.id === c.sec));
+      const link = chapLinks[i], box = link.closest("ol");
+      if (box && box.scrollHeight > box.clientHeight) {
+        const lr = link.getBoundingClientRect(), br = box.getBoundingClientRect();
+        if (lr.top < br.top || lr.bottom > br.bottom) box.scrollTop += lr.top - br.top - box.clientHeight / 3;
+      }
+    }
+  };
+  const bindPlayer = (p) => {
+    p.addEventListener("timeupdate", () => { if (p === player) onTime(); });
+    p.addEventListener("seeked", () => { if (p === player) onTime(); });
+    p.addEventListener("play", () => {
+      resume.classList.remove("show");
+      if (body.classList.contains("dock-collapsed")) { body.classList.remove("dock-collapsed"); syncMin(); }
+    });
+  };
+  bindPlayer(vid); bindPlayer(aud);
+  const rateSel = $("#rate");
+  rateSel.addEventListener("change", () => { vid.playbackRate = aud.playbackRate = +rateSel.value; });
+  [vid, aud].forEach((p) => p.addEventListener("loadedmetadata", () => { p.playbackRate = +rateSel.value; }));
+  if (!vid.canPlayType("video/webm")) useAudio();
+
+  // story → chapter hints (which chapters the visible text cites)
+  const revealChap = (first, last = first, pad = 8) => {
+    const box = first.closest("ol");
+    if (!box || box.scrollHeight <= box.clientHeight) return;
+    const top = first.getBoundingClientRect().top, bottom = last.getBoundingClientRect().bottom, br = box.getBoundingClientRect();
+    if (top >= br.top + pad && bottom <= br.bottom - pad) return;
+    box.scrollTop += bottom - top > br.height - 2 * pad ? top - br.top - pad : (top + bottom) / 2 - (br.top + br.bottom) / 2;
+  };
+  const tsSeen = new Set();
+  let hintKey = "", hintRaf = 0, tsHover = null;
+  const syncHints = () => {
+    hintRaf = 0;
+    const idx = [...new Set([...tsSeen].map((a) => chapFor(+a.dataset.t)).filter((i) => i >= 0))].sort((a, b) => a - b);
+    const key = idx.join();
+    if (key === hintKey) return;
+    hintKey = key;
+    chapLinks.forEach((a, k) => a.classList.toggle("in-view", idx.includes(k)));
+    if (idx.length && player.paused && !tsHover) revealChap(chapLinks[idx[0]], chapLinks[idx.at(-1)]);
+  };
+  const tsIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? tsSeen.add(e.target) : tsSeen.delete(e.target)));
+    hintRaf ||= requestAnimationFrame(syncHints);
+  });
+  $$("a.ts").filter((a) => !a.closest("dialog, .dock, .hero, .howto")).forEach((a) => tsIO.observe(a));
+  const setTarget = (a) => {
+    if (tsHover === a) return;
+    tsHover = a;
+    chapLinks.forEach((l) => l.classList.remove("is-target"));
+    const i = a ? chapFor(+a.dataset.t) : -1;
+    if (i >= 0) { chapLinks[i].classList.add("is-target"); revealChap(chapLinks[i]); }
+  };
+  document.addEventListener("mouseover", (e) => setTarget(e.target.closest?.("a.ts") || null));
+  document.addEventListener("focusin", (e) => setTarget(e.target.closest?.("a.ts") || null));
+  document.addEventListener("focusout", (e) => { if (e.target.matches?.("a.ts")) setTarget(null); });
+
+  const shareBtn = $("#share-btn");
+  shareBtn.addEventListener("click", async () => {
+    const t = Math.floor(player.currentTime || 0);
+    const sec = curChap >= 0 ? CHAPTERS[curChap].sec : "";
+    const u = new URL(location.href);
+    u.search = "?t=" + fmt(t); u.hash = sec ? "#" + sec : "";
+    const label = shareBtn.querySelector("span");
+    try { await navigator.clipboard.writeText(u.href); label.textContent = `Copied ${fmt(t)}`; }
+    catch (e) { history.replaceState(history.state, "", u.pathname + u.search + u.hash); label.textContent = "Link in address bar"; }
+    setTimeout(() => (label.textContent = "Share moment"), 2200);
+  });
+
+  // ---------- story ⇄ video emphasis (same <video>, never remounted) ----------
+  const modeBtn = $("#mode-btn"), modeLabel = $("#dock-mode-label");
+  const updateDockH = () => {
+    const h = isNarrow() && body.classList.contains("watch") ? dock.offsetHeight : 0;
+    document.documentElement.style.setProperty("--dock-h", h + "px");
+  };
+  const pickAnchor = () => {
+    const top = 80 + (isNarrow() && body.classList.contains("watch") ? cssVar("--dock-h") : 0);
+    return $$(".chap > *, #takeaways").find((el) => el.getBoundingClientRect().bottom > top);
+  };
+  const setMode = (watch, { replace = true } = {}) => {
+    if (body.classList.contains("watch") === watch) return;
+    const anchor = pickAnchor();
+    const before = anchor ? anchor.getBoundingClientRect().top : 0;
+    const storyVisible = $("#room").getBoundingClientRect().top < innerHeight * 0.5;
+    body.classList.toggle("watch", watch);
+    modeBtn.setAttribute("aria-pressed", String(watch));
+    modeBtn.innerHTML = watch
+      ? '<i class="bi bi-book" aria-hidden="true"></i> <span>Focus story</span>'
+      : '<i class="bi bi-arrows-angle-expand" aria-hidden="true"></i> <span>Focus video</span>';
+    modeLabel.textContent = watch ? "Video focus" : "Story focus";
+    if (replace) history.replaceState(history.state, "", buildUrl());
+    updateDockH();
+    if (anchor && storyVisible) {
+      const start = performance.now();
+      const keep = () => {
+        const d = anchor.getBoundingClientRect().top - before;
+        if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: "instant" });
+        if (performance.now() - start < 750) requestAnimationFrame(keep);
+      };
+      requestAnimationFrame(keep);
+    }
+  };
+  modeBtn.addEventListener("click", () => setMode(!body.classList.contains("watch")));
+  $("#hero-watch").addEventListener("click", (e) => {
+    e.preventDefault();
+    setMode(true);
+    $("#room").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  });
+  new ResizeObserver(updateDockH).observe(dock);
+  addEventListener("resize", updateDockH);
+  minBtn.addEventListener("click", () => { body.classList.toggle("dock-collapsed"); syncMin(); });
+  if (isNarrow()) { body.classList.add("dock-collapsed"); syncMin(); }
+
+  // ---------- history ----------
+  addEventListener("popstate", () => {
+    const { t, view } = urlState();
+    setMode(view === "video", { replace: false });
+    if (t != null && t !== urlT) seek(t).then(() => { if (player.paused) showResume(t); });
+    urlT = t;
+  });
+
+  // ---------- section jump nav ----------
+  const menu = $("#jump-menu"), backdrop = $("#jump-backdrop"), curBtn = $("#jump-cur"), curLabel = $("#jump-cur-label");
+  const groups = [];
+  sections.forEach((s) => {
+    const g = s.dataset.act;
+    if (!groups.length || groups[groups.length - 1].name !== g) groups.push({ name: g, items: [] });
+    groups[groups.length - 1].items.push(s);
+  });
+  menu.innerHTML = groups.map((g) => `<div class="jm-group">${g.name}</div><div class="jump-grid">${
+    g.items.map((s) => { const h = ((s.querySelector("h2") || {}).textContent || "").trim(); return `<a href="#${s.id}" data-sec="${s.id}">${s.dataset.title}<small>${h}</small></a>`; }).join("")}</div>`).join("");
+  const openMenu = (open) => {
+    menu.classList.toggle("open", open); backdrop.classList.toggle("open", open);
+    curBtn.setAttribute("aria-expanded", String(open));
+    if (open) (menu.querySelector("a.is-cur") || menu.querySelector("a")).focus();
+  };
+  curBtn.addEventListener("click", () => openMenu(!menu.classList.contains("open")));
+  backdrop.addEventListener("click", () => openMenu(false));
+  menu.addEventListener("click", (e) => {
+    const a = e.target.closest("a");
+    if (!a) return;
+    e.preventDefault();
+    openMenu(false);
+    const s = document.getElementById(a.dataset.sec);
+    s.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    history.pushState(history.state, "", buildUrl({ hash: s.id }));
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("open")) { openMenu(false); curBtn.focus(); } });
+  let curIdx = 0;
+  const goSec = (i) => {
+    i = Math.max(0, Math.min(sections.length - 1, i));
+    sections[i].scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    history.pushState(history.state, "", buildUrl({ hash: sections[i].id }));
+  };
+  $("#jump-prev").addEventListener("click", () => goSec(curIdx - 1));
+  $("#jump-next").addEventListener("click", () => goSec(curIdx + 1));
+  const progress = $("#progress"), jumpNav = $(".jump");
+  const onScroll = () => {
+    const line = innerHeight * 0.3 + cssVar("--dock-h");
+    let i = 0;
+    sections.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (i !== curIdx || !curLabel.dataset.init) {
+      curIdx = i; curLabel.dataset.init = 1;
+      curLabel.textContent = sections[i].dataset.title;
+      $$("a", menu).forEach((a) => a.classList.toggle("is-cur", a.dataset.sec === sections[i].id));
+      $("#jump-prev").disabled = i === 0;
+      $("#jump-next").disabled = i === sections.length - 1;
+    }
+    jumpNav.classList.toggle("on-hero", $("#room").getBoundingClientRect().top > innerHeight * 0.75 && !menu.classList.contains("open"));
+    const h = document.documentElement.scrollHeight - innerHeight;
+    progress.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + "%";
+  };
+  let ticking = false;
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { onScroll(); ticking = false; }); } }, { passive: true });
+  onScroll();
+
+  // ---------- transcript popup ----------
+  const pop = $("#pop"), popBody = $("#pop-body"), popTitle = $("#pop-title"), popSearch = $("#pop-search"), popQ = $("#pop-q"), popCount = $("#pop-count");
+  let popReturn = null;
+  const openPop = (title, html, { search = false } = {}) => {
+    popReturn = document.activeElement;
+    popTitle.textContent = title; popBody.innerHTML = html; enhanceTs(popBody);
+    popSearch.classList.toggle("on", search); popQ.value = ""; popCount.textContent = "";
+    pop.showModal(); popBody.scrollTop = 0;
+    if (search) popQ.focus();
+  };
+  pop.addEventListener("close", () => { if (popReturn && popReturn.focus) popReturn.focus(); });
+  $("#pop-close").addEventListener("click", () => pop.close());
+  pop.addEventListener("click", (e) => { if (e.target === pop) pop.close(); });
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  popQ.addEventListener("input", () => {
+    const q = popQ.value.trim();
+    const blocks = $$(":scope > p, :scope > ol, :scope > ul, :scope > hr", popBody).filter((b) => !b.classList.contains("intro"));
+    $$("mark", popBody).forEach((m) => m.replaceWith(m.textContent));
+    popBody.normalize();
+    let n = 0;
+    blocks.forEach((b) => {
+      const hit = !q || b.textContent.toLowerCase().includes(q.toLowerCase());
+      b.classList.toggle("hide", !hit || (q && b.tagName === "HR"));
+      if (hit && q) {
+        n++;
+        const re = new RegExp(escRe(q), "gi");
+        const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+        const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach((node) => {
+          if (!re.test(node.nodeValue)) return; re.lastIndex = 0;
+          const span = document.createElement("span");
+          span.innerHTML = esc(node.nodeValue).replace(re, (m) => `<mark>${m}</mark>`);
+          node.replaceWith(...span.childNodes);
+        });
+      }
+    });
+    popCount.textContent = q ? `${n} passage${n === 1 ? "" : "s"}` : "";
+  });
+  const mdToHtml = (md) => window.marked ? marked.parse(md) : `<pre style="white-space:pre-wrap">${esc(md)}</pre>`;
+  const titleCase = (s) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+  let transcriptHtml = null;
+  document.addEventListener("click", async (e) => {
+    const a = e.target.closest("a[data-transcript]");
+    if (!a || e.metaKey || e.ctrlKey || e.button !== 0) return;
+    e.preventDefault();
+    if (!transcriptHtml) {
+      try {
+        let md = await (await fetch("transcript.md")).text();
+        md = md.replace(/<!--[\s\S]*?-->/g, "").replace(/^---\n[\s\S]*?\n---\n/, "").replace(/^# Transcript\s*/, "")
+          .replace(/\n## Links[\s\S]*$/, "\n");                                   // private working links: not published
+        md = md.replace(/https?:\/\/chat\.google\.com\/\S+/g, "[link to a private student group, removed]")
+          .replace(/https?:\/\/chatgpt\.com\/c\/\S+/g, "[private link removed]")
+          .replace(/https?:\/\/chatgpt\.com\/s\/\S+/g, "[shared chat link removed]")
+          .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[email removed]")
+          .replace(/\b2\d[A-Za-z]{1,2}\d{6,}\s+/g, "");
+        // meeting chat: "> 00:09:26.170,…\n> NAME: text" → timed list items
+        md = md.replace(/^> (\d\d):(\d\d):(\d\d)\.\d+,[^\n]*\n> ([^:\n]+): ([^\n]*)\n>?\n?/gm, (m, h, mi, s, who, txt) =>
+          `- [${String(+h * 60 + +mi).padStart(2, "0")}:${s}] **${titleCase(who.trim().replace(/^A N D /, "")).split(" ")[0]}**: ${txt}\n`);
+        let last = 0;
+        md = md.replace(/\[(\d{1,3}):(\d{2})\]/g, (m, a1, b1) => {
+          let t = +a1 * 60 + +b1;
+          last = Math.max(last, t);
+          return `<a class="ts" href="?t=${fmt(t)}">${fmt(t)}</a>`;
+        });
+        transcriptHtml = '<p class="intro">AI transcription, lightly cleaned; tap any time to play that moment. Times are approximate, and speaker labels can be wrong; the story’s quotes follow the recording’s captions. The meeting chat follows the spoken transcript.</p>' + mdToHtml(md);
+      } catch (err) { location.href = a.href; return; }
+    }
+    openPop("Transcript & chat", transcriptHtml, { search: true });
+  });
+
+  // ---------- lightbox ----------
+  const lb = $("#lightbox"), lbImg = $("#lb-img"), lbCap = $("#lb-cap"), lbOpen = $("#lb-open");
+  let lbReturn = null;
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-lightbox]");
+    if (!el || e.metaKey || e.ctrlKey || e.button !== 0) return;
+    e.preventDefault();
+    const src = el.getAttribute("href") || el.dataset.src;
+    const img = el.querySelector("img");
+    lbImg.src = src; lbImg.alt = img ? img.alt : (el.dataset.caption || "");
+    lbCap.textContent = el.dataset.caption || "";
+    lbOpen.href = src;
+    lbReturn = el;
+    lb.showModal();
+  });
+  $("#lb-close").addEventListener("click", () => lb.close());
+  lb.addEventListener("click", (e) => { if (e.target === lb || e.target === lbImg) lb.close(); });
+  lb.addEventListener("close", () => { if (lbReturn && lbReturn.focus) lbReturn.focus(); });
+
+  // initial deep link: ?t= seeks (no autoplay) and shows a play button; ?view=video focuses the video
+  const init = urlState();
+  if (init.view === "video") setMode(true, { replace: false });
+  if (init.t != null) {
+    seek(init.t).then(() => { showResume(init.t); onTime(); });
+    if (isNarrow()) { body.classList.remove("dock-collapsed"); syncMin(); }
+  }
+})();
+
+</script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  // ---------- W1: guess the practice effect ----------
+  const opts = $$("#guess-opts .chip"), go = $("#guess-go"), chart = $("#pchart"), gout = $("#guess-out");
+  let guess = null;
+  const ACTUAL = 218; // (56.81 / 17.86 - 1) x 100
+  $$(".prow", chart).forEach((r) => {
+    const q1 = +r.dataset.q1, med = +r.dataset.med, q3 = +r.dataset.q3;
+    const iqr = $(".piqr", r), m = $(".pmed", r);
+    iqr.style.left = q1 + "%"; iqr.style.width = (q3 - q1) + "%"; m.style.left = med + "%";
+  });
+  opts.forEach((b) => b.addEventListener("click", () => {
+    opts.forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+    guess = +b.dataset.g; go.disabled = false;
+  }));
+  go.addEventListener("click", () => {
+    chart.classList.remove("hidden"); chart.setAttribute("aria-hidden", "false");
+    const label = guess === 0 ? "no difference" : guess > 100 ? "more than 100%" : `about ${guess}%`;
+    const verdict = guess > 100
+      ? "You were closer than anyone in the room."
+      : "The room’s guesses were in the same range; nobody on the call went past “above 80%”.";
+    gout.innerHTML = `You guessed <b>${label}</b>. The 4+ group’s median was <b>56.81 against 17.86</b>: about <b>3.2 times as much, or ${ACTUAL}% higher</b>. ${verdict}<br>But look at the overlap: the shaded middle halves overlap, and these are <b>different students</b>, not the same students before and after.`;
+    go.disabled = true; go.textContent = "Revealed";
+  });
+
+  // ---------- decomposition bars (drawn from the data attributes) ----------
+  const ZERO = 30, K = 2.3; // zero line at 30% of the track; 2.3% of width per mark
+  $$("#decomp .drow").forEach((row) => {
+    const bars = $$(".dbar", row);
+    [["69", +row.dataset.a], ["28", +row.dataset.b]].forEach(([who, v], i) => {
+      const w = Math.abs(v) * K, up = v >= 0;
+      const span = document.createElement("span");
+      span.className = up ? "up" : "down";
+      span.style.left = (up ? ZERO : ZERO - w) + "%"; span.style.width = w + "%";
+      span.setAttribute("aria-hidden", "true");
+      const txt = `${who}: ${up ? "+" : "−"}${Math.abs(v).toFixed(2)}`;
+      if (w > 14) span.textContent = txt;
+      else {
+        const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = txt; tag.setAttribute("aria-hidden", "true");
+        if (up) tag.style.left = (ZERO + w + 1) + "%"; else tag.style.right = (100 - ZERO + w + 1) + "%";
+        bars[i].appendChild(tag);
+      }
+      bars[i].prepend(span);
+    });
+  });
+
+  // ---------- W2: the handoff test ----------
+  const lanes = $("#lanes"), hOk = $("#hand-ok"), hQuit = $("#hand-quit"), hOut = $("#hand-out");
+  const setHand = (quit) => {
+    lanes.classList.toggle("quit", quit);
+    hOk.setAttribute("aria-pressed", String(!quit)); hQuit.setAttribute("aria-pressed", String(quit));
+    hOut.innerHTML = quit
+      ? "<b>The final mark could be identical in all three.</b> What differs is who noticed, who switched, and who could recover. The maze recorded tasks solved, not handoffs. That is the gap in Lavanya’s question."
+      : "<b>Same score, three different amounts of risk.</b> A final mark records what got solved. It doesn’t record who noticed the agent struggling, who switched modes, or who could have recovered. Make the agent quit to compare.";
+  };
+  hOk.addEventListener("click", () => setHand(false));
+  hQuit.addEventListener("click", () => setHand(true));
+
+  // ---------- W3: two clocks ----------
+  // minutes after 1:00 PM IST; the axis spans 0-180 (1:00-4:00 PM)
+  const REAL = { maze: 15, games: 45 }, STALE = { maze: 45, games: 180 };
+  const SCEN = {
+    stale: { maze: STALE.maze, games: STALE.games,
+      text: "<b>Maze:</b> your page says you can enter until 1:45, so you plan to start at 1:30. The door shut at 1:15. Anand called this change his mistake; a remedy was being worked out for the two students he identified. <b>Games:</b> your page says 4:00, so you do the maze first. You come back after 2:00 and they closed at 1:45: up to 60 marks gone. This change was defended as part of the course." },
+    fresh: { maze: REAL.maze, games: REAL.games,
+      text: "You see both new times and plan around them. <b>But nothing told you to reload.</b> The page had no banner or alert; you saw the change only because you happened to look again, or your agent did." },
+    group: { maze: STALE.maze, games: REAL.games,
+      text: "Your own page is out of date, but someone in your group spots the games change and phones round, as Swarnam’s group did. <b>The group was the notification system.</b> Students working alone had no such alarm. (Nobody in the chat reported spotting the maze change this way.)" },
+  };
+  const pct = (m) => (m / 180) * 100 + "%";
+  const setClock = (k) => {
+    const s = SCEN[k];
+    $$("#w-clock .chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.s === k)));
+    $("#cb-maze").style.width = pct(s.maze); $("#cb-games").style.width = pct(s.games);
+    $("#cr-maze").style.width = pct(REAL.maze); $("#cr-games").style.width = pct(REAL.games);
+    $("#clock-out").innerHTML = s.text;
+  };
+  $$("#w-clock .chip").forEach((b) => b.addEventListener("click", () => setClock(b.dataset.s)));
+  ["cb-maze", "cb-games", "cr-maze", "cr-games"].forEach((id) => { $("#" + id).style.left = "0"; });
+  setClock("stale");
+})();
+</script>
+</body>
+</html>

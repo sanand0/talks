@@ -23,6 +23,9 @@ I speak regularly at:
 <!-- BEGIN GENERATED TALKS -->
 ## Latest talks
 
+- 30 Nov 2026. **[The Agent Quit. The Student Made the Top 10%.](2026-11-30-tds-ideation/ ":ignore")** at [TDS Course Ideation — Open Design Meeting, Sep 2026](https://tds.s-anand.net/), Remote.  
+  In the eighth open TDS design meeting, the day after the maze exam, a student whose agent quit asks if she learned anything despite a top-10% score; practice predicts marks 3.2-fold without proving learning, two deadline changes and an unmeasured lag put the exam on trial, and after the instructor leaves the faculty concede the course has failed to show students what they gained.  
+  [⏯️ Video (108m)](https://media.s-anand.net/2026-11-30-tds-course-ideation.webm ":ignore") · [💬 Transcript](2026-11-30-tds-ideation/transcript.md) · [💬 Captions](2026-11-30-tds-ideation/captions.vtt) · [🎧 Audio (108m)](https://github.com/sanand0/talks/releases/download/talks/2026-11-30-tds-ideation.opus ":ignore")
 - 23 Nov 2026. **[The Rat Race Has a Team Door](2026-11-23-tds-ideation/ ":ignore")** at [TDS Course Ideation — Open Design Meeting, Sep 2026](https://tds.s-anand.net/), Remote.  
   In the seventh open TDS design meeting, the team designs an exam as a maze with more questions than time and debates capturing versus organizing data; the next morning's practice logs show the questions were easy once found, and a three-person door whose display counted clicks, not readiness.  
   [⏯️ Video (59m)](https://media.s-anand.net/2026-11-23-tds-course-ideation.webm ":ignore") · [💬 Transcript](2026-11-23-tds-ideation/transcript.md) · [💬 Captions](2026-11-23-tds-ideation/captions.vtt) · [🎧 Audio (59m)](https://github.com/sanand0/talks/releases/download/talks/2026-11-23-tds-ideation.opus ":ignore")

@@ -23,6 +23,9 @@ I speak regularly at:
 <!-- BEGIN GENERATED TALKS -->
 ## Latest talks
 
+- 07 Dec 2026. **[They Built a Counter. It Couldn’t See Who Was Missing.](2026-12-07-tds-ideation/ ":ignore")** at [TDS Course Ideation — Open Design Meeting, Sep 2026](https://tds.s-anand.net/), Remote.  
+  In the ninth open TDS design meeting, students build their own tools: a participation tracker that saw 214 of 451 students (none of 1,373 forecasts hit the final 606), a TA bot on a phone that learned when to stay quiet, and AI media faster to make than to judge, showing that when building gets easy, the scarce skill is seeing what is missing.  
+  [⏯️ Video (60m)](https://media.s-anand.net/2026-12-07-tds-course-ideation.webm ":ignore") · [💬 Transcript](2026-12-07-tds-ideation/transcript.md) · [💬 Captions](2026-12-07-tds-ideation/captions.vtt) · [🎧 Audio (60m)](https://github.com/sanand0/talks/releases/download/talks/2026-12-07-tds-course-ideation.opus ":ignore")
 - 30 Nov 2026. **[The Agent Quit. The Student Made the Top 10%.](2026-11-30-tds-ideation/ ":ignore")** at [TDS Course Ideation — Open Design Meeting, Sep 2026](https://tds.s-anand.net/), Remote.  
   In the eighth open TDS design meeting, the day after the maze exam, a student whose agent quit asks if she learned anything despite a top-10% score; practice predicts marks 3.2-fold without proving learning, two deadline changes and an unmeasured lag put the exam on trial, and after the instructor leaves the faculty concede the course has failed to show students what they gained.  
   [⏯️ Video (108m)](https://media.s-anand.net/2026-11-30-tds-course-ideation.webm ":ignore") · [💬 Transcript](2026-11-30-tds-ideation/transcript.md) · [💬 Captions](2026-11-30-tds-ideation/captions.vtt) · [🎧 Audio (108m)](https://github.com/sanand0/talks/releases/download/talks/2026-11-30-tds-ideation.opus ":ignore")

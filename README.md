@@ -23,6 +23,9 @@ I speak regularly at:
 <!-- BEGIN GENERATED TALKS -->
 ## Latest talks
 
+- 14 Dec 2026. **[The Class Got the Answer Right. Most Students Still Lost to the Baseline.](2026-12-14-tds-ideation/ ":ignore")** at [TDS Course Ideation — Open Design Meeting, Sep 2026](https://tds.s-anand.net/), Remote.  
+  In the tenth open TDS design meeting, the class average hits 649.4 against a true 649 and 91% of returning students improve, yet repeating last week’s count would have beaten 58% of them; the course team asks what practice teaches when marks can’t show it, finds the answer in the trace an agent leaves behind, and ends on how to run an always-on agent without handing it your whole browser.  
+  [⏯️ Video (80m)](https://media.s-anand.net/2026-12-14-tds-course-ideation.webm ":ignore") · [💬 Transcript](2026-12-14-tds-ideation/transcript.md) · [💬 Captions](2026-12-14-tds-ideation/captions.vtt) · [🎧 Audio (80m)](https://github.com/sanand0/talks/releases/download/talks/2026-12-14-tds-course-ideation.opus ":ignore")
 - 07 Dec 2026. **[They Built a Counter. It Couldn’t See Who Was Missing.](2026-12-07-tds-ideation/ ":ignore")** at [TDS Course Ideation — Open Design Meeting, Sep 2026](https://tds.s-anand.net/), Remote.  
   In the ninth open TDS design meeting, students build their own tools: a participation tracker that saw 214 of 451 students (none of 1,373 forecasts hit the final 606), a TA bot on a phone that learned when to stay quiet, and AI media faster to make than to judge, showing that when building gets easy, the scarce skill is seeing what is missing.  
   [⏯️ Video (60m)](https://media.s-anand.net/2026-12-07-tds-course-ideation.webm ":ignore") · [💬 Transcript](2026-12-07-tds-ideation/transcript.md) · [💬 Captions](2026-12-07-tds-ideation/captions.vtt) · [🎧 Audio (60m)](https://github.com/sanand0/talks/releases/download/talks/2026-12-07-tds-course-ideation.opus ":ignore")

@@ -1,6 +1,6 @@
 # Prompts
 
-## Build Prompt, 01 Dec 2026
+## Build Prompt, 08 Dec 2026
 
 <!--
 cd ~/code/talks/
@@ -130,7 +130,7 @@ Feel free to include any other compressed screenshots from the video if it will 
 
 <!-- claude --resume 415bb5a9-2e31-4910-b82a-bc3ff7b9d5b5 -->
 
-## Metaprompt, 01 Dec 2026
+## Metaprompt, 08 Dec 2026
 
 <!-- https://chatgpt.com/c/6ad6b3d4-12a0-83ec-97b2-e792263fffb5 -->
 

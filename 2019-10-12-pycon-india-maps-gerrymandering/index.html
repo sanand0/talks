@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suppose Everyone Is Evenly Spread · Anand S on maps and gerrymandering, PyCon India 2019</title>
+<meta name="description" content="People are counted on one map and votes on another. Anand S's PyCon India 2019 talk joins them with one assumption, and this story follows what that assumption can't see. With his own map and data to play with.">
+<meta property="og:title" content="Suppose Everyone Is Evenly Spread">
+<meta property="og:description" content="Two maps of Karnataka, 147 pieces, and one assumption. If it were true, gerrymandering would be impossible.">
+<meta property="og:image" content="https://talks.s-anand.net/2019-10-12-pycon-india-maps-gerrymandering/slides/14-bjp.webp">
+<meta property="og:url" content="https://talks.s-anand.net/2019-10-12-pycon-india-maps-gerrymandering/">
+<link rel="canonical" href="https://talks.s-anand.net/2019-10-12-pycon-india-maps-gerrymandering/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20x='1'%20y='1'%20width='10'%20height='10'%20fill='%23e85d92'/%3E%3Crect%20x='5'%20y='5'%20width='10'%20height='10'%20fill='%234a8fdc'%20fill-opacity='.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&family=Azeret+Mono:wght@400..600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script>
+  (() => {
+    let t = null;
+    try { t = localStorage.getItem("pycon-2019-maps-theme"); } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+/* =========================================================
+   Design note: a survey sheet with two transparent layers.
+   Pink is where people are counted (districts), blue is where
+   votes are counted (constituencies), violet is the overlap,
+   which is what the talk is about. The three colours are used
+   for nothing else in the maps. Labs sit inside a map's neatline.
+   ========================================================= */
+:root {
+  --paper: #f5f6fb; --paper2: #e6e8f5; --card: #ffffff;
+  --ink: #171636; --ink2: #393862; --muted: #5a5983; --line: #cacce4;
+  --accent: #4b2f9c; --accent-soft: #e2dcf7; --hot: #e2437f; --hot-ink: #a8124e;
+  --night: #17153b; --night2: #25225a; --night3: #3b3775;
+  --on-night: #f1f0ff; --on-night-muted: #bdbae0; --on-night-accent: #cdbcff; --on-night-red: #ff9cc4;
+  --dist: #d62b6c; --dist-fill: #f7b7cf; --seat: #1b62b5; --seat-fill: #b3d2f5; --both: #6b4bc4; --both-fill: #b8a5ec; --both-off: #e4e1f1;
+  --font-display: "Anek Latin", "Arial Narrow", sans-serif; --font-body: "Newsreader", Georgia, serif; --font-ui: "Anek Latin", system-ui, sans-serif; --font-mono: "Azeret Mono", ui-monospace, monospace; --font-label: var(--font-ui);
+  --good: #17633f; --good-soft: #d2ecdf; --red: #a8124e; --red-soft: #fbdbe7; --cool: #4b2f9c; --cool-soft: #e2dcf7;
+  --measure: 40rem; --pad: clamp(1rem, 4vw, 2.5rem); --dock-w: 390px;
+  --shadow: 0 1px 2px rgba(23, 21, 59, .08), 0 10px 26px rgba(23, 21, 59, .12); --ease: cubic-bezier(.2, .7, .2, 1); color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #100f28; --paper2: #1d1b44; --card: #1a183d; --ink: #f1f0ff; --ink2: #d5d3f2; --muted: #b0aed6; --line: #403d7a; --accent: #cdbcff; --accent-soft: #35306e; --hot-ink: #ff9cc4; --dist: #ff6fa6; --dist-fill: #6b2a4c; --seat: #7db8ff; --seat-fill: #21497a; --both: #b49cff; --both-fill: #554896; --both-off: #28264f; --good: #8fdcb2; --good-soft: #173b2a; --red: #ff9cc4; --red-soft: #4d1c37; --cool: #cdbcff; --cool-soft: #35306e; --night: #080718; --night2: #1f1c4b; --night3: #3b3775; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 14px 34px rgba(0,0,0,.45); color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #100f28; --paper2: #1d1b44; --card: #1a183d; --ink: #f1f0ff; --ink2: #d5d3f2; --muted: #b0aed6; --line: #403d7a; --accent: #cdbcff; --accent-soft: #35306e; --hot-ink: #ff9cc4; --dist: #ff6fa6; --dist-fill: #6b2a4c; --seat: #7db8ff; --seat-fill: #21497a; --both: #b49cff; --both-fill: #554896; --both-off: #28264f; --good: #8fdcb2; --good-soft: #173b2a; --red: #ff9cc4; --red-soft: #4d1c37; --cool: #cdbcff; --cool-soft: #35306e; --night: #080718; --night2: #1f1c4b; --night3: #3b3775; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 14px 34px rgba(0,0,0,.45); color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+body { margin: 0; font-family: var(--font-body); font-size: 19px; line-height: 1.7; color: var(--ink); background: var(--paper); overflow-x: hidden; font-optical-sizing: auto; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cool); outline-offset: 2px; border-radius: 3px; }
+strong { font-weight: 600; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; line-height: 1.06; margin: 0; letter-spacing: -.005em; text-wrap: balance; }
+p { text-wrap: pretty; }
+code, .mono { font-family: var(--font-mono); font-size: .86em; }
+p code, li code { background: var(--accent-soft); color: var(--ink); padding: .05em .3em; border-radius: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: var(--paper); padding: .5rem 1rem; z-index: 2000; }
+.skip:focus { left: .5rem; top: .5rem; }
+kbd { font-family: var(--font-mono); font-size: .8em; border: 1px solid var(--line); border-radius: 4px; padding: 0 .3em; background: var(--card); }
+
+/* ---------- masthead ---------- */
+.progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--hot); box-shadow: 0 0 8px var(--hot); z-index: 1500; }
+.mast { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem var(--pad); font: 600 .8rem var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.mast a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: .55rem; }
+.mast .right { display: flex; align-items: center; gap: .8rem; }
+.theme-btn { appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); width: 2.3rem; height: 2.3rem; border-radius: 50%; cursor: pointer; display: inline-grid; place-items: center; font-size: 1rem; }
+.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- hero ---------- */
+.hero { max-width: 1320px; margin: 0 auto; padding: clamp(1.6rem, 4vw, 3.6rem) var(--pad) 2.6rem; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.kicker { font: .72rem var(--font-label); letter-spacing: .06em; color: var(--accent); margin-bottom: 1.1rem; display: flex; flex-wrap: wrap; gap: .4rem .9rem; align-items: center; text-transform: uppercase; }
+.kicker span + span::before { content: "■"; margin-right: .9rem; color: var(--line); font-size: .6rem; }
+.hero h1 { font-size: clamp(3rem, 8vw, 6.6rem); line-height: .95; letter-spacing: -.02em; }
+.dek { font-size: clamp(1.12rem, 1.8vw, 1.36rem); line-height: 1.5; color: var(--ink2); margin: 1.5rem 0 1.3rem; max-width: 38rem; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: 0 0 1.4rem; font: .92rem/1.45 var(--font-ui); max-width: 40rem; }
+.facts dt { color: var(--muted); letter-spacing: 0; font-size: .74rem; padding-top: .15rem; }
+.facts dd { margin: 0; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.2rem; }
+.btn { display: inline-flex; align-items: center; gap: .5rem; font: 600 .95rem var(--font-ui); padding: .62rem 1.05rem; border-radius: 4px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); text-decoration: none; cursor: pointer; min-height: 44px; }
+.btn.solid { background: var(--ink); color: var(--paper); }
+.btn:hover { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
+.btn.solid:hover { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.audio { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; font: .86rem var(--font-ui); color: var(--muted); }
+.audio audio { height: 38px; flex: 1 1 260px; max-width: 440px; }
+.comic { margin: 0; position: relative; }
+.comic a { display: block; background: #fffdf7; padding: 10px; border: 1px solid var(--line); box-shadow: var(--shadow), 0 0 0 1px rgba(205, 188, 255, .0); transform: rotate(.7deg); transition: transform .4s var(--ease), box-shadow .4s; cursor: zoom-in; }
+.comic a:hover, .comic a:focus-visible { transform: rotate(0) scale(1.01); box-shadow: var(--shadow), 0 0 40px rgba(205, 188, 255, .35); }
+.comic img { width: 100%; aspect-ratio: 1055 / 1491; }
+.comic figcaption { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .9rem; }
+/* ---------- reading room: story + video dock ---------- */
+.room { display: grid; grid-template-columns: minmax(0, 1fr) var(--dock-w); gap: 0 clamp(1rem, 3vw, 2.5rem); padding: 0 var(--pad); max-width: 1500px; margin: 0 auto; border-top: 1px solid var(--line); }
+body.watch .room { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.story { min-width: 0; padding-bottom: 4rem; }
+.dock { position: sticky; top: .8rem; align-self: start; margin-top: 2rem; max-height: calc(100vh - 1.6rem); display: flex; flex-direction: column; gap: .6rem; background: var(--night); color: var(--on-night); border-radius: 6px; padding: .75rem; box-shadow: var(--shadow); z-index: 300; border: 1px solid rgba(205, 188, 255, .18); }
+.dock a { color: var(--on-night-accent); }
+.dock-head { display: flex; justify-content: space-between; gap: .5rem; font: .66rem var(--font-label); letter-spacing: .04em; text-transform: uppercase; color: var(--on-night-muted); flex: none; }
+.dock-head b { color: var(--on-night-accent); font-weight: 400; }
+.vwrap { position: relative; flex: none; background: #000; aspect-ratio: 16 / 9; border-radius: 3px; overflow: hidden; }
+.vwrap iframe, .vwrap > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vwrap .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .6; }
+.vwrap .nojs { display: grid; place-items: center; color: #fff; font: 600 1rem var(--font-ui); text-align: center; padding: 1rem; z-index: 1; }
+.now { font: 500 .93rem/1.35 var(--font-ui); min-height: 2.6em; flex: none; }
+.now .t { font-family: var(--font-mono); color: var(--on-night-accent); margin-right: .45rem; }
+.now .in-story { display: block; font-size: .84rem; color: var(--on-night-muted); margin-top: .15rem; }
+.resume { display: none; flex: none; }
+.resume.show { display: block; }
+.resume button { width: 100%; font: 700 1rem var(--font-ui); background: var(--on-night-accent); color: #15132f; border: 0; border-radius: 4px; padding: .55rem 1rem; cursor: pointer; }
+.resume button:hover { background: #fff; }
+.dock-ctrls { display: flex; flex-wrap: wrap; gap: .4rem; flex: none; }
+.dbtn { appearance: none; border: 1px solid #3b3775; background: var(--night2); color: var(--on-night); border-radius: 4px; padding: .42rem .65rem; font: 600 .88rem var(--font-ui); cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; min-height: 36px; }
+.dock a.dbtn { color: var(--on-night); }
+.dbtn:hover, .dock a.dbtn:hover { background: var(--night3); color: #fff; }
+.dbtn.mode { background: var(--on-night-accent); color: #15132f; border-color: var(--on-night-accent); }
+.dbtn.mode:hover { background: #fff; color: #15132f; }
+.chapters { overflow-y: auto; min-height: 0; flex: 1 1 auto; scrollbar-width: thin; }
+.chapters summary { font: .64rem var(--font-label); text-transform: uppercase; color: var(--on-night-muted); cursor: pointer; padding: .2rem 0; }
+.chapters ol { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 1px; }
+body.watch .chapters ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .6rem; }
+.chapters li a { display: flex; gap: .55rem; align-items: baseline; padding: .28rem .45rem; border-radius: 3px; text-decoration: none; font: 500 .9rem/1.25 var(--font-ui); }
+.dock .chapters li a { color: var(--on-night); }
+.chapters li a .ct { font: .74rem var(--font-mono); color: var(--on-night-accent); flex: 0 0 auto; }
+.chapters li a:hover { background: var(--night2); }
+.dock .chapters li a.is-now { background: var(--on-night-accent); color: #15132f; }
+.chapters li a.is-now .ct { color: #15132f; }
+.chapters li a.in-view { box-shadow: inset 3px 0 0 var(--on-night-red); }
+.dock .dock-min { display: none; }
+body.watch .story { font-size: 17px; }
+body.watch .story .chap { opacity: .62; transition: opacity .3s; }
+body.watch .story .chap.is-now, body.watch .story .chap:hover, body.watch .story .chap:focus-within { opacity: 1; }
+
+/* ---------- story typography ---------- */
+.chap { position: relative; padding: 3.2rem 0 1rem; scroll-margin-top: 1rem; }
+.chap > * { max-width: var(--measure); margin-left: auto; margin-right: auto; }
+.chap > .wide { max-width: 54rem; }
+.chap > .band { max-width: none; }
+.chap p { margin: 0 auto 1.15rem; }
+.act { font: .7rem var(--font-label); text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: .7rem; margin-bottom: .9rem; }
+.act::after { content: ""; flex: 1; border-top: 1px dashed var(--line); }
+.act a.ts { font-size: .72rem; }
+.chap h2 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); margin-bottom: 1.3rem; }
+.chap h2 em { color: var(--accent); font-style: normal; }
+.lede { font-size: 1.14em; line-height: 1.58; }
+.lede::first-letter { font-family: var(--font-display); float: left; font-size: 4.2em; line-height: .8; margin: .06em .1em 0 0; color: var(--accent); }
+
+/* timestamp chips */
+a.ts { display: inline-flex; align-items: center; gap: .18rem; font: 600 .74rem/1 var(--font-mono); color: var(--ink); background: var(--accent-soft); border: 1px solid transparent; padding: .24rem .42rem .22rem .3rem; border-radius: 3px; text-decoration: none; vertical-align: .12em; white-space: nowrap; }
+a.ts:hover { border-color: var(--accent); }
+a.ts .bi { font-size: .9em; color: var(--accent); }
+a.ts.flash { animation: flash 1.4s var(--ease); }
+@keyframes flash { 0%, 40% { background: var(--hot); color: #15132f; box-shadow: 0 0 16px var(--hot); } 100% { background: var(--accent-soft); } }
+
+/* quotes: spoken words in the recording */
+.said { margin: 2rem auto; padding: .2rem 0 .2rem 1.3rem; border-left: 4px solid var(--hot); }
+.said p { font-family: var(--font-display); font-size: clamp(1.4rem, 2.5vw, 1.8rem); line-height: 1.24; margin: 0 0 .55rem; }
+.said cite { display: block; font: normal .84rem var(--font-ui); color: var(--muted); }
+.said cite a.ts { margin-left: .3rem; }
+.said.red { border-color: var(--red); }
+
+/* breakout bands (full-bleed across the story column only) */
+.band { width: 100vw; margin-left: calc(50% - 50vw); padding: clamp(2.2rem, 5vw, 3.8rem) var(--pad); margin-top: 2.2rem; margin-bottom: 2.4rem; }
+@media (min-width: 1000px) { .room .band { width: calc(100% + 2 * var(--pad)); margin-left: calc(-1 * var(--pad)); } }
+.band > .inner { max-width: 1100px; margin: 0 auto; }
+.band.night { background: var(--night); color: var(--on-night); background-image: radial-gradient(ellipse at 80% 0%, rgba(205, 188, 255, .12), transparent 60%); }
+.band.night a { color: var(--on-night-accent); }
+.band.night strong { color: #fff; }
+.band.night .cap, .band.night figcaption, .band.night .muted { color: var(--on-night-muted); }
+.band.night .band-label { color: var(--on-night-accent); }
+.band.night a.ts { background: rgba(205, 188, 255, .16); color: var(--on-night); }
+.band.night a.ts .bi { color: var(--on-night-accent); }
+.band.paper2 { background: var(--paper2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.band.paper2 .band-label { color: var(--accent); }
+.band-label { font: .7rem var(--font-label); text-transform: uppercase; margin-bottom: .8rem; display: flex; gap: .5rem; align-items: center; }
+.band h3 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: .8rem; }
+.band .big { font-family: var(--font-display); font-size: clamp(1.9rem, 4.2vw, 3.2rem); line-height: 1.1; margin: 0 0 1rem; max-width: 52rem; }
+.cap { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .7rem; }
+figure { margin: 2rem auto; }
+figure img { width: 100%; border-radius: 3px; }
+figcaption { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .65rem; }
+figcaption b { color: var(--ink); }
+.band.night figcaption b { color: var(--on-night); }
+a[data-lightbox] { display: block; cursor: zoom-in; }
+.frame { position: relative; }
+.frame .stamp { position: absolute; left: .6rem; top: .6rem; font: .62rem var(--font-label); background: rgba(10, 12, 15, .82); color: var(--on-night-accent); padding: .25rem .45rem; border-radius: 2px; pointer-events: none; }
+
+/* notes */
+.note { margin: 2rem auto; padding: 1rem 1.2rem; border: 1px solid var(--line); border-left: 4px solid var(--cool); background: var(--card); font-size: .95rem; line-height: 1.55; border-radius: 0 4px 4px 0; }
+.note b.h { display: block; font: .66rem var(--font-label); text-transform: uppercase; color: var(--cool); margin-bottom: .3rem; }
+.note.warn { border-left-color: var(--red); }
+.note.warn b.h { color: var(--red); }
+.note p:last-child { margin-bottom: 0; }
+.tip { border-bottom: 1px dotted var(--accent); cursor: help; position: relative; }
+.tip::after { content: attr(data-tip); position: absolute; left: 50%; bottom: 135%; transform: translateX(-50%); width: min(260px, 70vw); padding: .55rem .7rem; background: var(--night); color: var(--on-night); font: 400 .8rem/1.45 var(--font-ui); border-radius: 3px; display: none; pointer-events: none; z-index: 50; text-transform: none; letter-spacing: 0; }
+.tip:hover::after, .tip:focus::after { display: block; }
+.cite { font: 600 .64rem/1 var(--font-mono); color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: .14rem .3rem; text-decoration: none; vertical-align: .25em; margin-left: .12rem; }
+.cite:hover { background: var(--accent); color: var(--paper); }
+
+/* takeaways */
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.card { background: var(--night2); border: 1px solid rgba(255,255,255,.08); border-radius: 6px; padding: 1.1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .5rem; }
+.card .n { font: .7rem var(--font-label); color: var(--on-night-accent); }
+.card h4 { font-size: 1.35rem; color: var(--on-night); }
+.card p { margin: 0; font: .92rem/1.5 var(--font-ui); color: var(--on-night-muted); }
+
+/* evidence ledger */
+.ledger-wrap { overflow-x: auto; }
+.ledger { width: 100%; border-collapse: collapse; font: .86rem/1.45 var(--font-ui); }
+.ledger th, .ledger td { text-align: left; vertical-align: top; padding: .55rem .6rem; border-bottom: 1px solid var(--line); }
+.ledger th { font: .64rem var(--font-label); text-transform: uppercase; color: var(--muted); }
+.st { display: inline-block; font: 600 .72rem var(--font-ui); padding: .12rem .45rem; border-radius: 999px; white-space: nowrap; }
+.st.ok { background: var(--good-soft); color: var(--good); }
+.st.ctx { background: var(--accent-soft); color: var(--ink); }
+.st.ours { background: var(--cool-soft); color: var(--cool); }
+
+/* footer */
+footer.site { max-width: 1100px; margin: 0 auto; padding: 2.5rem var(--pad) 6rem; font: .88rem/1.6 var(--font-ui); color: var(--ink2); display: grid; gap: .8rem; border-top: 1px solid var(--line); }
+footer.site .muted { color: var(--muted); }
+
+/* ---------- jump nav ---------- */
+.jump { position: fixed; left: 1rem; bottom: 1rem; z-index: 500; display: flex; align-items: center; gap: .2rem; background: var(--night); color: var(--on-night); border-radius: 999px; padding: .25rem; box-shadow: var(--shadow); border: 1px solid rgba(205, 188, 255, .25); transition: opacity .3s, transform .3s; }
+.jump.on-hero { opacity: 0; pointer-events: none; transform: translateY(1rem); }
+.jump button { background: none; border: 0; color: inherit; font: 600 .9rem var(--font-ui); cursor: pointer; padding: .5rem .75rem; border-radius: 999px; display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; }
+.jump button:hover:not(:disabled) { background: var(--night3); }
+.jump button:disabled { opacity: .35; cursor: default; }
+.jump-cur span { max-width: 15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jump-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .35); z-index: 480; display: none; }
+.jump-backdrop.open { display: block; }
+.jump-menu { position: fixed; left: 1rem; bottom: 4.4rem; width: min(46rem, calc(100vw - 1.4rem)); max-height: 70vh; overflow-y: auto; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 1rem; z-index: 490; display: none; }
+.jump-menu.open { display: block; }
+.jm-group { font: .64rem var(--font-label); text-transform: uppercase; color: var(--accent); margin: .6rem 0 .35rem; }
+.jm-group:first-child { margin-top: 0; }
+.jump-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.jump-grid a { display: block; padding: .45rem .6rem; border-radius: 4px; text-decoration: none; color: var(--ink); font: 600 .9rem/1.25 var(--font-ui); border: 1px solid transparent; }
+.jump-grid a small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; margin-top: .1rem; }
+.jump-grid a:hover { border-color: var(--line); background: var(--paper); }
+.jump-grid a.is-cur { background: var(--accent-soft); border-color: var(--accent); }
+
+/* ---------- dialogs ---------- */
+dialog { border: 0; padding: 0; }
+dialog::backdrop { background: rgba(5, 6, 8, .72); }
+.pop { width: min(48rem, calc(100vw - 1.4rem)); max-height: calc(100vh - 2rem); background: var(--paper); color: var(--ink); border-radius: 8px; box-shadow: var(--shadow); }
+.pop[open] { display: flex; flex-direction: column; }
+.pop-head { display: flex; justify-content: space-between; align-items: center; padding: .8rem 1.2rem; border-bottom: 1px solid var(--line); }
+.pop-head h3 { font-size: 1.5rem; }
+.pop-head button { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 4px; padding: .4rem .75rem; font: 600 .9rem var(--font-ui); cursor: pointer; min-height: 40px; }
+.pop-search { display: none; align-items: center; gap: .6rem; padding: .6rem 1.2rem; border-bottom: 1px solid var(--line); font: .9rem var(--font-ui); }
+.pop-search.on { display: flex; }
+.pop-search input { flex: 1; min-width: 0; font: 1rem var(--font-ui); padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: var(--ink); }
+.pop-body { overflow-y: auto; padding: 1rem 1.4rem 1.6rem; font-size: 1.02rem; line-height: 1.65; }
+.pop-body p { margin: 0 0 .9rem; }
+.pop-body ul, .pop-body ol { margin: 0 0 .9rem 1.4rem; padding: 0; }
+.pop-body li { margin-bottom: .3rem; }
+.pop-body blockquote { margin: 0 0 .9rem; padding-left: .9rem; border-left: 3px solid var(--line); }
+.pop-body h1, .pop-body h2, .pop-body h3 { font-size: 1.4rem; margin: 1rem 0 .5rem; }
+.pop-body pre { background: var(--night); color: #f1f0ff; padding: .8rem; border-radius: 4px; overflow-x: auto; font: .82rem/1.55 var(--font-mono); }
+.pop-body pre code { background: none; color: inherit; padding: 0; }
+.pop-body .intro { font: italic .95rem/1.5 var(--font-ui); color: var(--muted); }
+.pop-body .hide { display: none; }
+.pop-body mark { background: var(--accent-soft); color: inherit; outline: 1px solid var(--accent); }
+.lightbox { background: #100f28; color: #fff; width: min(96vw, 1400px); max-height: 96vh; border-radius: 6px; }
+.lightbox[open] { display: flex; flex-direction: column; }
+.lightbox img { max-height: calc(96vh - 4.5rem); width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; cursor: zoom-out; }
+.lb-bar { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: .6rem 1rem; font: .9rem/1.4 var(--font-ui); flex-wrap: wrap; }
+.lb-act { display: flex; gap: .8rem; align-items: center; }
+.lb-bar a { color: #cdbcff; white-space: nowrap; }
+.lb-bar button { background: transparent; color: #fff; border: 1px solid #6f6aa8; border-radius: 4px; padding: .35rem .75rem; cursor: pointer; font: 600 .95rem var(--font-ui); min-height: 40px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1200px) { :root { --dock-w: 330px; } .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 999px) {
+  .hero { grid-template-columns: 1fr; }
+  .comic { max-width: 560px; width: 100%; margin: 0 auto; }
+  .room { display: block; }
+  .dock { position: fixed; right: .7rem; bottom: 4.4rem; top: auto; margin: 0; width: min(52vw, 280px); max-height: none; padding: .45rem; gap: .4rem; }
+  .dock .dock-head, .dock .now, .dock .chapters, .dock .dock-ctrls .wide-only { display: none; }
+  .dock .dbtn { padding: .35rem .5rem; font-size: .84rem; flex: 1 1 auto; justify-content: center; }
+  .dock .dock-min { display: inline-flex; }
+  body.dock-collapsed:not(.watch) .dock .vwrap { height: 0; aspect-ratio: auto; visibility: hidden; }
+  body.dock-collapsed:not(.watch) .dock { width: auto; }
+  body.dock-collapsed:not(.watch) .dock .resume { display: none; }
+  body.watch .dock { left: 0; right: 0; top: 0; bottom: auto; width: auto; border-radius: 0 0 6px 6px; padding: .5rem .6rem .6rem; }
+  body.watch .dock .now { display: block; font-size: .88rem; min-height: 0; }
+  body.watch .dock .now .in-story { display: none; }
+  body.watch .dock .dock-min { display: none; }
+  body.watch { padding-top: var(--dock-h, 0px); }
+  body.watch .chap { scroll-margin-top: calc(var(--dock-h, 0px) + .5rem); }
+  body.watch .story .chap { opacity: .92; }
+  .jump { left: .7rem; bottom: .7rem; }
+  .jump-menu { left: .7rem; }
+}
+@media (max-width: 720px) {
+  body { font-size: 18px; }
+  .cards { grid-template-columns: 1fr; }
+  .jump-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jump-cur span { max-width: 8rem; }
+  .mast .right > span { display: none; }
+  .said { padding-left: 1rem; }
+  .ledger thead { display: none; }
+  .ledger tr { display: block; border-bottom: 1px solid var(--line); padding: .4rem 0; }
+  .ledger td { display: block; border: 0; padding: .15rem 0; }
+}
+/* ---------- this story ---------- */
+h1, h2, h3, h4 { font-weight: 700; font-stretch: 80%; letter-spacing: -.012em; }
+.mast { font: 600 .95rem var(--font-ui); letter-spacing: 0; text-transform: none; }
+.kicker { font: 600 1.02rem var(--font-ui); text-transform: none; letter-spacing: 0; color: var(--ink2); }
+.kicker span + span::before { content: none; }
+.hero { grid-template-columns: minmax(0, 1.6fr) minmax(0, .8fr); }
+.hero h1 { font-size: clamp(3.2rem, 8.6vw, 7.8rem); font-weight: 800; font-stretch: 75%; line-height: .9; letter-spacing: -.02em; }
+.hero h1 .even { display: block; letter-spacing: .085em; font-weight: 500; }
+.dek { font-size: clamp(1.18rem, 1.9vw, 1.45rem); }
+.facts { font-size: 1.02rem; } .facts dt { font-size: 1.02rem; padding-top: 0; }
+.comic a { transform: none; padding: 0; background: #fff; border-radius: 0; overflow: hidden; }
+.comic a:hover, .comic a:focus-visible { transform: none; box-shadow: 0 0 0 3px var(--accent); }
+.comic img { aspect-ratio: 1530 / 2720; }
+.act { font: 600 1rem var(--font-ui); text-transform: none; color: var(--muted); }
+.act::after { content: none; }
+.act a.ts { font-size: .74rem; }
+.chap h2 { font-size: clamp(2.3rem, 4.9vw, 3.8rem); line-height: 1; }
+.lede { font-size: 1.18em; line-height: 1.5; }
+.lede::first-letter { float: none; font: inherit; margin: 0; color: inherit; }
+.said { border-left: 0; padding: 0; margin: 2.2rem auto; }
+.said p { font-family: var(--font-body); font-weight: 500; font-size: clamp(1.5rem, 2.8vw, 2.05rem); line-height: 1.24; letter-spacing: -.012em; }
+.said p::before { content: "“"; margin-left: -.42em; } .said p::after { content: "”"; }
+.said.big-q p { font-size: clamp(1.85rem, 3.8vw, 2.9rem); line-height: 1.14; }
+.said cite { font-size: .98rem; }
+.band.night { background-image: none; }
+.band.night .said cite { color: var(--on-night-muted); }
+.note { border-left-width: 1px; border-radius: 0; font-size: 1rem; }
+.now, .dock-head { letter-spacing: 0; text-transform: none; }
+.dock-head, .chapters summary, .jm-group, .ledger th, .note b.h { font: 600 .92rem var(--font-ui); text-transform: none; }
+.band-label { font: 600 1rem var(--font-ui); text-transform: none; }
+figure img { border: 1px solid var(--line); border-radius: 0; }
+figcaption, .cap, .comic figcaption { font-size: .96rem; }
+p a[data-lightbox], figcaption a[data-lightbox] { display: inline; }
+.dock, .btn, .dbtn, .vwrap, .card, .jump-menu, .pop, .lightbox { border-radius: 2px; }
+.st.bad { background: var(--red-soft); color: var(--red); }
+.dl { color: var(--hot-ink); font-weight: 600; } .sl { color: var(--seat); font-weight: 600; }
+.ledger { font-size: .98rem; } .st { font-size: .84rem; }
+.card h4 { font-size: 1.6rem; line-height: 1.05; } .card p { font-size: 1.04rem; }
+.cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* two layers, then both */
+.layers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.6rem, 2vw, 1.6rem); margin: 2rem auto; }
+.layers div { text-align: center; font: 1rem/1.3 var(--font-ui); color: var(--ink2); }
+.layers b { display: block; color: var(--ink); font-size: 1.1rem; }
+.layers svg { width: 100%; max-height: 24rem; display: block; margin-bottom: .5rem; }
+svg.map path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.f { stroke: none; } .bd { fill: none; stroke: var(--dist); stroke-width: 1.7; } .bb { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-opacity: .55; } .bp { fill: none; stroke: var(--seat); stroke-width: 1.7; }
+
+/* labs: inside a map's neatline */
+.lab { background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 4px; padding: clamp(1rem, 2.6vw, 1.8rem); margin: 2.6rem auto; font-family: var(--font-ui); }
+.chap > .lab.wide { max-width: 60rem; }
+.lab h3 { font-size: clamp(1.55rem, 2.8vw, 2.1rem); margin-bottom: .5rem; }
+.lab p { font: 1.08rem/1.45 var(--font-ui); margin: 0 0 .9rem; }
+.lab .small { font-size: .98rem; color: var(--muted); margin: .9rem 0 0; }
+.lab [hidden] { display: none !important; }
+.lbtn { appearance: none; font: 600 1.05rem/1.2 var(--font-ui); min-height: 44px; padding: .5rem 1rem; border-radius: 2px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
+.lbtn:hover { background: var(--accent-soft); }
+.lbtn[aria-checked="true"], .lbtn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.lab select { font: 600 1.05rem var(--font-ui); min-height: 44px; padding: .4rem .6rem; border: 1.5px solid var(--ink); border-radius: 2px; background: var(--card); color: var(--ink); max-width: 100%; }
+.lab label { font: 600 1.05rem var(--font-ui); }
+.lab input[type="range"] { width: 100%; min-height: 40px; accent-color: var(--accent); margin: 0; }
+.bign { font: 800 clamp(3rem, 7vw, 4.6rem)/.85 var(--font-display); font-stretch: 75%; color: var(--both); display: block; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(1rem, 3vw, 2.2rem); align-items: start; }
+#dust-map { width: 100%; max-height: 40rem; display: block; }
+#dust-map .f { fill: var(--both-fill); cursor: pointer; transition: fill .2s; }
+#dust-map .f.off { fill: var(--both-off); }
+#dust-map .f:hover { fill: var(--both); }
+#dust-map .f.sel { fill: var(--both); }
+.chips { display: flex; flex-wrap: wrap; gap: 3px; margin: 1rem 0 .3rem; }
+.chips i { width: 13px; height: 13px; background: var(--both); transition: background .25s; }
+.chips i.off { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
+.stops { display: flex; justify-content: space-between; font: .92rem var(--font-ui); color: var(--muted); }
+#dust-say { min-height: 5.4em; }
+.recipe { list-style: none; margin: .7rem 0 0; padding: 0; display: grid; gap: .5rem; font: 1.05rem/1.25 var(--font-ui); min-height: 9.5rem; align-content: start; }
+.recipe i { display: block; height: .7rem; background: linear-gradient(var(--dist), var(--dist)) left / var(--w) 100% no-repeat, var(--dist-fill); margin-top: .2rem; }
+#dots-svg { width: 100%; display: block; margin-top: .8rem; }
+#dots-svg text { font: 15px var(--font-ui); fill: var(--muted); }
+#dots-svg .gl { stroke: var(--line); } #dots-svg .pt { fill: var(--ink); fill-opacity: .3; transition: opacity .3s; }
+#dots-svg .pt.sel { fill: var(--dist); fill-opacity: .95; }
+#dots-svg .tl { stroke: var(--accent); stroke-width: 3; }
+#dots-svg .rg { stroke: var(--dist-fill); stroke-width: 5; opacity: 0; transition: opacity .3s; } #dots-svg .mn { fill: var(--dist); opacity: 0; transition: opacity .3s; }
+#dots-svg.meas .rg, #dots-svg.meas .mn { opacity: 1; } #dots-svg.meas .pt:not(.sel) { opacity: 0; }
+#dots-svg .rg.sel { stroke: var(--dist); }
+#dots-svg .hit { fill: transparent; cursor: pointer; }
+#dots-say { min-height: 4.4em; margin-top: .8rem !important; }
+.town { display: grid; grid-template-columns: repeat(5, 1fr); width: min(100%, 24rem); aspect-ratio: 1; border: 3px solid var(--seat); }
+.town button { appearance: none; border: 0 solid var(--seat); background: var(--card); color: var(--ink); padding: 0; margin: 0; cursor: pointer; display: grid; place-items: center; font-size: 1.5rem; box-shadow: inset 0 0 0 .5px var(--line); min-width: 0; }
+.town button svg { width: 48%; height: 48%; }
+.town button:hover { background: var(--accent-soft); }
+.town button.kw { background: var(--seat-fill); }
+.town button.br { border-right-width: 4px; } .town button.bb { border-bottom-width: 4px; }
+.town button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.town button.kw[aria-pressed="true"] { background: var(--ink); }
+.kite { fill: currentColor; } .drum { fill: none; stroke: currentColor; stroke-width: 2.4; }
+.score { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: 0 0 1rem; }
+.score div { border-top: 3px solid var(--seat); padding-top: .5rem; font: 1rem/1.3 var(--font-ui); }
+.score div + div { border-color: var(--dist); }
+.score b { display: block; font: 800 2.1rem/1 var(--font-display); font-stretch: 75%; margin: .25rem 0; }
+#town-say { min-height: 4.4em; }
+.hist { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .4rem; font: 1.05rem/1.2 var(--font-ui); }
+.hist li { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr) 3.4rem; gap: .6rem; align-items: center; }
+.hist i { height: 1.1rem; background: var(--seat); width: max(2px, var(--w)); }
+.hist b { text-align: right; }
+.asks { padding: 0; list-style: none; margin: 1.6rem auto; border-top: 1px solid var(--line); }
+.asks li { padding: .8rem 0; border-bottom: 1px solid var(--line); }
+.asks small { display: block; font: 1rem/1.35 var(--font-ui); color: var(--muted); }
+@media (max-width: 1500px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+body.watch .two { grid-template-columns: 1fr; }
+@media (max-width: 999px) { .hero { grid-template-columns: 1fr; } .comic { max-width: 420px; } }
+@media (max-width: 720px) {
+  .cards, .two { grid-template-columns: 1fr; }
+  .layers { gap: .4rem; } .layers div { font-size: .9rem; } .layers b { font-size: 1rem; }
+  #dust-map { max-height: 26rem; }
+  #dots-svg text { font-size: 18px; }
+  .score b { font-size: 1.6rem; }
+  .chips i { width: 11px; height: 11px; }
+}
+body.watch .story .chap { opacity: 1; }
+body.watch .story .chap.is-now h2 { text-decoration: underline; text-decoration-color: var(--hot); text-decoration-thickness: .08em; text-underline-offset: .14em; }
+</style>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<div class="progress" id="progress"></div>
+<header class="mast">
+  <a href="../">S Anand · Talks</a>
+  <span class="right"><span>PyCon India · 12 Oct 2019</span><button class="theme-btn" id="theme-btn" type="button" aria-label="Switch between light and dark theme"><i class="bi bi-circle-half" aria-hidden="true"></i></button></span>
+</header>
+
+<section class="hero" aria-labelledby="page-title">
+  <div>
+    <div class="kicker"><span>A talk on maps, delimitation and gerrymandering</span></div>
+    <h1 id="page-title">Suppose everyone is <span class="even">evenly spread</span></h1>
+    <p class="dek">India counts its people on one map and its votes on another. In 2019, on stage in Chennai, Anand joined the two with a few lines of Python and one assumption. <strong>If that assumption were true, gerrymandering would be impossible.</strong></p>
+    <dl class="facts">
+      <dt>Talk</dt><dd><em>Maps, Delimitation, and Gerrymandering with Python</em>, <a href="https://in.pycon.org/2019">PyCon India 2019</a>, Chennai Trade Centre</dd>
+      <dt>When</dt><dd>Saturday 12 October 2019, in the 11:00 slot</dd>
+      <dt>Who</dt><dd><a href="https://s-anand.net/">Anand S</a>, then at Gramener</dd>
+      <dt>Files</dt><dd><a href="https://github.com/sanand0/pycon2019">Slides, notebook and maps</a></dd>
+    </dl>
+    <div class="hero-actions">
+      <a class="btn solid" href="#maps"><i class="bi bi-book" aria-hidden="true"></i> Read the story</a>
+      <a class="btn" href="?view=video" id="hero-watch"><i class="bi bi-play-btn" aria-hidden="true"></i> Watch the talk</a>
+      <a class="btn" href="transcript.md" data-transcript><i class="bi bi-file-text" aria-hidden="true"></i> Transcript</a>
+    </div>
+    <div class="audio">
+      <span><i class="bi bi-headphones" aria-hidden="true"></i> Audio only (26 min)</span>
+      <audio controls preload="none">
+        <source src="https://github.com/sanand0/talks/releases/download/talks/2019-10-12-pycon-india-maps-gerrymandering.opus" type="audio/ogg; codecs=opus">
+      </audio>
+    </div>
+  </div>
+  <figure class="comic">
+    <a href="comic-page.avif" data-lightbox data-caption="The talk as an eight-panel comic, drawn with Gemini in 2026. An interpretation, not footage.">
+      <img src="comic-page.avif" width="1530" height="2720" fetchpriority="high" alt="Eight-panel comic titled ‘Suppose everyone is evenly spread’. 1: Anand on stage holds a pink map labelled People and a blue map labelled Votes; caption, two maps of the same place. 2: a reporter asks, How many live in each seat? Anand: We literally don't know. 3: he lays a transparent blue map over the pink one; caption, so lay one map on the other. 4: small figures stand in an even grid across a district; caption, and suppose everyone is evenly spread. 5: puzzle pieces burst from a screen that says Loading; caption, 147 pieces, most of them dust. 6: the figures crowd into one busy town while Anand scratches his head; caption, but people live in towns. 7: two hands draw boundary lines through the town; caption, move the line, change the winner. 8: someone asks, Where do I get the maps? Anand, holding a USB stick: Beg, borrow, steal.">
+    </a>
+    <figcaption><b>The talk in eight panels.</b> Drawn with Gemini in 2026, so an interpretation, not footage. Panels 5 to 7 are this page's reading; he doesn't say those lines. Tap to enlarge.</figcaption>
+  </figure>
+</section>
+
+<div class="room" id="room">
+<main class="story" id="story">
+
+<section class="chap" id="maps" data-act="The question" data-title="Two maps of one place">
+  <div class="act"><span>The question</span> <a class="ts" href="?t=00:50">00:50</a></div>
+  <h2>Two maps of one place</h2>
+  <p class="lede">It is 2018, Karnataka is about to vote, and The Hindu wants a map. About an eighth of the state is Muslim. The Congress and the JD(S) are courting that vote, and the BJP says they are appeasing it. The newspaper's question is simpler: <strong>how big a factor is it, and where?</strong></p>
+  <p>It sounds like a lookup. The census has counted everyone, by religion, in every <span class="dl">district</span>. The Election Commission has counted every vote, in every <span class="sl">constituency</span>. <strong>But those are two different maps</strong>, drawn by different people for different reasons, and no table connects them.</p>
+  <div class="layers wide" id="layers" role="img" aria-label="Three outline maps of Karnataka. The first shows its 30 districts in pink, the second its 28 parliamentary constituencies in blue, the third both together. Many borders are shared, drawn dark; the pink and blue ones exist on only one of the maps.">
+    <div><svg class="map" data-l="d"></svg><b>Where people are counted</b>30 districts</div>
+    <div><svg class="map" data-l="p"></svg><b>Where votes are counted</b>28 parliamentary seats</div>
+    <div><svg class="map" data-l="b"></svg><b>Both at once</b>Dark lines are shared. The coloured ones clash</div>
+  </div>
+  <blockquote class="said big-q">
+    <p>So, we literally don't know how many Muslims live in a constituency.</p>
+    <cite>Anand · <a class="ts" href="?t=02:07">02:07</a></cite>
+  </blockquote>
+</section>
+
+<section class="chap" id="assume" data-act="The question" data-title="The sentence that does the work">
+  <div class="act"><span>The question</span> <a class="ts" href="?t=02:12">02:12</a></div>
+  <h2>The sentence that does the work</h2>
+  <p>His answer is scissors and glue. Lay the seats over the districts and cut along every line. If a seat covers a third of a district's area, give it a third of the district's people. If it clips off another fifth somewhere else, take a fifth from there. <strong>Then glue the pieces back together, seat by seat.</strong></p>
+  <figure>
+    <a href="slides/04-one-fifth.webp" data-lightbox data-caption="03:12. Pink is the district, blue the constituency, violet the overlap. Frame from the recording."><img src="slides/04-one-fifth.webp" width="738" height="547" loading="lazy" alt="Slide: a pink district partly covered by a pale blue constituency. The violet overlap is labelled: This part of the constituency has 20% of the district's area. So let's say this part has 20% of the population."></a>
+    <figcaption>The word to notice is “let's say”. <a class="ts" href="?t=03:12">03:12</a></figcaption>
+  </figure>
+  <div class="band night"><div class="inner">
+    <blockquote class="said big-q">
+      <p>We are simply making an assumption that within a district […] the population is uniformly distributed. That's the basic assumption.</p>
+      <cite>Anand · <a class="ts" href="?t=03:17">03:17</a> · trimmed</cite>
+    </blockquote>
+  </div></div>
+  <p>Everyone in the room knows it isn't true. People pile into towns and leave the hills empty. But he says it out loud and puts it on the slide, because <strong>without it there is no map at all.</strong> Geographers do this too. They call it <a href="https://pysal.org/tobler/stable/">area-weighted interpolation</a>.</p>
+</section>
+
+<section class="chap" id="pieces" data-act="The demo" data-title="147 pieces">
+  <div class="act"><span>The demo</span> <a class="ts" href="?t=04:52">04:52</a></div>
+  <h2>147 pieces</h2>
+  <p>He opens a notebook to do it live. The screen goes black and says “Loading.....”. “It's just taking a long time,” he tells the room. <a class="ts" href="?t=05:02">05:02</a> Then Karnataka appears, and <a href="https://github.com/sanand0/pycon2019/blob/master/ka/merge.ipynb" data-pop="code">a few short cells</a> later, so does the answer.</p>
+  <blockquote class="said">
+    <p>There are 30 districts and 28 constituencies, but when you overlay them, it turns out that there are 147 fragments.</p>
+    <cite>Anand · <a class="ts" href="?t=08:08">08:08</a> · trimmed</cite>
+  </blockquote>
+  <p>That is a lot of pieces for so few lines. We ran his notebook again on his own files, got the same 147, and then did what there's no time for on stage: <strong>we measured them.</strong></p>
+
+  <div class="lab wide" id="dust">
+    <h3>How big does a piece have to be?</h3>
+    <div class="two">
+      <div>
+        <p id="dust-say" aria-live="polite"></p>
+        <label for="dust-r">Keep a piece if it…</label>
+        <input type="range" id="dust-r" min="0" max="3" step="1" value="0">
+        <div class="stops" aria-hidden="true"><span>touches</span><span>&gt; 1% of a region</span></div>
+        <div class="chips" id="chips" aria-hidden="true"></div>
+        <p class="small">One square per piece, smallest first.</p>
+        <p style="margin-top:1.4rem"><label for="seat-sel">Rebuild a seat:</label> <select id="seat-sel"></select></p>
+        <ul class="recipe" id="recipe" aria-live="polite"></ul>
+      </div>
+      <svg class="map" id="dust-map" aria-hidden="true"></svg>
+    </div>
+    <p class="small">Real data: the two map files from <a href="https://github.com/sanand0/pycon2019/tree/master/ka">Anand's repository</a>, measured in 2026. Outlines are simplified for the web. Tap the map to pick a seat.</p>
+  </div>
+
+  <p><strong>Most of the 147 are dust.</strong> Where two maps share a border, each traces it slightly differently, and the step he runs keeps any pair of shapes that <a href="https://geopandas.org/en/stable/docs/reference/api/geopandas.sjoin.html">so much as touch</a>. The real count is nearer 50.</p>
+  <p>In Karnataka the dust does little harm, because a piece with almost no area carries almost no people. But the next file he opens has a trap in it. “In fact, these are across different states,” he says of one seat's three pieces. <a class="ts" href="?t=09:17">09:17</a> No assembly seat crosses a state line.</p>
+  <figure class="wide">
+    <a href="slides/09-excel-ratio.webp" data-lightbox data-caption="09:40. Rows 2 to 4 are one Nagaland seat, Tizit. Look at the Ratio and TOT_P columns. Frame from the recording."><img src="slides/09-excel-ratio.webp" width="972" height="547" loading="lazy" alt="Excel sheet from the talk. The first three rows show the districts Mon in Nagaland, ratio 33%, population 81,734.51; Sivasagar in Assam, ratio 0%, population 5,690.858; and Tirap in Arunachal Pradesh, ratio 0%, population 62.28."></a>
+    <figcaption><b>Zero per cent, 5,691 people.</b> The seat is Tizit, in Nagaland. A sliver of Assam is shown as 0% of its district. But that district is packed, so the sliver brings in 5,691 people: <strong>about 6.5% of the seat's estimate, from a state it isn't in.</strong> <a class="ts" href="?t=09:40">09:40</a></figcaption>
+  </figure>
+</section>
+
+<section class="chap" id="print" data-act="The result" data-title="It makes the paper">
+  <div class="act"><span>The result</span> <a class="ts" href="?t=09:55">09:55</a></div>
+  <h2>It makes the paper</h2>
+  <p>Back to the newsroom. The method works, and The Hindu prints the map on 8 May 2018, days before the vote. His slide calls it the first Muslim voter map of Karnataka.</p>
+  <figure class="wide">
+    <a href="slides/10-muslim-share-map.webp" data-lightbox data-caption="10:05. Estimated Muslim share of each assembly constituency. White lines are constituency borders. Frame from the recording."><img src="slides/10-muslim-share-map.webp" width="738" height="547" loading="lazy" alt="Slide: a green map of Karnataka's 224 assembly constituencies, shaded from 0% to 25% Muslim. Neighbouring constituencies form large blocks of exactly the same shade."></a>
+    <figcaption>224 constituencies, outlined in white. <strong>Now look at the shades.</strong> <a class="ts" href="?t=10:05">10:05</a></figcaption>
+  </figure>
+  <p>“So, there is a chunk here, there's a chunk here, there's a chunk here,” he says, pointing. They really are chunks. Whole groups of seats share one flat colour, like a wall painted before anyone marked out the rooms. The paper is open about why. Its caption says the figures were <strong>“calculated from district-wise data and approximated using GIS tools”</strong>. <a href="slides/11-the-hindu.webp" data-lightbox data-caption="10:18. The Hindu's graphic, 8 May 2018, by Afshan Yasmeen, as shown on Anand's slide. Frame from the recording.">See the clipping</a>.</p>
+  <p>Hold on to that. It matters in about a minute.</p>
+</section>
+
+<section class="chap" id="dots" data-act="The result" data-title="“I have no idea what this means”">
+  <div class="act"><span>The result</span> <a class="ts" href="?t=11:00">11:00</a></div>
+  <h2>“I have no idea what this means”</h2>
+  <p>With both numbers on one map, he can finally plot votes against population. A small party, AIMIM, has backed the JD(S). Did it help? In seats with a higher estimated Muslim share, the JD(S) did worse. The Congress did slightly better. And the BJP, he says, “was the one that gained the most”.</p>
+  <blockquote class="said big-q">
+    <p>Now, while I'm moderately okay at Python, I'm terrible at electoral analysis, so I have no idea what this means. Okay? I'll let you figure it out.</p>
+    <cite>Anand · <a class="ts" href="?t=11:33">11:33</a></cite>
+  </blockquote>
+  <p>Then he moves on. It sounds like modesty. <strong>It's also the best analysis anyone could give of that chart.</strong> His slides still carry the numbers behind it, so here it is.</p>
+
+  <div class="lab wide" id="dotlab">
+    <h3>224 dots. How many measurements?</h3>
+    <div class="row" role="radiogroup" aria-label="Party">
+      <button type="button" class="lbtn" role="radio" aria-checked="true" data-p="0">JD(S)</button>
+      <button type="button" class="lbtn" role="radio" aria-checked="false" data-p="1">Congress</button>
+      <button type="button" class="lbtn" role="radio" aria-checked="false" data-p="2">BJP</button>
+    </div>
+    <svg id="dots-svg" class="dots" viewBox="0 0 900 470" role="img" aria-label="Scatter plot of 224 constituencies: estimated Muslim share against a party's 2018 vote share. The dots fall into vertical stripes."></svg>
+    <p id="dots-say" aria-live="polite"></p>
+    <div class="row">
+      <button type="button" class="lbtn" id="meas-btn" aria-pressed="false">Show what was measured</button>
+      <label for="stripe-sel" class="sr-only">Pick a stripe</label><select id="stripe-sel"></select>
+    </div>
+    <p class="small">Real data, stored in the charts of <a href="https://github.com/sanand0/pycon2019">Anand's slide deck</a>. We matched stripes to districts by seat count and census share. A few dots sit at zero because the file has no votes for that party there. <a href="#dots" data-pop="twentyseven">All 27 stripes</a></p>
+  </div>
+
+  <p>The dots stand in stripes. There are <strong>224 constituencies on the chart, and only 27 different values</strong> along the bottom. Karnataka had 27 districts when its seats were last redrawn.</p>
+  <p>Here is where delimitation walks in. The commission that drew those seats had <a href="https://india-seminar.com/2008/586/586_documents.htm" data-pop="rule">a rule</a>: as far as practicable, <strong>keep every assembly seat inside one district</strong>. So for these seats there was nothing to cut. Each one simply inherited its district's average. All 28 seats in Bengaluru were given the same 12.97%.</p>
+  <div class="note"><b class="h">What the chart can't say</b><p>It can't say how anyone voted. A trend across districts tells you about districts, not about people in them; the usual name for that mistake is the <a href="https://en.wikipedia.org/wiki/Ecological_fallacy">ecological fallacy</a>. This page draws no conclusion about any community or party, and Anand didn't either.</p></div>
+</section>
+
+<section class="chap" id="word" data-act="The missing word" data-title="The word he never says">
+  <div class="act"><span>The missing word</span></div>
+  <h2>The word he never says</h2>
+  <p>The talk is called <em>Maps, Delimitation, and Gerrymandering with Python</em>. It runs for 25 minutes. <strong>He never says “delimitation”, and he never says “gerrymandering”.</strong> Neither word is in the text of <a href="https://in.pycon.org/cfp/2019/proposals/maps-delimitation-and-gerrymandering-with-python~bWJWa/">his proposal</a>.</p>
+  <p>Delimitation is redrawing the lines, usually because the population has moved. Gerrymandering is redrawing them to pick the winner. We'd argue he explained the second one anyway, at 03:17. Try it with an invented district of 25 homes. Nobody here moves house or changes their mind. Only the lines move.</p>
+
+  <div class="lab wide" id="townlab">
+    <h3>Same homes, different lines</h3>
+    <div class="two">
+      <div>
+        <div class="town" id="town" role="group" aria-label="Invented district of 25 homes, divided into five seats"></div>
+        <p class="small"><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path class="kite" d="M10 0 19 10 10 20 1 10z"/></svg> 10 Kite homes, near the market. <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><circle class="drum" cx="10" cy="10" r="8"/></svg> 15 Drum homes. Shaded seats go to the Kites. Tap two homes in different seats to swap them.</p>
+      </div>
+      <div>
+        <div class="score">
+          <div>What happens<b id="town-real"></b><span id="town-real-n"></span></div>
+          <div>If everyone were evenly spread<b>0 Kite, 5 Drum</b><span>Every seat is 40% Kite, wherever you draw</span></div>
+        </div>
+        <p id="town-say" aria-live="polite"></p>
+        <div class="row">
+          <button type="button" class="lbtn" data-go="k">Draw it for the Kites</button>
+          <button type="button" class="lbtn" data-go="d">Draw it for the Drums</button>
+          <button type="button" class="lbtn" data-go="r">Draw any map</button>
+          <button type="button" class="lbtn" data-go="all" aria-expanded="false" aria-controls="town-hist">Count every map</button>
+        </div>
+        <ol class="hist" id="town-hist" hidden></ol>
+      </div>
+    </div>
+    <p class="small">Homes and parties are made up. Every seat has five homes, all connected. There are exactly 4,006 ways to do that; your browser works out all of them.</p>
+  </div>
+
+  <p>If everyone really were evenly spread, every seat would be a small copy of the whole district. You could redraw it all day and nothing would change. <strong>Lines have power only because people clump.</strong></p>
+  <div class="band paper2"><div class="inner">
+    <p class="big">So the assumption that lets you join two maps is the one that hides what moving a line does.</p>
+    <p class="cap">Our reading, not a quote. The talk never draws this conclusion.</p>
+  </div></div>
+</section>
+
+<section class="chap" id="offices" data-act="What else it's for" data-title="Every office has its own map">
+  <div class="act"><span>What else it's for</span> <a class="ts" href="?t=11:55">11:55</a></div>
+  <h2>Every office has its own map</h2>
+  <p>Elections are only his first example. The bigger problem is that <strong>whoever has to decide is on a different map from the data they need.</strong> A politician thinks in constituencies, a collector in districts, the post office in PIN codes, a school in whoever lives nearby.</p>
+  <figure class="wide">
+    <a href="slides/17-who-owns-what.webp" data-lightbox data-caption="16:50. Four kinds of boundary, who owns each, and what is counted there. Frame from the recording."><img src="slides/17-who-owns-what.webp" width="738" height="547" loading="lazy" alt="Slide: This lets us join any of these datasets. Four columns: political boundaries, owned by MP or MLA, with voter results; postal code boundaries, owner blank, with addresses; administrative boundaries, owned by the collector, with ten kinds of data; location boundaries, owned by a manager or official, with nine kinds."></a>
+    <figcaption>The politicians' column has one entry: election results. The PIN codes' owner is a dash. <a class="ts" href="?t=16:32">16:32</a></figcaption>
+  </figure>
+  <p>You can even make a map from a list of addresses. Give each school all the ground that's closer to it than to any other school, and every dot becomes a region. That's a <a href="slides/16-voronoi.webp" data-lightbox data-caption="14:10. A Voronoi tessellation: the red region is everywhere closer to its dot than to any other. Frame from the recording.">Voronoi tessellation</a>. <a class="ts" href="?t=13:46">13:46</a> Then the questions start:</p>
+  <ul class="asks">
+    <li>Where should we open new schools, so that students don't have to travel far?<small>Census + school locations <a class="ts" href="?t=17:35">17:35</a></small></li>
+    <li>Does every person have equal access to a bank, or every rupee?<small>Economic data + bank branches <a class="ts" href="?t=17:49">17:49</a></small></li>
+    <li>When a district gets richer, is there more theft, or less?<small>Wealth + crime reports <a class="ts" href="?t=18:17">18:17</a></small></li>
+    <li>Do pharmacies follow poor health, or cure it?<small>Health data + shops <a class="ts" href="?t=18:33">18:33</a></small></li>
+  </ul>
+  <blockquote class="said">
+    <p>These questions are trivial to ask, but nearly impossible to solve today.</p>
+    <cite>Anand · <a class="ts" href="?t=18:51">18:51</a> · because the data sits on different maps</cite>
+  </blockquote>
+</section>
+
+<section class="chap" id="steal" data-act="Question time" data-title="Beg, borrow, steal">
+  <div class="act"><span>Question time</span> <a class="ts" href="?t=20:56">20:56</a></div>
+  <h2>Beg, borrow, steal</h2>
+  <p>The code took a few minutes. Getting the maps, it turns out, takes years. The first questioner is from Assam, where the records are kept in registers. How do you get those into public hands? “There are broadly three ways,” Anand begins. “The first is beg, borrow, steal.” <a class="ts" href="?t=21:38">21:38</a></p>
+  <p>He's been trying to buy one official map from the Survey of India for six years, once through the Prime Minister's Office. He has failed. There is an easier route.</p>
+  <blockquote class="said">
+    <p>It's actually easier to just walk over to the Survey of India office in Dehradun and give them a USB stick and they'll give it to you.</p>
+    <cite>Anand · <a class="ts" href="?t=22:00">22:00</a></cite>
+  </blockquote>
+  <p>Then there's the former head of the postal college in Mysore, who set out to map every PIN code in India, because <strong>nobody knew what area a PIN code covers</strong>. He spent a year and a half loading his work into Bhuvan, the space agency's map site. Then he learned that people could upload to it, “but not download”. <a class="ts" href="?t=22:11">22:11</a></p>
+  <p>The second questioner wants an official map of the whole country. Anand checks something first.</p>
+  <figure class="wide">
+    <a href="slides/20-being-recorded.webp" data-lightbox data-caption="24:52. “Okay, this talk is being recorded, right?” Frame from the recording."><img src="slides/20-being-recorded.webp" width="1280" height="720" loading="lazy" alt="Anand on stage holding a microphone in front of his last slide, Here are some things you can do now."></a>
+    <figcaption>“Okay, this talk is being recorded, right? Okay. Let's just say that if you go to Datameet Maps, you will get unofficial, but correct maps.” <a class="ts" href="?t=24:48">24:48</a></figcaption>
+  </figure>
+  <p>Surely, the questioner says, there's a process? He tried that too. The Prime Minister's Office put him through to a very senior official.</p>
+  <div class="band night"><div class="inner">
+    <blockquote class="said big-q">
+      <p>[He] connected me to some person, who connected me to some person, who connected me to some person, who was exactly the same person I talked to in the first place.</p>
+      <cite>Anand · <a class="ts" href="?t=25:19">25:19</a></cite>
+    </blockquote>
+  </div></div>
+</section>
+
+<section class="chap" id="now" data-act="Then and now" data-title="The lines are about to move">
+  <div class="act"><span>Then and now</span></div>
+  <h2>The lines are about to move</h2>
+  <p class="lede">On 30 December 2026, the day before we wrote this page, the government <a href="https://ddindia.co.in/2026/12/centre-constitutes-delimitation-commission-under-justice-satish-chandra-sharma-cec-gyanesh-kumar-named-ex-officio-member/">set up a new Delimitation Commission</a>. It has two years to redraw India's parliamentary and assembly seats.</p>
+  <p>It will draw them using <a href="https://www.onmanorama.com/news/india/2026/12/31/delimitation-commission-constituted-for-lok-sabha-satish-chandra-gyanesh-kumar.html">the 2011 Census</a>, <strong>the same count that Anand was overlaying in 2019.</strong> Each state's share of the Lok Sabha stays tied to the 1971 Census until 2051, and the house <a href="https://prsindia.org/billtrack/the-constitution-132nd-amendment-bill-2026">can grow to 850 seats</a>.</p>
+  <p>People disagree about it, sharply. Supporters say representation should catch up with population, and that <a href="https://iipmaps.com/blog/delimitation-bill-2026-seats-state-wise/">no state loses seats</a>. <a href="https://india.com/news/india/delimitation-commission-formed-ex-sc-judge-satish-sharma-to-head-panel-cec-gyanesh-kumar-named-member-to-redraw-lok-sabha-assembly-constituencies-8558354">Critics fear</a> that the populous north will gain influence at the south's expense. This page takes no side, and redrawing lines isn't gerrymandering in itself. But there will be draft maps and public hearings, and anyone who wants to check a draft will need to do what this talk does: <strong>put people and seats on the same map.</strong></p>
+  <p>Three smaller updates:</p>
+  <ul>
+    <li><strong>The code got shorter.</strong> GeoPandas can now cut two maps into pieces <a href="https://geopandas.org/en/stable/docs/user_guide/set_operations.html">with one command</a>, and <a href="https://pysal.org/tobler/stable/">Tobler</a> shares out the people. It can also use land cover, so that forests don't get voters.</li>
+    <li><strong>The PIN code map exists, sort of.</strong> India Post <a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2131707">published official boundaries</a> in 2025. A year later someone on Datameet reported that <a href="https://groups.google.com/g/datameet/c/8iWJIsK-Y0w">the download had vanished</a>.</li>
+    <li><strong>His repositories moved.</strong> The <code>gramener</code> addresses on the slides are now <a href="https://github.com/sanand0/pycon2019">sanand0/pycon2019</a> and <a href="https://github.com/sanand0/reshaper">sanand0/reshaper</a>.</li>
+  </ul>
+  <div class="band night"><div class="inner">
+    <h3>What to take away</h3>
+    <div class="cards">
+      <div class="card"><h4>Say the assumption out loud</h4><p>He put his on a slide. That's why, seven years on, we could test it.</p></div>
+      <div class="card"><h4>Count measurements, not dots</h4><p>224 seats looked like plenty. They were 27 numbers, repeated.</p></div>
+      <div class="card"><h4>Don't trust 0%</h4><p>A sliver too thin to show still moved 5,691 people across a state line.</p></div>
+      <div class="card"><h4>Lines matter because people clump</h4><p>An average can't show you where they live. A boundary can use it.</p></div>
+    </div>
+  </div></div>
+  <h3 class="wide">How we know</h3>
+  <div class="ledger-wrap wide">
+    <table class="ledger">
+      <thead><tr><th>Claim</th><th>Evidence</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Saturday 12 October 2019</td><td>His laptop's clock reads 11:12 AM, 12-Oct-19 at <a class="ts" href="?t=06:25">06:25</a>. The <a href="https://in.pycon.org/2019">schedule</a> agrees</td><td><span class="st ok">Confirmed</span></td></tr>
+        <tr><td>147 pieces, about 50 real</td><td>We re-ran his notebook's steps on his files. 83 pieces are under 1 km², and add up to 3.2 km². 52 cover more than 1% of a region</td><td><span class="st ours">Our measurement</span></td></tr>
+        <tr><td>224 dots, 27 values</td><td>Read from the charts inside his slide file. District names are our match, by seat count and census share</td><td><span class="st ours">Our measurement</span></td></tr>
+        <tr><td>“About an eighth of the voters are Muslim” <a class="ts" href="?t=00:56">00:56</a></td><td>The 2011 Census says <a href="https://www.census2011.co.in/data/religion/state/29-karnataka.html">12.92% of the population</a>. That includes children, so it isn't quite voters</td><td><span class="st ctx">Close</span></td></tr>
+        <tr><td>AIMIM backed the JD(S) in April 2018 <a class="ts" href="?t=10:50">10:50</a></td><td><a href="https://www.business-standard.com/article/news-ani/aimim-to-support-jds-in-karnataka-polls-118041600405_1.html">Reported on 16 April</a>. We couldn't confirm that it had planned to fight 60 seats</td><td><span class="st ok">Mostly confirmed</span></td></tr>
+        <tr><td>“Congress is allying with AIMIM” in Maharashtra <a class="ts" href="?t=11:42">11:42</a></td><td>It didn't happen. AIMIM <a href="https://maktoobmedia.com/2019/10/19/maharashtra-former-allies-vba-to-contest-all-assembly-seats-mim-in-44-seats/">fought 44 seats on its own</a></td><td><span class="st bad">Not so</span></td></tr>
+        <tr><td>The Hindu used his numbers, 8 May 2018 <a class="ts" href="?t=10:17">10:17</a></td><td><a href="https://www.thehindu.com/elections/karnataka-2018/karnataka-elections-2018-the-spin-around-the-muslim-vote/article23806580.ece">The article</a> credits “Gramener.com and The Hindu data team”. The map and its caption aren't in the web version, so those are from his slide</td><td><span class="st ok">Confirmed</span></td></tr>
+        <tr><td>The Survey of India, Bhuvan and Prime Minister's Office stories</td><td>His own account</td><td><span class="st ctx">Not checked</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<aside class="dock" id="dock" aria-label="Video player">
+  <div class="dock-head"><span id="dock-mode-label">Story focus</span><span><b>PyCon India</b> 12 Oct 2019</span></div>
+  <div class="vwrap">
+    <div id="yt"></div>
+    <img class="poster" src="slides/14-bjp.webp" width="1280" height="720" alt="" aria-hidden="true">
+    <noscript><a class="nojs" href="https://youtu.be/ql3Kz8ZjhRg">Watch on YouTube ↗</a></noscript>
+  </div>
+  <div class="resume" id="resume"><button type="button" id="resume-btn"><i class="bi bi-play-fill" aria-hidden="true"></i> <span>Play</span></button></div>
+  <div class="now" aria-live="polite"><span class="t" id="now-t">00:00</span><span id="now-title">Press any ▶ time in the story</span><span class="in-story" id="now-story"></span></div>
+  <div class="dock-ctrls">
+    <button type="button" class="dbtn mode" id="mode-btn" aria-pressed="false"><i class="bi bi-arrows-angle-expand" aria-hidden="true"></i> <span>Focus video</span></button>
+    <a class="dbtn wide-only" href="transcript.md" data-transcript><i class="bi bi-file-text" aria-hidden="true"></i> Transcript</a>
+    <button type="button" class="dbtn wide-only" id="share-btn"><i class="bi bi-link-45deg" aria-hidden="true"></i> <span>Share moment</span></button>
+    <button type="button" class="dbtn dock-min" id="min-btn" aria-expanded="true" aria-label="Hide the mini video"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+  </div>
+  <details class="chapters" open><summary>Moments in the video</summary><ol id="chapters"></ol></details>
+</aside>
+</div>
+
+<footer class="site">
+  <div><strong>Suppose Everyone Is Evenly Spread</strong> · Anand S's talk <em>Maps, Delimitation, and Gerrymandering with Python</em>, PyCon India 2019, Chennai, 12 October 2019 (26 min).</div>
+  <div>Media: <a href="https://youtu.be/ql3Kz8ZjhRg">video (Python India on YouTube)</a> · <a href="https://github.com/sanand0/talks/releases/download/talks/2019-10-12-pycon-india-maps-gerrymandering.opus">audio</a> · <a href="transcript.md" data-transcript>transcript</a> · <a href="https://github.com/sanand0/pycon2019">slides, notebook and maps</a> · <a href="https://github.com/sanand0/reshaper">Reshaper code</a> · <a href="https://www.s-anand.net/blog/maps-delimitation-and-gerrymandering/">Anand's own write-up, 2021</a></div>
+  <div class="muted">Images are frames from the recording, except the comic. Quotes come from machine transcripts compared with each other and with the screen, with small stumbles trimmed; nobody has proofread them by ear. Keyboard: <kbd>V</kbd> switches story and video, <kbd>[</kbd> and <kbd>]</kbd> move between sections.</div>
+</footer>
+
+<template id="code" data-title="The notebook, trimmed">
+  <p>From <a href="https://github.com/sanand0/pycon2019/blob/master/ka/merge.ipynb">Anand's notebook</a>. The first join only pairs up shapes that touch. The function cuts out each overlap, and he shows it on screen but doesn't run it in the talk.</p>
+  <pre><code>import geopandas as gpd
+districts = gpd.GeoDataFrame.from_file('KA_2011.shp')
+constituencies = gpd.GeoDataFrame.from_file('KA_PC_2014.shp')
+
+merged = gpd.sjoin(districts, constituencies).reset_index().rename(
+    columns={'index': 'index_left'})
+
+def get_intersection(row):
+    left_geom = districts['geometry'][row['index_left']]
+    right_geom = constituencies['geometry'][row['index_right']]
+    return left_geom.intersection(right_geom)
+
+merged['geometry'] = merged.apply(get_intersection, axis=1)
+merged['AREA'] = merged.geometry.area</code></pre>
+</template>
+<template id="rule" data-title="The rule that kept seats in districts">
+  <p>From the Delimitation Commission's own method note, on how to divide a state into assembly seats:</p>
+  <blockquote><p>“…so far as practicable, all assembly constituencies in a district shall be confined within the territorial limits of that district. In other words, an assembly constituency shall not ordinarily extend to more than one district.”</p></blockquote>
+  <p>Reprinted by <a href="https://india-seminar.com/2008/586/586_documents.htm">Seminar, 2008</a>. The note works from boundaries as they stood in February 2004. Karnataka had 27 districts then; it has added more since, by splitting old ones.</p>
+  <p>Parliamentary seats, the ones in the 147-piece demo, are bigger and do cross district lines.</p>
+</template>
+<template id="twentyseven" data-title="All 27 stripes">
+  <p>Each row is one value on the chart's bottom axis, and the number of assembly seats that share it. Districts are named as in the 2011 Census. Three are marked “undivided”, because they have since been split.</p>
+  <div id="t27"></div>
+</template>
+<div class="jump-backdrop" id="jump-backdrop"></div>
+<nav class="jump on-hero" aria-label="Jump to section">
+  <button id="jump-prev" type="button" aria-label="Previous section"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+  <button class="jump-cur" id="jump-cur" type="button" aria-expanded="false" aria-controls="jump-menu"><i class="bi bi-list-ul" aria-hidden="true"></i><span id="jump-cur-label">Jump to…</span></button>
+  <button id="jump-next" type="button" aria-label="Next section"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+</nav>
+<div class="jump-menu" id="jump-menu" role="dialog" aria-label="All sections"></div>
+
+<dialog class="pop" id="pop" aria-labelledby="pop-title">
+  <div class="pop-head"><h3 id="pop-title">Transcript</h3><button type="button" id="pop-close" aria-label="Close">Close <i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+  <div class="pop-search" id="pop-search"><i class="bi bi-search" aria-hidden="true"></i><input id="pop-q" type="search" placeholder="Find in transcript…" aria-label="Find in transcript"><span id="pop-count"></span></div>
+  <div class="pop-body" id="pop-body"></div>
+</dialog>
+
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged image">
+  <img id="lb-img" src="data:," alt="">
+  <div class="lb-bar"><span id="lb-cap"></span><span class="lb-act"><a id="lb-open" href="#" target="_blank" rel="noopener">Open full size ↗</a><button type="button" id="lb-close">Close</button></span></div>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isNarrow = () => matchMedia("(max-width: 999px)").matches;
+  const cssVar = (n) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)) || 0;
+  const parseT = (s) => {
+    if (s == null || s === "") return null;
+    const p = String(s).split(":").map(Number);
+    return p.some(Number.isNaN) ? null : p.reduce((a, b) => a * 60 + b, 0);
+  };
+  const fmt = (t) => { t = Math.max(0, Math.floor(t)); return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ---------- theme ----------
+  $("#theme-btn").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("pycon-2019-maps-theme", root.dataset.theme); } catch (e) {}
+  });
+
+  // ---------- chapters (video moments → story sections) ----------
+  const CHAPTERS = [
+    ["00:05", "Notes on paper, please", "maps"],
+    ["00:50", "The Karnataka election, 2018", "maps"],
+    ["01:51", "Data on one map, question on another", "maps"],
+    ["02:12", "Cut the district up", "assume"],
+    ["03:17", "“The basic assumption”", "assume"],
+    ["03:44", "Reshaper and GeoPandas", "pieces"],
+    ["04:52", "“Loading.....”", "pieces"],
+    ["05:53", "Measuring districts", "pieces"],
+    ["06:40", "Adding constituencies", "pieces"],
+    ["07:27", "Joining the two", "pieces"],
+    ["08:08", "147 fragments", "pieces"],
+    ["09:12", "The Excel sheet", "pieces"],
+    ["09:55", "Back to the newspaper", "print"],
+    ["10:17", "The fight for an alliance", "dots"],
+    ["11:00", "Votes against population", "dots"],
+    ["11:33", "“I have no idea what this means”", "dots"],
+    ["11:55", "Three kinds of boundary", "offices"],
+    ["13:08", "Where to find maps", "steal"],
+    ["13:46", "Turn a point into a region", "offices"],
+    ["15:42", "Who counts what", "offices"],
+    ["16:32", "Who decides, and on which map", "offices"],
+    ["17:21", "Schools, banks, theft, pharmacies", "offices"],
+    ["18:51", "“Trivial to ask”", "offices"],
+    ["19:08", "What you can do now", "offices"],
+    ["20:56", "Q: Records kept in registers", "steal"],
+    ["21:36", "“Beg, borrow, steal”", "steal"],
+    ["22:11", "The locked PIN code map", "steal"],
+    ["23:09", "Maps from satellite photos", "steal"],
+    ["23:59", "Q: An official map of India?", "steal"],
+    ["24:48", "“This talk is being recorded, right?”", "steal"],
+    ["25:10", "Round and round the phone", "steal"],
+  ].map(([t, title, sec]) => ({ t: parseT(t), label: t, title, sec }));
+  $("#chapters").innerHTML = CHAPTERS.map((c, i) =>
+    `<li><a href="?t=${c.label}" data-chap="${i}" class="ts-chap"><span class="ct">${c.label}</span><span>${c.title}</span></a></li>`).join("");
+  const chapLinks = $$("#chapters a");
+  const chapFor = (t) => { let i = -1; CHAPTERS.forEach((c, k) => { if (c.t <= t + 0.5) i = k; }); return i; };
+  const sections = $$(".chap");
+  const secTitle = (id) => document.getElementById(id)?.dataset.title || "";
+
+  // ---------- URL state: ?t=mm:ss&view=video#section ----------
+  const urlState = () => {
+    const u = new URL(location.href);
+    return { t: parseT(u.searchParams.get("t")), view: u.searchParams.get("view") };
+  };
+  const buildUrl = ({ t, hash } = {}) => {
+    const u = new URL(location.href);
+    if (t != null) u.searchParams.set("t", fmt(t)); else if (t === null) u.searchParams.delete("t");
+    if (body.classList.contains("watch")) u.searchParams.set("view", "video"); else u.searchParams.delete("view");
+    if (hash !== undefined) u.hash = hash ? "#" + hash : "";
+    return u.pathname + u.search.replace(/%3A/gi, ":") + u.hash;
+  };
+  let urlT = urlState().t;
+
+  // ---------- one persistent YouTube player (IFrame Player API) ----------
+  // Created once inside .vwrap and never moved or re-created: story/video focus only changes CSS, so playback never resets.
+  const VID = "ql3Kz8ZjhRg";
+  let player = null, ready = false, pending = null, lastT = urlT || 0, poll = 0;
+  const resume = $("#resume"), resumeBtn = $("#resume-btn");
+  let resumeT = urlT || 0;
+  const state = () => (ready && player.getPlayerState ? player.getPlayerState() : -1);
+  const getT = () => (ready && player.getCurrentTime ? player.getCurrentTime() || lastT : lastT);
+  const showResume = (t) => { resumeT = t; resumeBtn.querySelector("span").textContent = `Play from ${fmt(t)}`; resume.classList.add("show"); };
+  const hideResume = () => resume.classList.remove("show");
+  window.onYouTubeIframeAPIReady = () => {
+    const vars = { playsinline: 1, rel: 0, modestbranding: 1 };
+    if (urlT) vars.start = Math.floor(urlT);
+    if (/^https?:/.test(location.protocol)) vars.origin = location.origin;
+    player = new YT.Player("yt", {
+      videoId: VID, width: "100%", height: "100%", playerVars: vars,
+      events: {
+        onReady: () => {
+          ready = true;
+          $(".vwrap .poster")?.remove();
+          player.getIframe().title = "Maps, Delimitation, and Gerrymandering with Python, Anand S, PyCon India, 12 October 2019 (YouTube)";
+          if (pending != null) { const t = pending; pending = null; startAt(t); }
+          else if (urlT) { onTime(); showResume(urlT); }
+        },
+        onStateChange: (e) => {
+          if (e.data === 1) {
+            hideResume();
+            if (body.classList.contains("dock-collapsed")) { body.classList.remove("dock-collapsed"); syncMin(); }
+            clearInterval(poll); poll = setInterval(() => { lastT = player.getCurrentTime(); onTime(); }, 300);
+          } else {
+            clearInterval(poll);
+            if (ready) { lastT = player.getCurrentTime() || lastT; onTime(); }
+          }
+        },
+      },
+    });
+  };
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+  const startAt = (t) => {
+    lastT = t;
+    const s = state();
+    if (s === 1 || s === 2 || s === 3) player.seekTo(t, true);
+    else player.loadVideoById({ videoId: VID, startSeconds: t });
+    player.playVideo();
+    onTime();
+    setTimeout(() => { const s2 = state(); if (s2 !== 1 && s2 !== 3) showResume(t); }, 1800);
+  };
+  const ensureDockVisible = () => {
+    if (isNarrow()) { body.classList.remove("dock-collapsed"); syncMin(); return; }
+    const r = $("#dock").getBoundingClientRect();
+    if (r.top > innerHeight - 80 || r.bottom < 60) $("#room").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  };
+  const playAt = (t, { push = false, el = null } = {}) => {
+    if (push) {
+      const sec = el && el.closest(".chap");
+      history.pushState({ t }, "", buildUrl({ t, hash: sec ? sec.id : undefined }));
+      urlT = t;
+    }
+    ensureDockVisible();
+    if (ready) startAt(t); else { pending = t; lastT = t; onTime(); }
+    if (el) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+  };
+  resumeBtn.addEventListener("click", () => {
+    if (!ready) return;
+    const s = state();
+    if (s === 2 || s === 1) player.playVideo(); else startAt(resumeT);
+    hideResume();
+  });
+  const enhanceTs = (root = document) => {
+    $$("a.ts", root).forEach((a) => {
+      if (a.dataset.t) return;
+      const t = parseT(new URL(a.href, location.href).searchParams.get("t"));
+      a.dataset.t = t;
+      a.insertAdjacentHTML("afterbegin", '<i class="bi bi-play-fill" aria-hidden="true"></i>');
+      a.setAttribute("aria-label", `Play the video from ${a.textContent.trim()}`);
+    });
+  };
+  enhanceTs();
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a.ts, a.ts-chap");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    const t = a.classList.contains("ts-chap") ? CHAPTERS[+a.dataset.chap].t : +a.dataset.t;
+    const dlg = a.closest("dialog");
+    if (dlg) dlg.close();
+    playAt(t, { push: true, el: a.classList.contains("ts") && !dlg ? a : null });
+  });
+
+  // now-playing sync
+  const nowT = $("#now-t"), nowTitle = $("#now-title"), nowStory = $("#now-story");
+  let curChap = -2;
+  const onTime = () => {
+    const t = getT();
+    nowT.textContent = fmt(t);
+    const i = chapFor(t);
+    if (i === curChap) return;
+    curChap = i;
+    chapLinks.forEach((a, k) => { a.classList.toggle("is-now", k === i); if (k === i) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    if (i < 0) return;
+    const c = CHAPTERS[i];
+    nowTitle.textContent = c.title;
+    nowStory.innerHTML = `In the story: <a href="#${c.sec}">${esc(secTitle(c.sec))} ↓</a>`;
+    sections.forEach((s) => s.classList.toggle("is-now", s.id === c.sec));
+    const link = chapLinks[i], box = link.closest(".chapters");
+    if (box && box.scrollHeight > box.clientHeight) {
+      const lr = link.getBoundingClientRect(), br = box.getBoundingClientRect();
+      if (lr.top < br.top || lr.bottom > br.bottom) box.scrollTop += lr.top - br.top - box.clientHeight / 3;
+    }
+  };
+  if (urlT) onTime();
+  // story → chapter hints: mark the moments whose timestamps are on screen
+  const tsSeen = new Set();
+  let hintRaf = 0;
+  const tsIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? tsSeen.add(e.target) : tsSeen.delete(e.target)));
+    hintRaf ||= requestAnimationFrame(() => {
+      hintRaf = 0;
+      const idx = new Set([...tsSeen].map((a) => chapFor(+a.dataset.t)));
+      chapLinks.forEach((a, k) => a.classList.toggle("in-view", idx.has(k)));
+    });
+  });
+  $$("a.ts").filter((a) => !a.closest("dialog, .dock")).forEach((a) => tsIO.observe(a));
+  const shareBtn = $("#share-btn");
+  shareBtn.addEventListener("click", async () => {
+    const t = Math.floor(getT());
+    const sec = curChap >= 0 ? CHAPTERS[curChap].sec : "";
+    const u = new URL(location.href);
+    u.search = "?t=" + fmt(t); u.hash = sec ? "#" + sec : "";
+    const label = shareBtn.querySelector("span");
+    try { await navigator.clipboard.writeText(u.href.replace(/%3A/gi, ":")); label.textContent = `Copied ${fmt(t)}`; }
+    catch (e) { history.replaceState(history.state, "", u.pathname + u.search.replace(/%3A/gi, ":") + u.hash); label.textContent = "Link in address bar"; }
+    setTimeout(() => (label.textContent = "Share moment"), 2200);
+  });
+
+  // ---------- story ⇄ video focus (same iframe, CSS only) ----------
+  const modeBtn = $("#mode-btn"), modeLabel = $("#dock-mode-label");
+  const pickAnchor = () => {
+    const top = 80 + (isNarrow() && body.classList.contains("watch") ? cssVar("--dock-h") : 0);
+    return $$(".story .chap > *").find((el) => el.getBoundingClientRect().bottom > top);
+  };
+  const setMode = (watch, { replace = true } = {}) => {
+    if (body.classList.contains("watch") === watch) return;
+    const anchor = pickAnchor();
+    const before = anchor ? anchor.getBoundingClientRect().top : 0;
+    const storyVisible = $("#room").getBoundingClientRect().top < innerHeight * 0.5;
+    body.classList.toggle("watch", watch);
+    if (watch) body.classList.remove("dock-collapsed");
+    syncMin();
+    modeBtn.setAttribute("aria-pressed", String(watch));
+    modeBtn.innerHTML = watch
+      ? '<i class="bi bi-book" aria-hidden="true"></i> <span>Focus story</span>'
+      : '<i class="bi bi-arrows-angle-expand" aria-hidden="true"></i> <span>Focus video</span>';
+    modeLabel.textContent = watch ? "Video focus" : "Story focus";
+    if (replace) history.replaceState(history.state, "", buildUrl());
+    updateDockH();
+    // keep the paragraph the reader was on in place while the column resizes
+    if (anchor && storyVisible) {
+      const start = performance.now();
+      const keep = () => {
+        const d = anchor.getBoundingClientRect().top - before;
+        if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: "instant" });
+        if (performance.now() - start < 700) requestAnimationFrame(keep);
+      };
+      requestAnimationFrame(keep);
+    }
+  };
+  modeBtn.addEventListener("click", () => setMode(!body.classList.contains("watch")));
+  $("#hero-watch").addEventListener("click", (e) => {
+    e.preventDefault();
+    setMode(true);
+    $("#room").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  });
+  const updateDockH = () => {
+    const h = isNarrow() && body.classList.contains("watch") ? $("#dock").offsetHeight : 0;
+    document.documentElement.style.setProperty("--dock-h", h + "px");
+  };
+  new ResizeObserver(updateDockH).observe($("#dock"));
+  addEventListener("resize", updateDockH);
+  const minBtn = $("#min-btn");
+  function syncMin() {
+    const c = body.classList.contains("dock-collapsed");
+    minBtn.setAttribute("aria-expanded", String(!c));
+    minBtn.setAttribute("aria-label", c ? "Show the mini video" : "Hide the mini video");
+    minBtn.innerHTML = `<i class="bi ${c ? "bi-chevron-up" : "bi-chevron-down"}" aria-hidden="true"></i>`;
+  }
+  minBtn.addEventListener("click", () => { body.classList.toggle("dock-collapsed"); syncMin(); });
+  if (isNarrow() && !urlT) { body.classList.add("dock-collapsed"); syncMin(); }
+  if (urlState().view === "video") setMode(true, { replace: false });
+  if (urlT) showResume(urlT);
+
+  // ---------- history ----------
+  addEventListener("popstate", () => {
+    const { t, view } = urlState();
+    setMode(view === "video", { replace: false });
+    if (t != null && t !== urlT) {
+      lastT = t;
+      if (ready) { const s = state(); if (s === 1 || s === 2 || s === 3) player.seekTo(t, true); else player.cueVideoById({ videoId: VID, startSeconds: t }); }
+      onTime();
+      if (state() !== 1) showResume(t);
+    }
+    urlT = t;
+  });
+
+  // ---------- section jump nav ----------
+  const menu = $("#jump-menu"), backdrop = $("#jump-backdrop"), curBtn = $("#jump-cur"), curLabel = $("#jump-cur-label");
+  const groups = [];
+  sections.forEach((s) => {
+    const g = s.dataset.act;
+    if (!groups.length || groups[groups.length - 1].name !== g) groups.push({ name: g, items: [] });
+    groups[groups.length - 1].items.push(s);
+  });
+  menu.innerHTML = groups.map((g) => `<div class="jm-group">${g.name}</div><div class="jump-grid">${g.items.map((s) => {
+    const h = (s.querySelector("h2, h3")?.textContent || "").trim();
+    const same = h.replace(/\W/g, "").toLowerCase() === s.dataset.title.replace(/\W/g, "").toLowerCase();
+    return `<a href="#${s.id}" data-sec="${s.id}">${esc(s.dataset.title)}${same ? "" : `<small>${esc(h)}</small>`}</a>`;
+  }).join("")}</div>`).join("");
+  const openMenu = (open) => {
+    menu.classList.toggle("open", open); backdrop.classList.toggle("open", open);
+    curBtn.setAttribute("aria-expanded", String(open));
+    if (open) (menu.querySelector("a.is-cur") || menu.querySelector("a")).focus();
+    else if (menu.contains(document.activeElement)) curBtn.focus();
+  };
+  curBtn.addEventListener("click", () => openMenu(!menu.classList.contains("open")));
+  backdrop.addEventListener("click", () => openMenu(false));
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) openMenu(false); });
+  menu.addEventListener("keydown", (e) => { if (e.key === "Escape") openMenu(false); });
+  let curIdx = 0;
+  const goSec = (i) => {
+    i = Math.max(0, Math.min(sections.length - 1, i));
+    sections[i].scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    history.pushState(history.state, "", buildUrl({ hash: sections[i].id }));
+  };
+  $("#jump-prev").addEventListener("click", () => goSec(curIdx - 1));
+  $("#jump-next").addEventListener("click", () => goSec(curIdx + 1));
+  const progress = $("#progress"), jumpNav = $(".jump");
+  const onScroll = () => {
+    const line = innerHeight * 0.3 + cssVar("--dock-h");
+    let i = 0;
+    sections.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (i !== curIdx || !curLabel.dataset.init) {
+      curIdx = i; curLabel.dataset.init = 1;
+      curLabel.textContent = sections[i].dataset.title;
+      $$("a", menu).forEach((a) => a.classList.toggle("is-cur", a.dataset.sec === sections[i].id));
+      $("#jump-prev").disabled = i === 0;
+      $("#jump-next").disabled = i === sections.length - 1;
+    }
+    jumpNav.classList.toggle("on-hero", $("#room").getBoundingClientRect().top > innerHeight * 0.75 && !menu.classList.contains("open"));
+    const h = document.documentElement.scrollHeight - innerHeight;
+    progress.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + "%";
+  };
+  let ticking = false;
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { onScroll(); ticking = false; }); } }, { passive: true });
+  onScroll();
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea, select, dialog, [contenteditable]")) return;
+    if (e.key === "v" || e.key === "V") setMode(!body.classList.contains("watch"));
+    else if (e.key === "[") goSec(curIdx - 1);
+    else if (e.key === "]") goSec(curIdx + 1);
+  });
+
+  // ---------- popups: transcript and citations ----------
+  const pop = $("#pop"), popBody = $("#pop-body"), popTitle = $("#pop-title"), popSearch = $("#pop-search"), popQ = $("#pop-q"), popCount = $("#pop-count");
+  let popReturn = null;
+  const openPop = (title, html, { search = false } = {}) => {
+    popReturn = document.activeElement;
+    popTitle.textContent = title; popBody.innerHTML = html; enhanceTs(popBody);
+    popSearch.classList.toggle("on", search); popQ.value = ""; popCount.textContent = "";
+    pop.showModal(); popBody.scrollTop = 0;
+    if (search) popQ.focus();
+  };
+  pop.addEventListener("close", () => popReturn?.focus?.());
+  $("#pop-close").addEventListener("click", () => pop.close());
+  pop.addEventListener("click", (e) => { if (e.target === pop) pop.close(); });
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  popQ.addEventListener("input", () => {
+    const q = popQ.value.trim();
+    const blocks = $$(":scope > p, :scope > ul, :scope > ol", popBody).filter((b) => !b.classList.contains("intro"));
+    $$("mark", popBody).forEach((m) => m.replaceWith(m.textContent));
+    popBody.normalize();
+    let n = 0;
+    blocks.forEach((b) => {
+      const hit = !q || b.textContent.toLowerCase().includes(q.toLowerCase());
+      b.classList.toggle("hide", !hit);
+      if (!hit || !q) return;
+      n++;
+      const re = new RegExp(escRe(q), "gi");
+      const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+      const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach((node) => {
+        if (!re.test(node.nodeValue)) return; re.lastIndex = 0;
+        const span = document.createElement("span");
+        span.innerHTML = esc(node.nodeValue).replace(re, (m) => `<mark>${m}</mark>`);
+        node.replaceWith(...span.childNodes);
+      });
+    });
+    popCount.textContent = q ? `${n} passage${n === 1 ? "" : "s"}` : "";
+  });
+  let transcriptHtml = null;
+  document.addEventListener("click", async (e) => {
+    const a = e.target.closest("a[data-transcript]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (!transcriptHtml) {
+      try {
+        const res = await fetch("transcript.md");
+        if (!res.ok) throw new Error(res.status);
+        let md = await res.text();
+        md = md.replace(/<!--[\s\S]*?-->/g, "").replace(/^\s*# Transcript.*\n/, "")
+          .replace(/\[(\d{1,2}):(\d{2})\]/g, (m, a1, b1) => `<a class="ts" href="?t=${a1}:${b1}">${a1}:${b1}</a>`);
+        transcriptHtml = window.marked ? marked.parse(md) : md.split(/\n\n+/).map((p) => `<p>${p}</p>`).join("");
+        transcriptHtml = '<p class="intro">A machine transcript, corrected against other machine transcripts and the screen. It is not word-perfect: [square brackets] mark doubtful words. Times match the YouTube video. Tap one to play that moment.</p>' + transcriptHtml;
+      } catch (err) { location.href = a.href; return; }
+    }
+    openPop("Transcript", transcriptHtml, { search: true });
+  });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-pop]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    const tpl = document.getElementById(a.dataset.pop);
+    openPop(tpl.dataset.title, tpl.innerHTML);
+  });
+
+  // ---------- lightbox ----------
+  const lb = $("#lightbox"), lbImg = $("#lb-img"), lbCap = $("#lb-cap"), lbOpen = $("#lb-open");
+  let lbReturn = null;
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-lightbox]");
+    if (!el || e.metaKey || e.ctrlKey || e.button !== 0) return;
+    e.preventDefault();
+    const src = el.getAttribute("href");
+    const img = el.querySelector("img");
+    lbImg.src = src; lbImg.alt = img ? img.alt : (el.dataset.caption || "");
+    lbCap.textContent = el.dataset.caption || "";
+    lbOpen.href = src;
+    lbReturn = document.activeElement;
+    lb.showModal();
+    $("#lb-close").focus();
+  });
+  $("#lb-close").addEventListener("click", () => lb.close());
+  lb.addEventListener("click", (e) => { if (e.target === lb || e.target === lbImg) lb.close(); });
+  lb.addEventListener("close", () => lbReturn?.focus?.());
+
+  // roving keyboard focus for radio groups
+  const radios = (group, onPick) => {
+    const items = () => $$('[role="radio"]', group);
+    const set = (b) => { items().forEach((x) => { x.setAttribute("aria-checked", String(x === b)); x.tabIndex = x === b ? 0 : -1; }); };
+    group.addEventListener("click", (e) => { const b = e.target.closest('[role="radio"]'); if (b) { set(b); onPick(b); } });
+    group.addEventListener("keydown", (e) => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const l = items(), b = l[(l.indexOf(document.activeElement) + d + l.length) % l.length];
+      set(b); b.focus(); onPick(b);
+    });
+    set(items().find((x) => x.getAttribute("aria-checked") === "true") || items()[0]);
+  };
+
+
+  // ---------- shared map: two layers of Karnataka ----------
+  // GEO: simplified borders from KA_2011.shp and KA_PC_2014.shp (github.com/sanand0/pycon2019). arcs: shared border lines; flag: 1 = district border, 2 = seat border;
+  // fr: [district, seat, km², share of the district, share of the seat, rings] for the 64 pieces of 1 km² or more. KM2: the area of all 147 pieces.
+  const GEO = {"s":[539.8658263498603,841.8564472815495],"arcs":["349,555 -4,1","345,556 5,0","350,556 -1,-1","223,612 6,-1 3,-7","232,604 -9,8","188,624 0,2","188,626 6,-7","194,619 -6,5","345,556 -10,-1 0,-3","335,552 -22,3 -24,-1 -17,8","272,562 -1,0","271,562 -2,2 -2,2 1,4 1,2 -1,3 0,2 -5,16 -1,0 -3,-2 -3,0 -4,2 -4,-1 -10,5 1,2 0,3 -1,1 -1,0 -5,1","223,612 -7,1 -1,0 -7,1 -1,1 0,1 -9,4 0,0 -3,-1 -1,0 0,0","188,626 8,3 -15,8 2,10 12,0 8,-4 10,3 2,9 19,5 5,10 15,0 4,7","258,677 21,-3 -2,-6 -9,0 5,-10 6,-3 -1,-12 -10,-9 23,2 18,-2 16,-6 11,-1 36,-11 10,0 11,-5 -1,-7 16,-3 19,-2","427,599 2,-8 11,-5 5,-18 -8,-4","437,564 -12,5 -22,-7 -11,2 5,12 -18,1 -4,-3 1,-15 -7,0 -8,7 -10,2 -6,-4 5,-8","742,230 7,-3 -3,-8 12,-4 11,1","769,216 8,1 -1,-16 -11,-4 -9,-27 2,-3","758,167 -6,0","752,167 -3,5 -11,4","738,176 3,12 -4,10","737,198 -7,11 -22,2 -8,-1","700,210 -7,4 -13,-1 -4,-8 -11,-6 -5,-16","660,183 -10,-3","650,180 -1,1","649,181 1,7 -4,9 -18,6 -3,4","625,207 -1,1","624,208 -3,11 8,5 22,3 2,16 7,6","660,249 12,-4 12,-1 10,-5 8,0 14,-5 7,-6 11,4 8,-2","700,210 7,-14 -14,-2 -12,2 -4,-15 -17,2","752,167 -13,-17 -2,-6 -17,-5 -15,0","705,139 3,6 -11,3 -4,9","693,157 3,10 -8,3 -5,7 6,6","689,183 0,-7 13,-7 14,1","716,170 16,-2 6,8","737,198 -23,-4 14,-7 -9,-5 -11,2 -16,-2","692,182 -3,1","693,157 -4,-8 -9,2 -2,8 -11,8 -13,-1 -4,14","692,182 7,-3 15,-1 2,-8","188,624 -9,3 -17,-7 -17,0 -24,-14 6,-13 -15,-12 3,-8 -9,-10 -16,3 -10,-3 -10,9","70,572 5,11 -15,-2 -4,4 13,6 10,-3 4,18 -31,9 -3,7 1,14 -9,3 7,11 11,-4 4,7 18,6 11,1 4,-11 24,8 -6,3 23,15 27,5 0,9 18,12 18,-3 15,-8 12,-3 10,5 0,10 12,0","249,702 -1,-11 12,-1 -2,-13","153,525 -11,-8 3,-6 -14,-12","131,499 -9,0 -17,-7 -16,8 -11,-3 -11,3 0,6 -16,7 -13,1","38,514 -6,6 1,11 -16,3 -8,6 6,4 25,-1 11,3","51,546 20,-3 2,-3 35,-4 10,6 -1,8 4,21 19,4 10,0 0,-12 -9,-8 3,-10 -4,-4 16,-6 -3,-10","271,562 1,-2","272,560 1,-5 0,-2","273,553 -2,-3","271,550 0,-1 -2,-1 -2,0 -2,0 -1,0 0,2 2,5 0,1 -8,0 -2,-1 -1,-3 -1,0 -1,-1 -1,0 -3,1 -1,1 -5,-1 -1,-1 0,-5 2,0 1,-3 -1,-1 0,-1 -1,0 -3,1 -1,0","239,542 -3,1 1,-6","237,537 0,-1","237,536 -15,-2 0,-4 -19,3 -2,-6 -26,4 -22,-6","51,546 8,11 -3,3 14,12","272,562 0,-2","239,542 -3,0 1,-5","542,518 4,9 17,11 1,5 20,13","584,556 8,-1 -3,-13 7,-9 -11,-3 0,-26 4,-8","589,496 -22,-3 -1,4 -16,0 -18,4 -14,7","518,508 18,3 6,7","589,496 5,-7 8,1 8,-5 -1,-9 4,-7 -10,-18 -29,-2 -18,1 -16,9 -2,-10 -6,-5","532,444 -8,-2 -8,-10 7,-4 -2,-6 -18,-17 -2,-9 -18,-8","483,388 -17,3 -10,10 -10,4 -28,1 3,7 -11,7 9,5 -32,10 -28,-7 -12,4 -5,-3 7,-9 -16,-9","333,411 -19,9 8,18","322,438 8,0 8,7 25,10 -1,8 9,0","371,463 12,2 18,2 17,9 12,-5 23,17 25,3 20,9 4,4 16,4","523,796 7,1 0,-3","530,794 -7,2","563,789 -3,3 -1,1 -3,1 -1,0 -10,0 -13,-2 0,0 -2,2","523,796 -1,0 -5,-3","517,793 -3,5","514,798 10,13 9,7 -10,4 23,5 11,5 1,13 7,1 0,19 20,-4 16,7 8,10 5,0 7,17 14,4 17,-5 2,-13 11,-5 9,3 12,-6 6,-11 0,-9 -9,-7 11,-2 9,-6 -7,-9 -18,-10 -4,-6 7,-7 -16,-4 -3,-15","662,787 -28,1 -5,4 -17,-2 -7,2","605,792 -31,9 -11,-12","249,702 17,1 28,0 15,-1 4,4 1,17 -8,6 6,7 -1,8 -10,4 5,23 35,-14 2,6 15,-1 -1,-7 8,-4 26,4 2,-3","393,752 -1,-3 11,-9 24,-12 24,3 0,-7 12,-2 2,-31 -12,-1 -4,-5 4,-7 12,-1 5,-6","470,671 0,-1","470,670 -11,-8 7,-28 -21,-1 -6,-19 10,-1 -4,-11","445,602 -9,-5 -9,2","680,85 10,-7 19,1 24,-3 9,-8 -16,-13 -5,-7 -18,-4 -17,0 -11,-21 -39,4 -28,-5 -5,-5 -15,10 -21,-3 -4,-7 -10,-10 4,-7 -49,0 -11,2 -3,7 -7,4 -11,-6 -8,1 -1,12","467,20 16,8 17,13 1,8 12,0 37,4 16,-2 -7,8 1,8 14,-2 8,5 30,9 -5,5","607,84 12,2 -1,7 32,0","650,93 3,-4 19,0 8,-4","660,249 -5,15 4,7 15,3","674,274 16,4 17,7 23,6 20,8 -5,7 11,1 12,-3 24,-2 13,-4 3,-10 -6,-6 4,-6 -10,-2","796,274 -12,-2 -7,-5 -11,1 -17,-4 -3,-10 6,-9 0,-9 -10,-6","796,274 18,-3 10,-4 -1,-8","823,259 2,-11 -4,-7 -12,-4 4,-6 -5,-7 -19,-2 -7,3 -13,-9","400,232 -9,0","391,232 -1,-1 0,-2","390,229 -1,-2 0,-1 -1,-1 0,0 3,-7 -42,-3 -5,-4 -11,-1 -5,-4 2,-20 -19,1 -9,-12 -8,-4","294,171 -9,9 2,9 -18,9 -12,8 -13,-6 -11,-1 -11,7","222,206 -5,3 -13,20 8,9 -2,5","210,243 6,6 11,3 -1,10 24,-3 13,6 -2,9 19,8 10,-4 14,4 25,1 18,7 11,-1","358,289 12,0 19,11","389,300 13,-4 9,-13","411,283 -7,-4 -18,-4 -5,-7 -15,-1 -12,-8 -4,-7 1,-7 14,-2 10,3 10,-6 22,3 2,-6 -8,-3","401,234 -1,-2","411,283 6,-7 9,0 12,-14 15,-3","453,259 2,-5","455,254 -26,-10 -14,0 -5,-8 -9,-2","521,281 3,6 2,1","526,288 -5,-7","532,444 22,-2 -1,-10 -5,-14 -12,-14 -2,-10 8,-9 13,-7 22,0 -18,-11 3,-10 9,-1 -1,-9 13,-1","583,346 4,-8","587,338 -26,-2 11,-9","572,327 -16,-11 -9,-2 -2,-11 -18,-2 9,-8 -1,-7","535,286 -7,1 -2,1","521,281 -1,-2 0,0 -3,-3 -9,3 -11,-2 -12,-11 -21,-7 -11,0","389,300 4,23 -6,5 7,7 0,8 14,4 -4,8 9,1 -4,14 13,4 12,-2 3,-5 21,2 15,4 0,7 10,8","116,232 -1,0 0,1 1,0 0,-1 0,0","294,171 1,-5 12,-2 -2,-8 9,-6 3,-7","317,143 -5,-4 5,-15 -12,-6","305,118 -30,-5 -9,4","266,117 -9,-2 -14,2 -6,7 -12,3 -3,7 -18,6 -13,-2 1,7 -10,0 1,10 -29,-4 -11,17 -5,18 1,9","139,195 0,0 1,0","140,195 14,4 5,-4","159,195 0,-7 26,-8 12,8 11,12","208,200 12,4 2,1 0,1","118,268 -1,2 3,-1 -2,-1","358,289 -5,14 -6,7 -3,17 -14,0 -4,-3 -17,0 -10,-3 -14,5 -23,3 12,7 3,6 10,-1 2,9","289,350 8,0 9,8 4,12 9,8 22,3 4,7 -1,11 -15,5 4,7","237,536 1,0","238,536 26,-5 15,6 3,-7 10,0 -5,-14 -9,-1 3,-15","281,500 -1,-6 -16,-9 4,-14 -6,-3 6,-9 -3,-6","265,453 -10,-1","255,452 -5,2 -1,12 -17,-7 -22,-1 -12,-3","198,455 -28,-1 -6,-4 -16,13 16,15 -2,6 -31,15","349,555 17,-6 22,-3 -14,-13 -10,8 -9,-2 5,-14 -6,-2 -1,-10 -9,-1 2,-8 15,-6 -2,-15 12,-20","322,438 -7,5 -14,-4 -11,3 -1,7 -24,4","281,500 6,8 20,4 4,-6 -1,-15 5,-2 17,2 1,10 -10,1 6,16 -15,9 2,17 19,8","273,553 0,-1 -2,-2","237,537 1,-1","605,792 1,-7 -14,1 2,-6 -11,-7 1,-12 16,-6 -4,-13 11,-5 7,7 14,-1 1,11 10,11 9,-1 17,-6","665,758 -3,-10 -11,-9 0,-11 17,-4 7,-13 -6,-7 -3,-9","666,695 -9,-1 -15,6 -19,2 -26,-6 -9,6 -15,-13 3,-2","576,687 -2,-2 -7,1 -5,0 -2,5 0,1 -3,3 -1,0 -1,0","555,695 -7,0 0,-2","548,693 -6,-1 -2,-1 -4,-2 0,0 -3,-1 -4,-1 -5,-7 -2,0 -3,1 -2,0 -1,-1 -3,-1 -2,-1 -2,-4 -4,0 -2,1 -1,1 -2,2 -1,0 -5,-1 -12,-1 -3,-3 -1,-1 -2,-1 -3,-1 0,0","473,670 -3,1","393,752 9,5 9,-4 13,3 9,-4 21,-2 5,7","459,757 13,-5 25,2 21,7 -5,6 14,1 -15,12 9,8 -4,5","555,695 -7,-2","459,757 -9,1 2,8 -5,5 -3,16 16,1 3,5 11,4 0,6 7,6 16,-1 17,-10","662,787 43,-8 -16,-12 -13,-1 3,-8 -14,0","391,232 -1,-3","455,254 8,-2 3,-11 -7,-10 -7,-1 5,-21 11,-2 10,-6 -1,-6 30,-4 3,-7","510,184 -11,-21 -11,-1 -11,-6 -9,8 -18,-8 6,-11 -4,-8","452,137 -6,-4 -17,3 -7,-9 -11,-7","411,120 -24,6","387,126 -11,-1 -5,11 5,7 -8,16 -11,-5 -6,-15 -6,4 -10,-3 -12,4","323,144 -6,-1","289,350 -22,10 -11,2 -6,9 1,6 -16,13 -12,4 -31,5","192,399 -4,7 8,10 0,18","196,434 27,-6 11,2 8,-5 11,1 10,6 -2,13 -6,7","196,434 6,1 -6,12 2,8","323,144 -5,-4 1,-19 -14,-3","387,126 -11,-9 2,-6 -13,-7 18,-10 5,-10 8,0 14,-7 7,-10","417,67 4,-9 -15,-10","406,48 -26,-6 -20,2 -11,6 -6,12 -16,-2 -17,10 -11,1 -19,18 -11,1 -2,10 -11,5 10,12","823,259 12,3 26,1 -2,-11 1,-14 -3,-5 30,-10 13,0 -3,-11 -8,-10 -1,-8 -11,-3 2,-9 -23,-5 -8,-11 -12,0 -4,-12 -20,2 -12,8 -9,1 -4,-6 -17,10 -12,-2","437,564 14,1 14,-3 5,-5","470,557 -2,-15 31,-8 19,-3 -1,-7 12,0 13,-6","567,98 -3,2 5,2 -2,-4","607,84 -22,0 -5,13 -8,8 -21,0 -4,-6 -16,-5","531,94 -3,4 -14,6 -14,-7 -3,10 -13,4","484,111 -9,3 -9,10 -6,3 -8,10","510,184 8,6 18,-2 13,-5","549,183 3,-7 8,-3 2,-9 7,-7 9,0 8,-5 14,-2","600,150 7,-25 7,-12 13,3 12,-3 3,-9 10,-5 -2,-6","411,120 18,-3 -1,-8 12,-4 15,2 17,-4 12,8","531,94 -16,-12 6,-6 -21,-6 -13,-2 -3,9 4,6 -11,7 -10,-8 6,-5 -16,-5 -21,6 -3,-6 -16,-5","467,20 -14,-3 -13,9 -11,0 -7,8 -15,-2 -1,16","445,602 29,13 25,7 28,9 20,3 7,8 17,2 8,5 27,-8 5,-6 23,-3","634,632 26,-6 21,2 14,-8 -20,-8 0,-18 4,-5 1,-20 -16,2 -36,2 -21,-2 -13,-5 -9,-8","585,558 -24,5 -21,9 14,8 -13,4 -7,11 -17,1 -8,-9 -13,6 -9,-6 -15,-1 5,-9 -9,-7 2,-13","585,558 -1,-2","649,181 -11,0 1,6 -9,2 -5,18","705,139 -4,-12 2,-7 9,-4 -4,-16 -17,-11 -11,-4","600,150 14,5 -3,10 7,9 -7,9 -13,6 2,12","600,201 15,8 9,-1","193,260 -4,-3","189,257 0,1 4,2","210,243 -13,7 -3,1 -2,2 0,1 -3,3","193,260 -3,3 -5,3","185,266 -4,13 -13,5 -3,11 -25,7 -15,-1 -10,11","115,312 2,7 -7,7 5,12 13,-1 0,12 11,-5 14,-2 12,2 -1,8 7,15 -12,3 4,13 15,3 2,-6 10,-1 -3,15 5,5","600,201 -23,-6 -12,0 -16,-12","535,286 29,-20 4,-9 -1,-9 9,0 17,7 -4,6 -3,19","586,280 17,4 14,0 -1,8 15,10 3,-7 11,2 24,-4 7,-10 -2,-9","583,346 22,-1 0,8 8,7 9,-3 17,2 -1,-7 16,-1 7,8 22,-8 2,-12 -24,-1 1,-8 -11,-7 9,-6 7,-15 -14,0 -7,17 -7,-2 -29,-1 -3,5 -19,2 -1,15","572,327 -3,-9 13,-5 8,-7 -6,-10 -7,-5 9,-11","208,200 -10,2 -10,-3 -8,3 -12,0 -9,-7","140,195 -1,0","139,195 -5,3 -10,22 -4,15 6,8 -7,1 -3,17 4,5 13,0","133,266 15,-3 8,-5 18,8 11,0","133,266 -17,6 -4,-3 -7,23 -7,12","98,304 17,8","98,304 -13,8 -14,39 -6,4 -4,13 -8,13 -8,5 -7,9 -3,14 -21,3 -14,20 19,7 14,1 9,11 -5,8 9,11 -8,12 10,1 -1,11 -8,2 -6,14 5,4","473,670 -3,0","666,695 4,-23 -2,-17 -8,-8 -10,-5 -26,-2","624,640 -12,11 1,8 -9,7 25,6 8,3 -5,11 -12,-7 -6,4 -10,-2 -28,6","624,640 10,-8"],"flag":[1,2,3,2,1,3,2,1,3,1,1,3,3,3,3,3,3,3,3,3,3,3,3,1,3,3,1,3,3,1,2,3,1,2,2,2,2,2,3,2,2,3,3,3,1,3,2,2,3,1,3,2,1,3,3,1,1,1,3,2,1,3,3,3,3,3,3,2,1,3,3,1,3,1,3,3,3,3,3,3,3,1,3,3,3,3,2,3,1,3,1,3,3,1,3,3,3,2,3,3,3,1,2,1,3,1,3,1,3,3,3,3,3,1,3,3,3,3,1,3,3,3,3,3,3,3,3,1,3,3,1,2,2,2,2,3,1,3,2,3,1,3,2,1,3,3,2,3,3,3,3,3,3,3,3,2,3,2,1,3,3,3,3,1,1,3,3,1,3,3,3,2,2,3,1,3,2,3,2,3,1,3,2,1,3,3,1,3,2,2,3,3,3,2,3,3,2,3,3,3,2,3,2,3],"fr":[["Bagalkot","Haveri",1.6,0.0002,0.0002,[[0,1,2]]],["Bagalkot","Belgaum",31.0,0.0047,0.0057,[[3,4],[5,6,7]]],["Bagalkot","Bagalkot",6533.4,0.995,0.8317,[[-2,8,9,10,11,-4,12,-7,13,14,15,16]]],["Bangalore Rural","Chikkaballapura",2307.5,0.9995,0.4191,[[17,18,19,20,21,22,23,24,25,26,27,28,29]]],["Bangalore","Chikkaballapura",360.5,0.165,0.0655,[[-24,30]]],["Bangalore","Bangalore Rural",653.2,0.2989,0.1302,[[-21,31,32,33,34,35]]],["Bangalore","Bangalore North",717.9,0.3285,1.0,[[-23,36,37,-34,38,-25,-31]]],["Bangalore","Bangalore South",114.2,0.0522,1.0,[[-35,-38,39]]],["Bangalore","Bangalore Central",339.5,0.1554,1.0,[[-22,-36,-40,-37]]],["Belgaum","Chikkodi",5462.2,0.408,1.0,[[-6,40,41,42,-14]]],["Belgaum","Uttara Kannada",2520.1,0.1883,0.1984,[[43,44,45,46]]],["Belgaum","Belgaum",5387.5,0.4025,0.9935,[[-12,47,48,49,50,51,52,53,-47,54,-41,-8,-13,-5]]],["Belgaum","Bagalkot",16.4,0.0012,0.0021,[[-11,55,-48],[-52,56]]],["Bellary","Koppal",1032.1,0.1223,0.1143,[[57,58,59,60]]],["Bellary","Bellary",7410.5,0.8777,1.0,[[-60,61,62,63,64,65,66]]],["Bidar","Gulbarga",8.2,0.0015,0.0009,[[67,68]]],["Bidar","Bidar",5441.4,0.9985,0.6471,[[69,-68,70,71,72,73,74]]],["Bijapur","Bijapur",10502.8,1.0,1.0,[[-15,-43,75,76,77,78,79]]],["Chamrajnagar","Chamrajnagar",5670.8,1.0,0.625,[[80,81,82,83]]],["Chikkaballapura","Chikkaballapura",2685.4,0.6356,0.4877,[[-30,84,85,86]]],["Chikkaballapura","Kolar",1539.6,0.3644,0.2782,[[-18,-87,87,88]]],["Chikmagalur","Udupi Chikmagalur",6041.0,0.838,0.7155,[[89,90,91,92,93,94,95,96,97,98]]],["Chikmagalur","Hassan",1167.8,0.162,0.1464,[[-98,99,100,101]]],["Chitradurga","Tumkur",6.7,0.0008,0.0009,[[102,103]]],["Chitradurga","Chitradurga",8441.5,0.9992,0.7686,[[-63,104,105,106,107,108,-103,109,-100,-97,110]]],["Dakshina Kannada","Udupi Chikmagalur",1.5,0.0003,0.0002,[[111]]],["Dakshina Kannada","Dakshina Kannada",4582.3,0.9991,0.9286,[[-93,112,113,114,115,116,117,118,119]]],["Dakshina Kannada","Shimoga",2.5,0.0005,0.0003,[[120]]],["Davanagere","Davanagere",5942.9,0.9999,0.9999,[[-64,-111,-96,121,122]]],["Dharwad","Dharwad",4271.9,0.9999,0.8347,[[-44,-54,123,124,125,126,127,128]]],["Gadag","Haveri",3331.8,0.7179,0.4568,[[-1,129,-66,130,-126,131,-9]]],["Gadag","Belgaum",4.0,0.0009,0.0007,[[-50,132],[-53,133,-124]]],["Gadag","Bagalkot",1305.2,0.2812,0.1662,[[-10,-132,-125,-134,-57,-51,-133,-49,-56]]],["Gulbarga","Gulbarga",7989.6,0.7284,0.8429,[[-70,-75,134,135,136,137,138,139,140,-77,141,142,-71,-69]]],["Gulbarga","Raichur",11.0,0.001,0.0011,[[-139,143]]],["Gulbarga","Bidar",2968.0,0.2706,0.3529,[[-72,-143,144],[-74,145,-135]]],["Hassan","Udupi Chikmagalur",1.5,0.0002,0.0002,[[-91,146]]],["Hassan","Hassan",6808.2,0.9998,0.8536,[[-90,-99,-102,147,148,149,150,151,152,-113,-92,-147]]],["Haveri","Haveri",3960.9,0.8241,0.543,[[-65,-123,153,154,155,-127,-131]]],["Haveri","Dharwad",845.7,0.1759,0.1652,[[-128,-156,156]]],["Kodagu","Dakshina Kannada",56.2,0.0137,0.0114,[[-114,-153,157]]],["Kodagu","Mysore",4052.7,0.9863,0.6375,[[-115,-158,-152,158,159,160]]],["Kolar","Kolar",3994.7,1.0,0.7218,[[-19,-89,161]]],["Koppal","Koppal",5566.8,1.0,0.6164,[[-3,-17,162,163,-61,-67,-130]]],["Mandya","Chamrajnagar",9.5,0.0019,0.0011,[[164]]],["Mandya","Mandya",4938.4,0.9981,0.8901,[[-83,165,166,167,-149,168,169,170]]],["Mysore","Mysore",2304.7,0.3654,0.3625,[[-151,171,-167,172,-159]]],["Mysore","Chamrajnagar",3392.9,0.538,0.3739,[[-82,173,-160,-173,-166],[-165]]],["Mysore","Mandya",608.9,0.0966,0.1098,[[-150,-168,-172]]],["Raichur","Raichur",6020.1,0.7123,0.6121,[[-16,-80,174,175,176,-163]]],["Raichur","Koppal",2432.0,0.2877,0.2693,[[-58,-164,-177,177]]],["Ramanagara","Chikkaballapura",153.1,0.0435,0.0278,[[-27,178]]],["Ramanagara","Bangalore Rural",3366.2,0.9565,0.6713,[[-26,-39,-33,179,-84,-171,180,181,-28,-179]]],["Shimoga","Udupi Chikmagalur",2.8,0.0003,0.0003,[[182,183]]],["Shimoga","Shimoga",8435.0,0.9996,0.8779,[[-95,184,-183,185,186,187,-154,-122]]],["Tumkur","Tumkur",7082.7,0.667,0.9991,[[-29,-182,188,-169,-148,-101,-110,-104,-109,189,190,-85]]],["Tumkur","Bangalore Rural",995.2,0.0937,0.1985,[[-170,-189,-181]]],["Tumkur","Chitradurga",2540.6,0.2393,0.2313,[[-106,191],[-108,192,-190]]],["Udupi","Udupi Chikmagalur",2396.5,0.6203,0.2838,[[-94,-120,193,-118,194,195,196,-186,-184,-185]]],["Udupi","Dakshina Kannada",296.3,0.0767,0.06,[[-119,-194]]],["Udupi","Shimoga",1170.7,0.303,0.1218,[[-187,-197,197,198]]],["Uttara Kannada","Uttara Kannada",10183.5,1.0,0.8016,[[-45,-129,-157,-155,-188,-199,199]]],["Yadgir","Gulbarga",1481.0,0.2802,0.1562,[[-78,-141,200],[-137,201,202]]],["Yadgir","Raichur",3804.1,0.7198,0.3868,[[-79,-201,-140,-144,-138,-203,203,-175]]]]};
+  const KM2 = [9.74e-08,2.26e-06,3.64e-06,6.69e-06,6.95e-06,9.91e-06,1.35e-05,1.61e-05,2.02e-05,2.11e-05,2.29e-05,2.66e-05,2.7e-05,2.8e-05,2.83e-05,3.27e-05,3.75e-05,3.98e-05,4.12e-05,4.14e-05,4.3e-05,4.33e-05,4.43e-05,4.95e-05,5.54e-05,5.67e-05,5.85e-05,6.02e-05,6.27e-05,6.35e-05,6.66e-05,6.73e-05,6.93e-05,6.93e-05,6.94e-05,7.21e-05,7.37e-05,7.56e-05,7.65e-05,7.98e-05,8.14e-05,8.19e-05,8.3e-05,8.95e-05,9.01e-05,9.3e-05,9.52e-05,0.000101,0.000103,0.000104,0.000119,0.000128,0.000129,0.000132,0.000139,0.000142,0.000143,0.000152,0.000152,0.000153,0.000153,0.000156,0.000162,0.00018,0.000195,0.00022,0.000222,0.000234,0.000687,0.0375,0.106,0.115,0.123,0.136,0.157,0.16,0.187,0.215,0.22,0.261,0.282,0.292,0.875,1.45,1.51,1.57,2.5,2.8,4.04,6.66,8.2,9.54,11.0,16.4,31.0,56.2,114.0,153.0,296.0,340.0,360.0,609.0,653.0,718.0,846.0,995.0,1030.0,1170.0,1170.0,1310.0,1480.0,1540.0,2300.0,2310.0,2400.0,2430.0,2520.0,2540.0,2690.0,2970.0,3330.0,3370.0,3390.0,3800.0,3960.0,3990.0,4050.0,4270.0,4580.0,4940.0,5390.0,5440.0,5460.0,5570.0,5670.0,5940.0,6020.0,6040.0,6530.0,6810.0,7080.0,7410.0,7990.0,8430.0,8440.0,10200.0,10500.0];
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent?.append(n); return n; };
+  const arcs = GEO.arcs.map((s) => { let x = 0, y = 0; return s.split(" ").map((p) => { const [a, b] = p.split(",").map(Number); x += a; y += b; return [(x * GEO.s[0]) / 1000, ((899 - y) * GEO.s[1]) / 1000]; }); });
+  const line = (pts, open) => pts.map((p, i) => (i || !open ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
+  const ringPath = (ring) => "M" + ring.flatMap((a) => (a < 0 ? [...arcs[~a]].reverse() : arcs[a])).map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
+  const pieces = GEO.fr.map(([d, p, km2, sd, sp, rings]) => ({ d, p, km2, sd, sp, path: rings.map(ringPath).join("") }));
+  const borders = (bit, only) => arcs.filter((_, i) => (only ? GEO.flag[i] === bit : GEO.flag[i] & bit)).map((a) => line(a, true)).join("");
+  const setBox = (svg) => svg.setAttribute("viewBox", "-6 -6 498 770");
+  // shared borders in ink; pink or blue where only one map has the line
+  const overlay = (svg) => [["bb", 3], ["bd", 1], ["bp", 2]].forEach(([c, f]) => el("path", { class: c, d: borders(f, true), "pointer-events": "none" }, svg));
+  $$("#layers svg").forEach((svg) => {
+    setBox(svg);
+    const l = svg.dataset.l;
+    el("path", { class: "f", d: pieces.map((p) => p.path).join(""), style: `fill:var(--${l === "d" ? "dist" : l === "p" ? "seat" : "both"}-fill)` }, svg);
+    if (l === "b") overlay(svg);
+    else el("path", { class: l === "d" ? "bd" : "bp", d: borders(l === "d" ? 1 : 2) }, svg);
+  });
+  const pct = (v) => (v > 0.995 ? "all" : v < 0.01 ? "under 1%" : Math.round(v * 100) + "%");
+
+  // ---------- lab 1: how big does a piece have to be? ----------
+  {
+    const svg = $("#dust-map"), say = $("#dust-say"), r = $("#dust-r"), sel = $("#seat-sel"), recipe = $("#recipe"), chips = $("#chips");
+    setBox(svg);
+    const paths = pieces.map((p) => el("path", { class: "f", d: p.path }, svg));
+    overlay(svg);
+    chips.innerHTML = KM2.map(() => "<i></i>").join("");
+    const sq = $$("i", chips);
+    const big = (p) => p.sd > 0.01 && p.sp > 0.01;
+    const STOPS = [
+      { word: "touches at all", n: 147, text: "This is what his code counts: every pair of shapes that touch." },
+      { word: "is bigger than a tennis court", n: 79, text: "68 pieces vanish. All of them together cover less than a football pitch." },
+      { word: "is bigger than 1 km²", n: 64, text: "83 pieces gone, and only 3 km² of Karnataka with them." },
+      { word: "covers more than 1% of its district and of its seat", n: 52, text: "These are the pieces that matter. The other 95 add up to about 100 km², in a state of 192,000." },
+    ];
+    const show = () => {
+      const k = +r.value, s = STOPS[k];
+      say.innerHTML = `<span class="bign">${s.n}</span><strong>pieces, if a piece counts when it ${s.word}.</strong> ${s.text}`;
+      r.setAttribute("aria-valuetext", `${s.word}: ${s.n} pieces`);
+      sq.forEach((c, i) => c.classList.toggle("off", i < 147 - s.n));
+      paths.forEach((p, i) => p.classList.toggle("off", k === 3 && !big(pieces[i])));
+    };
+    r.addEventListener("input", show);
+    const seats = [...new Set(pieces.map((p) => p.p))].sort();
+    sel.innerHTML = seats.map((s) => `<option>${esc(s)}</option>`).join("");
+    const pick = (name) => {
+      sel.value = name;
+      const mine = pieces.filter((p) => p.p === name).sort((a, b) => b.km2 - a.km2);
+      paths.forEach((p, i) => p.classList.toggle("sel", pieces[i].p === name));
+      recipe.innerHTML = mine.map((p) => `<li>${p.sd > 0.995 ? "All" : pct(p.sd).replace(/^u/, "U")} of ${esc(p.d)} district's people<i style="--w:${Math.max(0.6, p.sd * 100)}%"></i></li>`).join("");
+    };
+    sel.addEventListener("change", () => pick(sel.value));
+    paths.forEach((p, i) => p.addEventListener("click", () => pick(pieces[i].p)));
+    pick("Udupi Chikmagalur"); show();
+  }
+
+  // ---------- lab 2: 224 dots, 27 measurements ----------
+  {
+    // ROWS: [district, estimated Muslim share %, [[JD(S)%, Congress%, BJP%] per assembly seat]], read from the charts in 2019-10-12-PyCon-India-Maps.pptx
+    const ROWS = [["Mandya",4.308,[[61.9,35.7,1.1],[50.6,40.7,5.6],[63.5,32.1,2.4],[42.0,28.9,19.4],[54.9,0.0,0.9],[57.3,32.6,6.4],[52.9,39.2,5.6]]],["Chamrajnagar",4.625,[[26.4,35.5,33.4],[0.0,31.0,23.5],[0.0,45.5,42.5],[0.0,42.4,51.5]]],["Hassan",6.756,[[54.3,29.1,14.6],[42.2,26.0,29.3],[32.6,24.7,41.0],[63.1,31.4,4.5],[60.1,35.9,2.0],[38.7,23.0,35.6],[45.0,39.4,12.0]]],["Chitradurga",7.759,[[7.9,21.8,43.6],[1.9,36.6,57.3],[35.1,43.1,19.8],[26.4,25.9,43.8],[22.3,34.4,41.2],[1.0,40.4,56.7]]],["Udupi",8.217,[[1.1,40.5,54.3],[1.7,29.6,65.2],[0.8,44.9,52.3],[0.0,33.4,62.5],[1.0,44.3,52.5]]],["Chikmagalur",8.896,[[9.7,13.6,30.0],[7.1,45.8,44.4],[29.3,28.9,39.0],[23.8,27.6,44.0],[16.8,35.2,44.8]]],["Tumkur",9.18,[[44.5,44.8,8.6],[41.2,35.5,9.4],[53.3,42.1,1.8],[32.8,25.4,38.5],[43.2,47.6,7.1],[35.8,9.0,29.9],[48.0,4.4,44.7],[11.2,23.6,40.5],[32.5,30.2,35.6],[38.2,16.0,39.5],[27.5,36.2,32.8]]],["Bangalore Rural (undivided)",9.31,[[37.5,43.4,16.4],[50.8,40.9,5.7],[42.9,27.8,26.4],[0.6,51.2,47.3],[61.5,35.0,2.3],[54.0,40.8,2.8],[46.6,16.0,35.2],[25.6,68.5,3.4]]],["Mysore",9.681,[[48.6,47.6,1.6],[49.9,45.1,2.6],[53.6,37.7,5.3],[49.2,44.6,3.4],[54.0,35.7,7.6],[19.4,26.1,36.8],[16.1,55.1,21.6],[9.1,38.5,27.3],[7.9,35.6,53.5],[31.9,44.8,20.1],[8.3,40.0,47.6]]],["Belgaum",11.055,[[5.0,57.0,34.4],[2.0,48.1,46.8],[0.0,45.6,50.5],[1.1,38.6,49.6],[0.0,51.0,45.1],[0.0,33.9,44.9],[27.6,13.1,54.3],[0.9,43.2,52.9],[0.9,51.9,43.7],[1.2,49.2,47.3],[1.5,43.3,45.2],[0.5,19.5,40.6],[9.4,32.5,25.9],[2.5,27.1,49.3],[2.0,54.7,27.0],[0.8,41.9,53.6],[0.6,17.6,57.6],[17.7,23.8,20.4]]],["Koppal",11.639,[[2.4,52.7,41.9],[8.9,39.9,48.0],[0.9,43.9,52.4],[9.6,40.5,45.9],[2.3,54.6,40.1]]],["Bagalkot",11.641,[[0.6,32.1,30.2],[7.2,38.3,50.4],[1.0,46.3,49.1],[3.0,41.2,51.6],[0.0,43.2,53.0],[21.5,38.2,41.5],[14.9,41.2,40.2]]],["Bangalore",12.974,[[31.7,16.9,49.0],[8.9,45.3,43.1],[2.2,43.6,49.8],[43.5,14.7,38.5],[2.6,53.3,40.4],[23.5,42.1,32.2],[36.4,40.1,20.7],[2.8,61.7,31.8],[9.6,50.8,36.3],[6.4,23.6,67.2],[12.6,77.2,7.5],[55.2,12.8,29.5],[0.0,55.0,41.2],[15.5,35.3,44.6],[28.9,37.3,29.4],[11.4,39.0,46.9],[4.5,43.1,50.3],[11.2,49.4,34.4],[5.2,46.9,45.1],[16.1,54.4,26.8],[4.9,38.3,44.5],[29.2,9.0,58.5],[12.7,49.4,34.3],[28.3,20.7,48.2],[0.0,0.0,0.0],[0.0,50.0,46.2],[4.8,33.1,57.2],[11.3,38.2,47.7]]],["Kolar (undivided)",13.009,[[23.3,39.9,2.5],[35.5,40.9,20.6],[29.7,47.3,3.2],[39.1,44.8,2.1],[48.5,1.2,1.1],[45.0,50.7,2.3],[41.0,0.0,5.1],[46.2,21.5,7.0],[31.4,45.3,21.4],[35.8,46.9,14.8],[6.4,51.0,21.7]]],["Uttara Kannada",13.079,[[5.4,46.4,42.5],[4.5,47.3,46.2],[28.9,28.2,37.7],[17.2,34.3,45.5],[11.3,18.2,40.6],[0.0,46.6,50.1]]],["Bellary",13.081,[[1.6,40.3,54.3],[2.9,48.6,45.3],[2.3,50.1,45.1],[2.0,48.5,46.9],[2.8,49.5,40.6],[2.9,44.5,40.4],[4.1,40.0,50.6],[5.9,38.6,20.2],[25.8,15.3,32.9]]],["Shimoga",13.388,[[37.6,13.9,46.2],[8.5,33.3,56.2],[1.4,45.5,50.6],[38.1,19.4,40.2],[25.6,29.0,43.0],[3.4,33.6,60.4],[42.0,49.5,5.9]]],["Gadag",13.495,[[1.7,45.0,50.5],[2.0,44.8,49.1],[0.0,48.4,47.2],[1.2,38.6,57.3]]],["Davanagere",13.663,[[22.4,34.4,40.1],[9.0,33.5,53.2],[23.2,39.3,34.9],[3.4,46.1,48.7],[7.1,28.4,32.6],[4.4,52.4,40.8],[0.0,47.2,49.8],[18.4,30.4,46.7]]],["Raichur",14.103,[[4.5,29.2,42.6],[21.2,41.2,35.1],[30.0,33.0,28.9],[6.3,36.7,45.6],[34.8,18.3,19.6],[8.3,44.2,44.0],[43.7,42.8,9.1]]],["Kodagu",15.739,[[32.2,22.6,41.7],[7.1,40.9,49.4]]],["Bijapur",16.974,[[34.0,30.8,30.5],[24.1,30.0,23.2],[44.2,14.2,38.4],[0.0,57.3,40.0],[32.3,27.3,34.7],[1.4,46.1,50.3],[37.6,39.8,17.3],[7.1,39.5,45.8]]],["Haveri",18.648,[[0.8,43.6,49.0],[1.8,44.1,50.7],[0.6,45.1,49.1],[0.0,42.2,55.0],[0.7,33.2,27.3],[2.4,48.1,47.7]]],["Bidar",19.679,[[1.8,43.7,50.9],[9.1,50.7,37.9],[0.0,52.1,44.8],[21.6,42.3,30.4],[39.7,25.3,30.5],[0.0,47.0,27.1]]],["Gulbarga (undivided)",19.995,[[0.9,47.4,47.8],[19.4,32.4,40.5],[1.2,55.6,41.1],[9.9,41.1,44.9],[0.0,49.7,46.5],[1.3,46.3,50.9],[9.7,43.3,39.3],[8.9,47.9,40.8],[22.1,42.4,32.4],[52.4,36.3,5.9],[14.9,50.3,30.5],[17.8,34.2,43.1],[2.4,41.5,53.0]]],["Dharwad",20.944,[[28.3,24.4,41.2],[0.8,41.6,54.7],[0.8,37.7,54.8],[0.0,35.5,61.2],[7.3,36.9,51.3],[0.0,56.6,40.9],[4.3,44.0,43.5]]],["Dakshina Kannada",24.018,[[0.9,42.0,54.8],[1.2,37.9,57.4],[0.0,40.9,56.0],[0.5,43.1,53.0],[0.0,44.8,53.6],[2.5,54.1,40.9],[0.0,41.1,56.5],[0.9,42.5,54.2]]]];
+    const FIT = [[-1.6006,38.498],[0.5562,30.717],[1.2696,19.949]];
+    const NAMES = ["JD(S)", "Congress", "BJP"];
+    const svg = $("#dots-svg"), say = $("#dots-say"), btn = $("#meas-btn"), sel = $("#stripe-sel");
+    const small = matchMedia("(max-width: 720px)").matches, W = small ? 480 : 900, L = small ? 50 : 70, R = W - 20;
+    svg.setAttribute("viewBox", `0 0 ${W} 470`);
+    const X = (v) => L + (v / 26) * (R - L), Y = (v) => 420 - (v / 80) * 395;
+    let party = 0, cur = -1;
+    [0, 20, 40, 60, 80].forEach((v) => { el("line", { class: "gl", x1: L, x2: R, y1: Y(v), y2: Y(v) }, svg); el("text", { x: L - 8, y: Y(v) + 5, "text-anchor": "end" }, svg).textContent = v + "%"; });
+    [5, 10, 15, 20, 25].forEach((v) => { el("text", { x: X(v), y: 442, "text-anchor": "middle" }, svg).textContent = v + "%"; });
+    el("text", { x: R, y: 465, "text-anchor": "end" }, svg).textContent = "Estimated Muslim share of the seat →";
+    el("text", { x: L + 8, y: 20 }, svg).textContent = "Party's share of votes ↑";
+    const G = ROWS.map(([, x, seats]) => ({
+      rg: el("line", { class: "rg", x1: X(x), x2: X(x) }, svg),
+      pts: seats.map(() => el("circle", { class: "pt", cx: X(x), r: 6 }, svg)),
+      mn: el("circle", { class: "mn", cx: X(x), r: 3 + Math.sqrt(seats.length) * 1.7 }, svg),
+    }));
+    const tl = el("line", { class: "tl", x1: X(ROWS[0][1]), x2: X(ROWS[26][1]) }, svg);
+    const hit = el("rect", { class: "hit", x: L, y: 10, width: R - L, height: 420 }, svg);
+    const draw = () => {
+      ROWS.forEach(([, , seats], i) => {
+        const v = seats.map((s) => s[party]);
+        seats.forEach((s, k) => G[i].pts[k].setAttribute("cy", Y(s[party])));
+        G[i].rg.setAttribute("y1", Y(Math.min(...v))); G[i].rg.setAttribute("y2", Y(Math.max(...v)));
+        G[i].mn.setAttribute("cy", Y(v.reduce((a, b) => a + b, 0) / v.length));
+        G[i].rg.classList.toggle("sel", i === cur); G[i].pts.forEach((p) => p.classList.toggle("sel", i === cur));
+      });
+      const [m, c] = FIT[party];
+      tl.setAttribute("y1", Y(m * ROWS[0][1] + c)); tl.setAttribute("y2", Y(m * ROWS[26][1] + c));
+      const on = btn.getAttribute("aria-pressed") === "true";
+      if (cur >= 0) {
+        const [name, x, seats] = ROWS[cur], v = seats.map((s) => s[party]);
+        say.innerHTML = `<strong>${esc(name)}: ${seats.length} seats, one number.</strong> Each is put at ${x.toFixed(2)}% Muslim. The ${NAMES[party]} vote in them runs from ${Math.round(Math.min(...v))}% to ${Math.round(Math.max(...v))}%.`;
+      } else say.innerHTML = on
+        ? `<strong>27 measurements.</strong> Each bar is one district, from its lowest ${NAMES[party]} seat to its highest. The circle is the average, bigger where there are more seats.`
+        : `<strong>${["The line falls: a higher share, fewer JD(S) votes.", "The line rises a little for the Congress.", "The line rises for the BJP."][party]}</strong> But look at how the dots stand. Tap a stripe.`;
+      sel.value = String(cur);
+    };
+    sel.innerHTML = '<option value="-1">Pick a stripe…</option>' + ROWS.map(([n, x], i) => `<option value="${i}">${x.toFixed(2)}% ${esc(n)}</option>`).join("");
+    sel.addEventListener("change", () => { cur = +sel.value; draw(); });
+    hit.addEventListener("click", (e) => {
+      const b = svg.getBoundingClientRect(), k = Math.min(b.width / W, b.height / 470), x = (e.clientX - b.left - (b.width - W * k) / 2) / k;
+      let best = 0; ROWS.forEach((r, i) => { if (Math.abs(X(r[1]) - x) < Math.abs(X(ROWS[best][1]) - x)) best = i; });
+      cur = best === cur ? -1 : best; draw();
+    });
+    btn.addEventListener("click", () => {
+      const on = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", String(on)); svg.classList.toggle("meas", on); btn.textContent = on ? "Show all 224 dots" : "Show what was measured"; cur = -1; draw();
+    });
+    radios($("#dotlab [role=radiogroup]"), (b) => { party = +b.dataset.p; draw(); });
+    draw();
+    $("#twentyseven").content.querySelector("#t27").innerHTML = `<table class="ledger"><thead><tr><th>District</th><th>Share given to every seat</th><th>Seats</th></tr></thead><tbody>${[...ROWS].reverse().map(([n, x, s]) => `<tr><td>${esc(n)}</td><td>${x.toFixed(2)}%</td><td>${s.length} seats</td></tr>`).join("")}</tbody></table>`;
+  }
+
+  // ---------- lab 3: same homes, different lines ----------
+  {
+    const KITES = new Set([2, 6, 7, 8, 10, 11, 12, 13, 16, 17]);
+    const near = [...Array(25).keys()].map((c) => [c - 5, c + 5, c % 5 ? c - 1 : -1, c % 5 < 4 ? c + 1 : -1].filter((x) => x >= 0 && x < 25));
+    // every way to cut the 5×5 district into five connected seats of five homes
+    let MAPS = null;
+    const all = () => {
+      if (MAPS) return MAPS;
+      const seen = new Set(), by = [...Array(25)].map(() => []);
+      const grow = (cells, mask) => {
+        if (seen.has(mask)) return; seen.add(mask);
+        if (cells.length === 5) { by[Math.min(...cells)].push([mask, cells]); return; }
+        cells.forEach((c) => near[c].forEach((n) => { if (!(mask & (1 << n))) grow([...cells, n], mask | (1 << n)); }));
+      };
+      for (let c = 0; c < 25; c++) grow([c], 1 << c);
+      const out = [];
+      const fill = (used, acc) => {
+        if (acc.length === 5) { out.push(acc); return; }
+        let c = 0; while (used & (1 << c)) c++;
+        by[c].forEach(([m, cells]) => { if (!(used & m)) fill(used | m, [...acc, cells]); });
+      };
+      fill(0, []);
+      return (MAPS = out.map((m) => { const seat = Array(25); m.forEach((s, i) => s.forEach((c) => (seat[c] = i))); return { seat, k: wins(seat) }; }));
+    };
+    const kitesIn = (seat) => { const n = [0, 0, 0, 0, 0]; KITES.forEach((c) => n[seat[c]]++); return n; };
+    const wins = (seat) => kitesIn(seat).filter((n) => n >= 3).length;
+    const whole = (seat, s) => { const cells = [...seat.keys()].filter((c) => seat[c] === s), seen = new Set([cells[0]]), q = [cells[0]]; while (q.length) near[q.pop()].forEach((n) => { if (seat[n] === s && !seen.has(n)) { seen.add(n); q.push(n); } }); return seen.size === cells.length; };
+    const box = $("#town"), real = $("#town-real"), realN = $("#town-real-n"), say = $("#town-say"), hist = $("#town-hist");
+    let seat = [...Array(25)].map((_, c) => Math.floor(c / 5)), held = -1;
+    box.innerHTML = seat.map((_, c) => `<button type="button" data-c="${c}" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true">${KITES.has(c) ? '<path class="kite" d="M10 0 19 10 10 20 1 10z"/>' : '<circle class="drum" cx="10" cy="10" r="8"/>'}</svg></button>`).join("");
+    const homes = $$("button", box);
+    const draw = (msg) => {
+      const n = kitesIn(seat), k = wins(seat);
+      homes.forEach((b, c) => {
+        b.classList.toggle("br", c % 5 < 4 && seat[c] !== seat[c + 1]);
+        b.classList.toggle("bb", c < 20 && seat[c] !== seat[c + 5]);
+        b.classList.toggle("kw", n[seat[c]] >= 3);
+        b.setAttribute("aria-pressed", String(c === held));
+        b.setAttribute("aria-label", `Row ${Math.floor(c / 5) + 1}, column ${(c % 5) + 1}: ${KITES.has(c) ? "Kite" : "Drum"} home, seat ${"ABCDE"[seat[c]]}`);
+      });
+      real.textContent = `${k} Kite, ${5 - k} Drum`;
+      realN.textContent = `Kites per seat: ${[...n].sort((a, b) => b - a).join(", ")}`;
+      say.innerHTML = msg;
+    };
+    const verdict = (k) => [
+      "The Kites are 40% of the homes and win <strong>nothing</strong>.",
+      "The Kites win <strong>one seat in five</strong>, with 40% of the homes.",
+      "The Kites win <strong>two seats in five</strong>, which matches their 40%.",
+      "<strong>The smaller side wins.</strong> 10 homes take three seats; 15 homes get two.",
+    ][k];
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const c = +b.dataset.c;
+      if (held < 0) { held = c; return draw("Now tap a home in another seat to swap them."); }
+      if (held === c) { held = -1; return draw(verdict(wins(seat))); }
+      if (seat[held] === seat[c]) { held = c; return draw("Same seat. Now tap a home in a different one."); }
+      [seat[held], seat[c]] = [seat[c], seat[held]];
+      held = -1;
+      const broken = [0, 1, 2, 3, 4].some((s) => !whole(seat, s));
+      draw(verdict(wins(seat)) + (broken ? " One seat is now in separate pieces, which a real map wouldn't allow." : ""));
+    });
+    $$("#townlab [data-go]").forEach((b) => b.addEventListener("click", () => {
+      const g = b.dataset.go, M = all();
+      if (g === "all") {
+        const n = [0, 0, 0, 0]; M.forEach((m) => n[m.k]++);
+        const open = hist.hidden; hist.hidden = !open; b.setAttribute("aria-expanded", String(open)); b.textContent = open ? "Hide the count" : "Count every map";
+        hist.innerHTML = n.map((v, i) => `<li><span>${i} Kite seat${i === 1 ? "" : "s"}</span><i style="--w:${(v / M.length) * 100}%"></i><b>${v.toLocaleString("en-IN")}</b></li>`).join("");
+        if (open) say.innerHTML = `<strong>${M.length.toLocaleString("en-IN")} maps, four different results.</strong> If the homes were evenly spread, all ${M.length.toLocaleString("en-IN")} would give the same one.`;
+        return;
+      }
+      const pool = g === "k" ? M.filter((m) => m.k === 3) : g === "d" ? M.filter((m) => m.k === 0) : M;
+      const m = pool[Math.floor(Math.random() * pool.length)];
+      seat = [...m.seat]; held = -1;
+      draw(verdict(m.k) + (g === "r" ? "" : ` One of ${pool.length} maps that do this.`));
+    }));
+    draw("Five rows, five seats. " + verdict(wins(seat)));
+  }
+})();
+</script>
+</body>
+</html>

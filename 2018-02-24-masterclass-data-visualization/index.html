@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Right chart, wrong label · Anand S's Masterclass on Data Visualization, 2018</title>
+<meta name="description" content="Anand S's 2018 masterclass warns that names in data go wrong. Then four of its own examples prove it. We checked them against his slides and the original data: the numbers hold up, the labels don't.">
+<meta property="og:title" content="Right chart, wrong label">
+<meta property="og:description" content="A masterclass warned that names in data go wrong. Then four of its own examples proved it.">
+<meta property="og:image" content="https://talks.s-anand.net/2018-02-24-masterclass-data-visualization/slides/09-1996.webp">
+<meta property="og:url" content="https://talks.s-anand.net/2018-02-24-masterclass-data-visualization/">
+<link rel="canonical" href="https://talks.s-anand.net/2018-02-24-masterclass-data-visualization/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Ccircle%20cx='8'%20cy='7'%20r='7'%20fill='%23f5d312'/%3E%3Crect%20x='1'%20y='9'%20width='14'%20height='5'%20rx='1'%20fill='%23b3141c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@500..700&family=Rethink+Sans:wght@400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script>
+  (() => {
+    let t = null;
+    try { t = localStorage.getItem("masterclass-2018-theme"); } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+/* =========================================================
+   Design note: a label maker. Black embossed tape is a label
+   that is right, red tape is one that is wrong, and they are
+   used for nothing else. Yellow is the giant circle from the
+   video wall; cobalt is the wall's own blue.
+   ========================================================= */
+:root {
+  --paper: #f3f5f4; --paper2: #e3e9e8; --card: #ffffff;
+  --ink: #14171a; --ink2: #333a3f; --muted: #525a60; --line: #c3cccf;
+  --accent: #1139c9; --accent-soft: #dbe3fb; --hot: #f5d312; --hot-ink: #1139c9;
+  --night: #14171a; --night2: #23282c; --night3: #3a4248;
+  --on-night: #f6f7f5; --on-night-muted: #b7c0c4; --on-night-accent: #ffe04a; --on-night-red: #ff9a96;
+  --font-display: "Rethink Sans", system-ui, sans-serif; --font-body: "Source Serif 4", Georgia, serif; --font-ui: "Rethink Sans", system-ui, sans-serif; --font-mono: "Chivo Mono", ui-monospace, monospace; --font-label: var(--font-ui);
+  --good: #17633f; --good-soft: #d2ecdf; --red: #a90f18; --red-soft: #fbdcdc; --cool: #1139c9; --cool-soft: #dbe3fb;
+  --tape: #16181a; --tape-red: #b3141c; --tape-blue: #1139c9; --dot: #1139c9; --off: #b5c0c4;
+  --measure: 40rem; --pad: clamp(1rem, 4vw, 2.5rem); --dock-w: 390px;
+  --shadow: 0 1px 2px rgba(20, 23, 26, .1), 0 10px 26px rgba(20, 23, 26, .12); --ease: cubic-bezier(.2, .7, .2, 1); color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #101315; --paper2: #1b2124; --card: #181d20; --ink: #eef1f0; --ink2: #d0d8da; --muted: #a6b0b5; --line: #3b454a; --accent: #a4b9ff; --accent-soft: #23315f; --hot-ink: #a4b9ff; --good: #8fdcb2; --good-soft: #173b2a; --red: #ff9a96; --red-soft: #4c1a1c; --cool: #a4b9ff; --cool-soft: #23315f; --night: #050607; --night2: #1b2023; --night3: #343c41; --tape: #000; --dot: #a4b9ff; --off: #505c62; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #101315; --paper2: #1b2124; --card: #181d20; --ink: #eef1f0; --ink2: #d0d8da; --muted: #a6b0b5; --line: #3b454a; --accent: #a4b9ff; --accent-soft: #23315f; --hot-ink: #a4b9ff; --good: #8fdcb2; --good-soft: #173b2a; --red: #ff9a96; --red-soft: #4c1a1c; --cool: #a4b9ff; --cool-soft: #23315f; --night: #050607; --night2: #1b2023; --night3: #343c41; --tape: #000; --dot: #a4b9ff; --off: #505c62; color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+body { margin: 0; font-family: var(--font-body); font-size: 19px; line-height: 1.7; color: var(--ink); background: var(--paper); overflow-x: hidden; font-optical-sizing: auto; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cool); outline-offset: 2px; border-radius: 3px; }
+strong { font-weight: 600; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; line-height: 1.06; margin: 0; letter-spacing: -.005em; text-wrap: balance; }
+p { text-wrap: pretty; }
+code, .mono { font-family: var(--font-mono); font-size: .86em; }
+p code, li code { background: var(--accent-soft); color: var(--ink); padding: .05em .3em; border-radius: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: var(--paper); padding: .5rem 1rem; z-index: 2000; }
+.skip:focus { left: .5rem; top: .5rem; }
+kbd { font-family: var(--font-mono); font-size: .8em; border: 1px solid var(--line); border-radius: 4px; padding: 0 .3em; background: var(--card); }
+
+/* ---------- masthead ---------- */
+.progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--hot); box-shadow: 0 0 8px var(--hot); z-index: 1500; }
+.mast { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem var(--pad); font: 600 .8rem var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.mast a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: .55rem; }
+.mast .right { display: flex; align-items: center; gap: .8rem; }
+.theme-btn { appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); width: 2.3rem; height: 2.3rem; border-radius: 50%; cursor: pointer; display: inline-grid; place-items: center; font-size: 1rem; }
+.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- hero ---------- */
+.hero { max-width: 1320px; margin: 0 auto; padding: clamp(1.6rem, 4vw, 3.6rem) var(--pad) 2.6rem; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.kicker { font: .72rem var(--font-label); letter-spacing: .06em; color: var(--accent); margin-bottom: 1.1rem; display: flex; flex-wrap: wrap; gap: .4rem .9rem; align-items: center; text-transform: uppercase; }
+.kicker span + span::before { content: "■"; margin-right: .9rem; color: var(--line); font-size: .6rem; }
+.hero h1 { font-size: clamp(3rem, 8vw, 6.6rem); line-height: .95; letter-spacing: -.02em; }
+.dek { font-size: clamp(1.12rem, 1.8vw, 1.36rem); line-height: 1.5; color: var(--ink2); margin: 1.5rem 0 1.3rem; max-width: 38rem; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: 0 0 1.4rem; font: .92rem/1.45 var(--font-ui); max-width: 40rem; }
+.facts dt { color: var(--muted); letter-spacing: 0; font-size: .74rem; padding-top: .15rem; }
+.facts dd { margin: 0; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.2rem; }
+.btn { display: inline-flex; align-items: center; gap: .5rem; font: 600 .95rem var(--font-ui); padding: .62rem 1.05rem; border-radius: 4px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); text-decoration: none; cursor: pointer; min-height: 44px; }
+.btn.solid { background: var(--ink); color: var(--paper); }
+.btn:hover { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
+.btn.solid:hover { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.audio { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; font: .86rem var(--font-ui); color: var(--muted); }
+.audio audio { height: 38px; flex: 1 1 260px; max-width: 440px; }
+.comic { margin: 0; position: relative; }
+.comic a { display: block; background: #fffdf7; padding: 10px; border: 1px solid var(--line); box-shadow: var(--shadow), 0 0 0 1px rgba(255, 255, 255, .0); transform: rotate(.7deg); transition: transform .4s var(--ease), box-shadow .4s; cursor: zoom-in; }
+.comic a:hover, .comic a:focus-visible { transform: rotate(0) scale(1.01); box-shadow: var(--shadow), 0 0 40px rgba(255, 255, 255, .35); }
+.comic img { width: 100%; aspect-ratio: 1055 / 1491; }
+.comic figcaption { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .9rem; }
+/* ---------- reading room: story + video dock ---------- */
+.room { display: grid; grid-template-columns: minmax(0, 1fr) var(--dock-w); gap: 0 clamp(1rem, 3vw, 2.5rem); padding: 0 var(--pad); max-width: 1500px; margin: 0 auto; border-top: 1px solid var(--line); }
+body.watch .room { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.story { min-width: 0; padding-bottom: 4rem; }
+.dock { position: sticky; top: .8rem; align-self: start; margin-top: 2rem; max-height: calc(100vh - 1.6rem); display: flex; flex-direction: column; gap: .6rem; background: var(--night); color: var(--on-night); border-radius: 6px; padding: .75rem; box-shadow: var(--shadow); z-index: 300; border: 1px solid rgba(255, 255, 255, .18); }
+.dock a { color: var(--on-night-accent); }
+.dock-head { display: flex; justify-content: space-between; gap: .5rem; font: .66rem var(--font-label); letter-spacing: .04em; text-transform: uppercase; color: var(--on-night-muted); flex: none; }
+.dock-head b { color: var(--on-night-accent); font-weight: 400; }
+.vwrap { position: relative; flex: none; background: #000; aspect-ratio: 16 / 9; border-radius: 3px; overflow: hidden; }
+.vwrap iframe, .vwrap > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vwrap .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .6; }
+.vwrap .nojs { display: grid; place-items: center; color: #fff; font: 600 1rem var(--font-ui); text-align: center; padding: 1rem; z-index: 1; }
+.now { font: 500 .93rem/1.35 var(--font-ui); min-height: 2.6em; flex: none; }
+.now .t { font-family: var(--font-mono); color: var(--on-night-accent); margin-right: .45rem; }
+.now .in-story { display: block; font-size: .84rem; color: var(--on-night-muted); margin-top: .15rem; }
+.resume { display: none; flex: none; }
+.resume.show { display: block; }
+.resume button { width: 100%; font: 700 1rem var(--font-ui); background: var(--on-night-accent); color: #14171a; border: 0; border-radius: 4px; padding: .55rem 1rem; cursor: pointer; }
+.resume button:hover { background: #fff; }
+.dock-ctrls { display: flex; flex-wrap: wrap; gap: .4rem; flex: none; }
+.dbtn { appearance: none; border: 1px solid #3a4248; background: var(--night2); color: var(--on-night); border-radius: 4px; padding: .42rem .65rem; font: 600 .88rem var(--font-ui); cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; min-height: 36px; }
+.dock a.dbtn { color: var(--on-night); }
+.dbtn:hover, .dock a.dbtn:hover { background: var(--night3); color: #fff; }
+.dbtn.mode { background: var(--on-night-accent); color: #14171a; border-color: var(--on-night-accent); }
+.dbtn.mode:hover { background: #fff; color: #14171a; }
+.chapters { overflow-y: auto; min-height: 0; flex: 1 1 auto; scrollbar-width: thin; }
+.chapters summary { font: .64rem var(--font-label); text-transform: uppercase; color: var(--on-night-muted); cursor: pointer; padding: .2rem 0; }
+.chapters ol { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 1px; }
+body.watch .chapters ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .6rem; }
+.chapters li a { display: flex; gap: .55rem; align-items: baseline; padding: .28rem .45rem; border-radius: 3px; text-decoration: none; font: 500 .9rem/1.25 var(--font-ui); }
+.dock .chapters li a { color: var(--on-night); }
+.chapters li a .ct { font: .74rem var(--font-mono); color: var(--on-night-accent); flex: 0 0 auto; }
+.chapters li a:hover { background: var(--night2); }
+.dock .chapters li a.is-now { background: var(--on-night-accent); color: #14171a; }
+.chapters li a.is-now .ct { color: #14171a; }
+.chapters li a.in-view { box-shadow: inset 3px 0 0 var(--on-night-red); }
+.dock .dock-min { display: none; }
+body.watch .story { font-size: 17px; }
+body.watch .story .chap { opacity: .62; transition: opacity .3s; }
+body.watch .story .chap.is-now, body.watch .story .chap:hover, body.watch .story .chap:focus-within { opacity: 1; }
+
+/* ---------- story typography ---------- */
+.chap { position: relative; padding: 3.2rem 0 1rem; scroll-margin-top: 1rem; }
+.chap > * { max-width: var(--measure); margin-left: auto; margin-right: auto; }
+.chap > .wide { max-width: 54rem; }
+.chap > .band { max-width: none; }
+.chap p { margin: 0 auto 1.15rem; }
+.act { font: .7rem var(--font-label); text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: .7rem; margin-bottom: .9rem; }
+.act::after { content: ""; flex: 1; border-top: 1px dashed var(--line); }
+.act a.ts { font-size: .72rem; }
+.chap h2 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); margin-bottom: 1.3rem; }
+.chap h2 em { color: var(--accent); font-style: normal; }
+.lede { font-size: 1.14em; line-height: 1.58; }
+.lede::first-letter { font-family: var(--font-display); float: left; font-size: 4.2em; line-height: .8; margin: .06em .1em 0 0; color: var(--accent); }
+
+/* timestamp chips */
+a.ts { display: inline-flex; align-items: center; gap: .18rem; font: 600 .74rem/1 var(--font-mono); color: var(--ink); background: var(--accent-soft); border: 1px solid transparent; padding: .24rem .42rem .22rem .3rem; border-radius: 3px; text-decoration: none; vertical-align: .12em; white-space: nowrap; }
+a.ts:hover { border-color: var(--accent); }
+a.ts .bi { font-size: .9em; color: var(--accent); }
+a.ts.flash { animation: flash 1.4s var(--ease); }
+@keyframes flash { 0%, 40% { background: var(--hot); color: #14171a; box-shadow: 0 0 16px var(--hot); } 100% { background: var(--accent-soft); } }
+
+/* quotes: spoken words in the recording */
+.said { margin: 2rem auto; padding: .2rem 0 .2rem 1.3rem; border-left: 4px solid var(--hot); }
+.said p { font-family: var(--font-display); font-size: clamp(1.4rem, 2.5vw, 1.8rem); line-height: 1.24; margin: 0 0 .55rem; }
+.said cite { display: block; font: normal .84rem var(--font-ui); color: var(--muted); }
+.said cite a.ts { margin-left: .3rem; }
+.said.red { border-color: var(--red); }
+
+/* breakout bands (full-bleed across the story column only) */
+.band { width: 100vw; margin-left: calc(50% - 50vw); padding: clamp(2.2rem, 5vw, 3.8rem) var(--pad); margin-top: 2.2rem; margin-bottom: 2.4rem; }
+@media (min-width: 1000px) { .room .band { width: calc(100% + 2 * var(--pad)); margin-left: calc(-1 * var(--pad)); } }
+.band > .inner { max-width: 1100px; margin: 0 auto; }
+.band.night { background: var(--night); color: var(--on-night); background-image: radial-gradient(ellipse at 80% 0%, rgba(255, 255, 255, .12), transparent 60%); }
+.band.night a { color: var(--on-night-accent); }
+.band.night strong { color: #fff; }
+.band.night .cap, .band.night figcaption, .band.night .muted { color: var(--on-night-muted); }
+.band.night .band-label { color: var(--on-night-accent); }
+.band.night a.ts { background: rgba(255, 255, 255, .16); color: var(--on-night); }
+.band.night a.ts .bi { color: var(--on-night-accent); }
+.band.paper2 { background: var(--paper2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.band.paper2 .band-label { color: var(--accent); }
+.band-label { font: .7rem var(--font-label); text-transform: uppercase; margin-bottom: .8rem; display: flex; gap: .5rem; align-items: center; }
+.band h3 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: .8rem; }
+.band .big { font-family: var(--font-display); font-size: clamp(1.9rem, 4.2vw, 3.2rem); line-height: 1.1; margin: 0 0 1rem; max-width: 52rem; }
+.cap { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .7rem; }
+figure { margin: 2rem auto; }
+figure img { width: 100%; border-radius: 3px; }
+figcaption { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .65rem; }
+figcaption b { color: var(--ink); }
+.band.night figcaption b { color: var(--on-night); }
+a[data-lightbox] { display: block; cursor: zoom-in; }
+.frame { position: relative; }
+.frame .stamp { position: absolute; left: .6rem; top: .6rem; font: .62rem var(--font-label); background: rgba(10, 12, 15, .82); color: var(--on-night-accent); padding: .25rem .45rem; border-radius: 2px; pointer-events: none; }
+
+/* notes */
+.note { margin: 2rem auto; padding: 1rem 1.2rem; border: 1px solid var(--line); border-left: 4px solid var(--cool); background: var(--card); font-size: .95rem; line-height: 1.55; border-radius: 0 4px 4px 0; }
+.note b.h { display: block; font: .66rem var(--font-label); text-transform: uppercase; color: var(--cool); margin-bottom: .3rem; }
+.note.warn { border-left-color: var(--red); }
+.note.warn b.h { color: var(--red); }
+.note p:last-child { margin-bottom: 0; }
+.tip { border-bottom: 1px dotted var(--accent); cursor: help; position: relative; }
+.tip::after { content: attr(data-tip); position: absolute; left: 50%; bottom: 135%; transform: translateX(-50%); width: min(260px, 70vw); padding: .55rem .7rem; background: var(--night); color: var(--on-night); font: 400 .8rem/1.45 var(--font-ui); border-radius: 3px; display: none; pointer-events: none; z-index: 50; text-transform: none; letter-spacing: 0; }
+.tip:hover::after, .tip:focus::after { display: block; }
+.cite { font: 600 .64rem/1 var(--font-mono); color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: .14rem .3rem; text-decoration: none; vertical-align: .25em; margin-left: .12rem; }
+.cite:hover { background: var(--accent); color: var(--paper); }
+
+/* takeaways */
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.card { background: var(--night2); border: 1px solid rgba(255,255,255,.08); border-radius: 6px; padding: 1.1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .5rem; }
+.card .n { font: .7rem var(--font-label); color: var(--on-night-accent); }
+.card h4 { font-size: 1.35rem; color: var(--on-night); }
+.card p { margin: 0; font: .92rem/1.5 var(--font-ui); color: var(--on-night-muted); }
+
+/* evidence ledger */
+.ledger-wrap { overflow-x: auto; }
+.ledger { width: 100%; border-collapse: collapse; font: .86rem/1.45 var(--font-ui); }
+.ledger th, .ledger td { text-align: left; vertical-align: top; padding: .55rem .6rem; border-bottom: 1px solid var(--line); }
+.ledger th { font: .64rem var(--font-label); text-transform: uppercase; color: var(--muted); }
+.st { display: inline-block; font: 600 .72rem var(--font-ui); padding: .12rem .45rem; border-radius: 999px; white-space: nowrap; }
+.st.ok { background: var(--good-soft); color: var(--good); }
+.st.ctx { background: var(--accent-soft); color: var(--ink); }
+.st.ours { background: var(--cool-soft); color: var(--cool); }
+
+/* footer */
+footer.site { max-width: 1100px; margin: 0 auto; padding: 2.5rem var(--pad) 6rem; font: .88rem/1.6 var(--font-ui); color: var(--ink2); display: grid; gap: .8rem; border-top: 1px solid var(--line); }
+footer.site .muted { color: var(--muted); }
+
+/* ---------- jump nav ---------- */
+.jump { position: fixed; left: 1rem; bottom: 1rem; z-index: 500; display: flex; align-items: center; gap: .2rem; background: var(--night); color: var(--on-night); border-radius: 999px; padding: .25rem; box-shadow: var(--shadow); border: 1px solid rgba(255, 255, 255, .25); transition: opacity .3s, transform .3s; }
+.jump.on-hero { opacity: 0; pointer-events: none; transform: translateY(1rem); }
+.jump button { background: none; border: 0; color: inherit; font: 600 .9rem var(--font-ui); cursor: pointer; padding: .5rem .75rem; border-radius: 999px; display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; }
+.jump button:hover:not(:disabled) { background: var(--night3); }
+.jump button:disabled { opacity: .35; cursor: default; }
+.jump-cur span { max-width: 15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jump-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .35); z-index: 480; display: none; }
+.jump-backdrop.open { display: block; }
+.jump-menu { position: fixed; left: 1rem; bottom: 4.4rem; width: min(46rem, calc(100vw - 1.4rem)); max-height: 70vh; overflow-y: auto; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 1rem; z-index: 490; display: none; }
+.jump-menu.open { display: block; }
+.jm-group { font: .64rem var(--font-label); text-transform: uppercase; color: var(--accent); margin: .6rem 0 .35rem; }
+.jm-group:first-child { margin-top: 0; }
+.jump-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.jump-grid a { display: block; padding: .45rem .6rem; border-radius: 4px; text-decoration: none; color: var(--ink); font: 600 .9rem/1.25 var(--font-ui); border: 1px solid transparent; }
+.jump-grid a small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; margin-top: .1rem; }
+.jump-grid a:hover { border-color: var(--line); background: var(--paper); }
+.jump-grid a.is-cur { background: var(--accent-soft); border-color: var(--accent); }
+
+/* ---------- dialogs ---------- */
+dialog { border: 0; padding: 0; }
+dialog::backdrop { background: rgba(5, 6, 8, .72); }
+.pop { width: min(48rem, calc(100vw - 1.4rem)); max-height: calc(100vh - 2rem); background: var(--paper); color: var(--ink); border-radius: 8px; box-shadow: var(--shadow); }
+.pop[open] { display: flex; flex-direction: column; }
+.pop-head { display: flex; justify-content: space-between; align-items: center; padding: .8rem 1.2rem; border-bottom: 1px solid var(--line); }
+.pop-head h3 { font-size: 1.5rem; }
+.pop-head button { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 4px; padding: .4rem .75rem; font: 600 .9rem var(--font-ui); cursor: pointer; min-height: 40px; }
+.pop-search { display: none; align-items: center; gap: .6rem; padding: .6rem 1.2rem; border-bottom: 1px solid var(--line); font: .9rem var(--font-ui); }
+.pop-search.on { display: flex; }
+.pop-search input { flex: 1; min-width: 0; font: 1rem var(--font-ui); padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: var(--ink); }
+.pop-body { overflow-y: auto; padding: 1rem 1.4rem 1.6rem; font-size: 1.02rem; line-height: 1.65; }
+.pop-body p { margin: 0 0 .9rem; }
+.pop-body ul, .pop-body ol { margin: 0 0 .9rem 1.4rem; padding: 0; }
+.pop-body li { margin-bottom: .3rem; }
+.pop-body blockquote { margin: 0 0 .9rem; padding-left: .9rem; border-left: 3px solid var(--line); }
+.pop-body h1, .pop-body h2, .pop-body h3 { font-size: 1.4rem; margin: 1rem 0 .5rem; }
+.pop-body pre { background: var(--night); color: #f6f7f5; padding: .8rem; border-radius: 4px; overflow-x: auto; font: .82rem/1.55 var(--font-mono); }
+.pop-body pre code { background: none; color: inherit; padding: 0; }
+.pop-body .intro { font: italic .95rem/1.5 var(--font-ui); color: var(--muted); }
+.pop-body .hide { display: none; }
+.pop-body mark { background: var(--accent-soft); color: inherit; outline: 1px solid var(--accent); }
+.lightbox { background: #14171a; color: #fff; width: min(96vw, 1400px); max-height: 96vh; border-radius: 6px; }
+.lightbox[open] { display: flex; flex-direction: column; }
+.lightbox img { max-height: calc(96vh - 4.5rem); width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; cursor: zoom-out; }
+.lb-bar { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: .6rem 1rem; font: .9rem/1.4 var(--font-ui); flex-wrap: wrap; }
+.lb-act { display: flex; gap: .8rem; align-items: center; }
+.lb-bar a { color: #ffe04a; white-space: nowrap; }
+.lb-bar button { background: transparent; color: #fff; border: 1px solid #8b979d; border-radius: 4px; padding: .35rem .75rem; cursor: pointer; font: 600 .95rem var(--font-ui); min-height: 40px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1200px) { :root { --dock-w: 330px; } .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 999px) {
+  .hero { grid-template-columns: 1fr; }
+  .comic { max-width: 560px; width: 100%; margin: 0 auto; }
+  .room { display: block; }
+  .dock { position: fixed; right: .7rem; bottom: 4.4rem; top: auto; margin: 0; width: min(52vw, 280px); max-height: none; padding: .45rem; gap: .4rem; }
+  .dock .dock-head, .dock .now, .dock .chapters, .dock .dock-ctrls .wide-only { display: none; }
+  .dock .dbtn { padding: .35rem .5rem; font-size: .84rem; flex: 1 1 auto; justify-content: center; }
+  .dock .dock-min { display: inline-flex; }
+  body.dock-collapsed:not(.watch) .dock .vwrap { height: 0; aspect-ratio: auto; visibility: hidden; }
+  body.dock-collapsed:not(.watch) .dock { width: auto; }
+  body.dock-collapsed:not(.watch) .dock .resume { display: none; }
+  body.watch .dock { left: 0; right: 0; top: 0; bottom: auto; width: auto; border-radius: 0 0 6px 6px; padding: .5rem .6rem .6rem; }
+  body.watch .dock .now { display: block; font-size: .88rem; min-height: 0; }
+  body.watch .dock .now .in-story { display: none; }
+  body.watch .dock .dock-min { display: none; }
+  body.watch { padding-top: var(--dock-h, 0px); }
+  body.watch .chap { scroll-margin-top: calc(var(--dock-h, 0px) + .5rem); }
+  body.watch .story .chap { opacity: .92; }
+  .jump { left: .7rem; bottom: .7rem; }
+  .jump-menu { left: .7rem; }
+}
+@media (max-width: 720px) {
+  body { font-size: 18px; }
+  .cards { grid-template-columns: 1fr; }
+  .jump-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jump-cur span { max-width: 8rem; }
+  .mast .right > span { display: none; }
+  .said { padding-left: 1rem; }
+  .ledger thead { display: none; }
+  .ledger tr { display: block; border-bottom: 1px solid var(--line); padding: .4rem 0; }
+  .ledger td { display: block; border: 0; padding: .15rem 0; }
+}
+/* ---------- this story ---------- */
+h1, h2, h3, h4 { font-weight: 800; letter-spacing: -.022em; }
+.tape { display: inline-block; font-family: var(--font-mono); font-weight: 600; text-transform: uppercase; letter-spacing: .1em; line-height: 1.15; color: #fff; background: var(--tape); padding: .22em .5em .2em .58em; border-radius: 2px; text-shadow: 0 1px 0 rgba(0,0,0,.55), 0 -1px 0 rgba(255,255,255,.35); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.4), 0 1px 3px rgba(0,0,0,.28); overflow-wrap: anywhere; }
+.tape.bad { background: var(--tape-red); }
+p .tape, li .tape, td .tape, figcaption .tape { font-size: .74em; vertical-align: .08em; letter-spacing: .08em; white-space: nowrap; }
+.mast { font: 600 .95rem var(--font-ui); letter-spacing: 0; text-transform: none; }
+.hero { grid-template-columns: minmax(0, 1.55fr) minmax(0, .8fr); }
+.hero h1 { font-size: clamp(3.3rem, 8.4vw, 7.4rem); line-height: .94; letter-spacing: -.045em; margin-bottom: .1em; }
+.hero h1 .tape { font-size: .66em; letter-spacing: .06em; transform: rotate(-2deg); transform-origin: left; margin-top: .3em; font-weight: 700; white-space: nowrap; }
+.dek { font-size: clamp(1.18rem, 1.8vw, 1.42rem); margin-top: 2rem; }
+.facts { font-size: 1rem; } .facts dt { font-size: 1rem; padding-top: 0; }
+.btn, .dock, .dbtn, .vwrap, .card, .jump-menu, .pop, .lightbox { border-radius: 3px; }
+.comic a { transform: none; padding: 0; background: #fff; overflow: hidden; }
+.comic a:hover, .comic a:focus-visible { transform: none; box-shadow: 0 0 0 3px var(--accent); }
+.comic img { aspect-ratio: 1530 / 2720; }
+.act { font: 600 1rem var(--font-ui); text-transform: none; color: var(--muted); }
+.act::after { content: none; } .act a.ts { font-size: .74rem; }
+.chap h2 { font-size: clamp(2.1rem, 4.5vw, 3.5rem); line-height: 1.02; letter-spacing: -.035em; }
+.lede { font-size: 1.16em; line-height: 1.52; }
+.lede::first-letter { float: none; font: inherit; margin: 0; color: inherit; }
+.said { border-left: 0; padding: 0; margin: 2.2rem auto; }
+.said p { font-family: var(--font-body); font-style: italic; font-weight: 500; font-size: clamp(1.45rem, 2.7vw, 1.95rem); line-height: 1.28; }
+.said p::before { content: "“"; margin-left: -.42em; } .said p::after { content: "”"; }
+.said.big-q p { font-family: var(--font-display); font-style: normal; font-weight: 800; letter-spacing: -.03em; font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.06; }
+.said cite { font-size: .98rem; } .band.night .said cite { color: var(--on-night-muted); }
+.band.night { background-image: none; }
+.dock-head, .chapters summary, .jm-group, .ledger th, .note b.h { font: 600 .92rem var(--font-ui); text-transform: none; letter-spacing: 0; }
+.note { border-left-width: 1px; border-radius: 3px; font-size: 1rem; }
+figure img { border: 1px solid var(--line); border-radius: 0; }
+figcaption, .cap, .comic figcaption { font-size: .96rem; }
+p a[data-lightbox], figcaption a[data-lightbox] { display: inline; }
+.st.bad { background: var(--red-soft); color: var(--red); }
+.ledger { font-size: .98rem; } .st { font-size: .84rem; }
+.card h4 { font-size: 1.35rem; line-height: 1.1; } .card p { font-size: 1.02rem; }
+.found { display: flex; flex-wrap: wrap; gap: .5rem .7rem; align-items: center; margin: 1.6rem auto !important; font: 600 1.02rem/1.4 var(--font-ui); color: var(--ink2); }
+.found .tape { font-size: .95rem; }
+
+/* the four formats, laid out as on his slide */
+.four { display: grid; grid-template-columns: 5.6rem repeat(2, minmax(0, 1fr)); gap: .6rem; margin: 2rem auto; font-family: var(--font-ui); }
+.four .ax { font-size: .95rem; line-height: 1.25; color: var(--muted); align-self: center; }
+.four .ax.x { text-align: center; }
+.four .q { background: var(--card); border: 1.5px solid var(--ink); border-radius: 3px; padding: 1rem 1.1rem; min-height: 8.6rem; }
+.four .q b { display: block; font-size: 1.6rem; letter-spacing: -.03em; line-height: 1.1; margin-bottom: .3rem; }
+.four .q span { font-size: 1rem; line-height: 1.4; color: var(--ink2); }
+.four .q.hi { background: var(--hot); color: #14171a; border-color: #14171a; } .four .q.hi span { color: #14171a; }
+
+/* labs */
+.lab { background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 3px; padding: clamp(1rem, 2.6vw, 1.8rem); margin: 2.6rem auto; font-family: var(--font-ui); }
+.chap > .lab.wide { max-width: 60rem; }
+.lab h3 { font-size: clamp(1.4rem, 2.6vw, 1.95rem); margin-bottom: .5rem; }
+.lab p { font: 1.06rem/1.45 var(--font-ui); margin: 0 0 .9rem; }
+.lab .small { font-size: .96rem; color: var(--muted); margin: .9rem 0 0; }
+.lab [hidden] { display: none !important; }
+.lbtn { appearance: none; font: 600 1.02rem/1.2 var(--font-ui); min-height: 44px; padding: .5rem .9rem; border-radius: 3px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
+.lbtn:hover { background: var(--accent-soft); }
+.lbtn[aria-checked="true"], .lbtn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.lbtn:disabled { opacity: .45; cursor: default; }
+.row { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+.lab select { font: 600 1.02rem var(--font-ui); min-height: 44px; padding: .4rem .6rem; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--card); color: var(--ink); max-width: 100%; }
+.lab label { font: 600 1.02rem var(--font-ui); }
+.verdict { min-height: 4.4em; }
+
+#crowd-svg { width: 100%; display: block; margin: .9rem 0 .4rem; }
+#crowd-svg circle.c { fill: var(--hot); stroke: #14171a; stroke-width: .8; cursor: pointer; }
+:root[data-theme="dark"] #crowd-svg circle.c { stroke: #101315; }
+#crowd-svg circle.c.big { fill: var(--hot); }
+#crowd-svg .ring { fill: none; stroke: var(--red); stroke-width: 3.5; }
+#crowd-svg .ld { stroke: var(--red); stroke-width: 2; }
+#crowd-svg .tb { fill: #b3141c; } #crowd-svg .tk { fill: #16181a; stroke: #fff; stroke-width: 1; }
+#crowd-svg text { font: 600 17px var(--font-mono); fill: #fff; letter-spacing: .06em; pointer-events: none; }
+
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin: 1.2rem 0; text-align: center; }
+.pair div { display: grid; align-content: center; justify-items: center; gap: .5rem; min-height: 6.4rem; background: var(--paper2); border-radius: 3px; padding: .8rem .4rem; font-size: .98rem; color: var(--ink2); }
+.pair .tape { font-size: clamp(.86rem, 2.6vw, 1.4rem); }
+.cutoff { position: relative; margin: 1.4rem 0 0; list-style: none; padding: 0; display: grid; gap: .45rem; font: 1rem/1.25 var(--font-ui); }
+.cutoff li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 6.5rem; gap: .7rem; align-items: center; }
+.cutoff i { display: block; height: 1rem; background: var(--off); } .cutoff i b { display: block; height: 100%; background: var(--dot); width: var(--w); }
+.cutoff .diff i b { background: var(--tape-red); }
+.cutoff em { font-style: normal; font-weight: 700; }
+
+.toss h4 { font: 600 1.05rem/1.4 var(--font-ui); letter-spacing: 0; margin: 1.1rem 0 .45rem; display: flex; flex-wrap: wrap; gap: .4rem .7rem; align-items: center; }
+.toss .tape { font-size: .92rem; }
+.toss .dots { display: flex; flex-wrap: wrap; gap: 5px; min-height: 17px; }
+.toss .dots i { width: 17px; height: 17px; border-radius: 50%; border: 2px solid var(--dot); }
+.toss .dots i.w { background: var(--dot); }
+.key { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; font: .96rem var(--font-ui); color: var(--muted); margin: 1rem 0; }
+.key i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--dot); margin-right: .35rem; vertical-align: -1px; } .key i.w { background: var(--dot); }
+
+/* 1 row from the file, re-labelled */
+.rowcard-wrap { overflow-x: auto; margin-bottom: .6rem; }
+.rowcard { border-collapse: collapse; width: 100%; font: 1rem/1.35 var(--font-ui); background: var(--card); }
+.rowcard th, .rowcard td { border: 1px solid var(--line); padding: .55rem .7rem; text-align: left; vertical-align: top; }
+.rowcard th { font: 600 .88rem var(--font-mono); color: var(--muted); }
+.four-list { list-style: none; padding: 0; margin: 1.6rem auto; border-top: 1px solid var(--line); font-family: var(--font-ui); }
+.four-list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--line); align-items: center; font-size: 1.02rem; line-height: 1.4; }
+.four-list .tape { font-size: .84rem; white-space: normal; justify-self: start; }
+.four-list .hd { font-weight: 600; color: var(--muted); font-size: .96rem; padding: .5rem 0; }
+
+@media (max-width: 1500px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 999px) { .hero { grid-template-columns: 1fr; } .comic { max-width: 420px; } }
+@media (max-width: 720px) {
+  .cards { grid-template-columns: 1fr; }
+  .hero h1 { font-size: clamp(2.9rem, 15.5vw, 5rem); } .hero h1 .tape { font-size: .62em; }
+  .four { grid-template-columns: 3.9rem repeat(2, minmax(0, 1fr)); gap: .4rem; }
+  .four .q { padding: .7rem; } .four .q b { font-size: 1.2rem; } .four .q span { font-size: .92rem; }
+  .cutoff li { grid-template-columns: minmax(0, 1fr) 6rem; } .cutoff li i { grid-column: 1 / -1; order: 3; height: .7rem; }
+  .four-list li { grid-template-columns: 1fr; gap: .35rem; } .four-list .hd { display: none; }
+  #crowd-svg text { font-size: 19px; }
+  .toss .dots i { width: 15px; height: 15px; }
+}
+body.watch .story .chap { opacity: 1; }
+body.watch .story .chap.is-now h2 { text-decoration: underline; text-decoration-color: var(--hot); text-decoration-thickness: .1em; text-underline-offset: .14em; }
+</style>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<div class="progress" id="progress"></div>
+<header class="mast">
+  <a href="../">S Anand · Talks</a>
+  <span class="right"><span>Data Artistry Tournament · Feb 2018</span><button class="theme-btn" id="theme-btn" type="button" aria-label="Switch between light and dark theme"><i class="bi bi-circle-half" aria-hidden="true"></i></button></span>
+</header>
+
+<section class="hero" aria-labelledby="page-title">
+  <div>
+    <h1 id="page-title">Right chart, <span class="tape bad">wrong label</span></h1>
+    <p class="dek">In 2018 Anand gave contestants in a visualization tournament a 36-minute masterclass. Early on, he warned them that names in data go wrong. <strong>Then four of his own examples proved it.</strong> We checked them against his slides and the original data. The numbers hold up. The labels don't.</p>
+    <dl class="facts">
+      <dt>Talk</dt><dd><em>Masterclass on Data Visualization</em>, for the Data Artistry Tournament run by RR Donnelley and Gramener with NASSCOM</dd>
+      <dt>When</dt><dd>Released on video on Saturday 24 February 2018</dd>
+      <dt>Who</dt><dd><a href="https://www.s-anand.net/">Anand S</a>, then CEO of Gramener. Viswas Parameshiah of RR Donnelley introduces him</dd>
+    </dl>
+    <div class="hero-actions">
+      <a class="btn solid" href="#wall"><i class="bi bi-book" aria-hidden="true"></i> Read the story</a>
+      <a class="btn" href="?view=video" id="hero-watch"><i class="bi bi-play-btn" aria-hidden="true"></i> Watch the talk</a>
+      <a class="btn" href="transcript.md" data-transcript><i class="bi bi-file-text" aria-hidden="true"></i> Transcript</a>
+    </div>
+    <div class="audio">
+      <span><i class="bi bi-headphones" aria-hidden="true"></i> Audio only (45 min)</span>
+      <audio controls preload="none">
+        <source src="https://github.com/sanand0/talks/releases/download/talks/2018-02-24-masterclass-data-visualization.opus" type="audio/ogg; codecs=opus">
+      </audio>
+    </div>
+  </div>
+  <figure class="comic">
+    <a href="comic-page.avif" data-lightbox data-caption="The story as an eight-panel comic, drawn with Gemini in 2026. An interpretation, not footage.">
+      <img src="comic-page.avif" width="1530" height="2720" fetchpriority="high" alt="Eight-panel comic titled ‘Right chart, wrong label’. 1: Anand at a wall of documents says, Let's not forget how much effort goes on behind the scenes. 2: he scratches his head at two label strips, Bandar equals Machilipatnam: How do you even figure that out? 3: two towns, one on hot plains and one in snowy hills, both labelled Bilaspur, with a thermometer in the hills tied to the wrong label; caption, the weather belonged to the other one. 4: a huge yellow circle dwarfs the small ones; caption, one seat, 1,033 candidates. 5: Anand says Madurantakam while the label on the circle reads Modakkurichi; caption, the wall knew better. 6: a child ignores a full bookcase labelled Books at home; caption, owning is not reading. 7: two cricket captains and a tossed coin; caption, who chose to field? The other team. 8: Anand sticks a label under a bar chart: Check me first.">
+    </a>
+    <figcaption><b>The story in eight panels.</b> Drawn with Gemini in 2026, so an interpretation, not footage. The first two speech bubbles are his words, trimmed. The captions are ours. Tap to enlarge.</figcaption>
+  </figure>
+</section>
+
+<div class="room" id="room">
+<main class="story" id="story">
+
+<section class="chap" id="wall" data-act="The label on the wall" data-title="The wall knew better">
+  <div class="act"><span>17:04 into the video</span> <a class="ts" href="?t=17:04">17:04</a></div>
+  <h2>The wall knew better</h2>
+  <p class="lede">Behind Anand is a wall of screens, and on it a map of Tamil Nadu made of circles. Each circle is a seat in the state assembly. The bigger the circle, the more people stood for it. In the top left corner sits one so large that it looks like a mistake.</p>
+  <p>It's the election of 1996. <strong>More than a thousand people are standing for a single seat.</strong> “Now, think about that,” he says. When his team showed the map on national television, the whole country could see that something odd was going on.</p>
+  <p>Then he reads out the candidates. Palanisamy K. Palanisamy K. Palanisamy K.</p>
+  <blockquote class="said">
+    <p>If you are a Palanisamy K, then how do you figure out which Palanisamy K you are, to vote for yourself, right?</p>
+    <cite>Anand · <a class="ts" href="?t=17:52">17:52</a></cite>
+  </blockquote>
+  <p>We checked the <a href="https://github.com/datameet/india-election-data">candidate records</a>. It's all there: 1,033 names, 65 of them Palanisamys, counting one the records misspell as “Palanismay”. Ten are listed as plain “Palanisamy, K.” Exactly 88 candidates got no votes at all. As he says, they “didn't even vote for themselves”. <a class="ts" href="?t=18:03">18:03</a></p>
+  <p>One thing isn't there. He says all this happened in Madurantakam, a town south of Chennai. <strong>In 1996, Madurantakam had 20 candidates.</strong></p>
+  <figure class="wide">
+    <a href="slides/11-tooltip.webp" data-lightbox data-caption="18:06. The top left corner of the slide, enlarged. The box above the circle reads: MODAKKURICHI, 1,033 candidates in 1996 (DMK)."><img src="slides/11-tooltip.webp" width="1240" height="546" loading="lazy" alt="Close-up of the slide: a giant yellow circle, and above it a small box reading Modakkurichi 1,033, Candidates in 1996 (DMK)."></a>
+    <figcaption>The slide behind him, enlarged. The little box says <span class="tape">Modakkurichi</span>, which is on the other side of the state, near Erode. <a class="ts" href="?t=18:06">18:06</a></figcaption>
+  </figure>
+  <p>It's easy to see how it could happen. Half a minute earlier he'd stopped at 1984, when Madurantakam really was the crowded one, with 90 candidates. He clicked on it, and its name stayed on the wall while the years moved on. <a class="ts" href="?t=16:41">16:41</a> <strong>The circle was right. The label seems to have come from another year.</strong></p>
+
+  <div class="lab wide" id="lab-crowd">
+    <h3>Follow the name, then follow the crowd</h3>
+    <p>All 234 seats, in seat-number order. The size of a circle is the number of candidates. Start in 1984, then move to 1996. Tap any circle for its name.</p>
+    <div class="row" role="radiogroup" aria-label="Election year" id="crowd-years"></div>
+    <svg id="crowd-svg" role="img" aria-label=""></svg>
+    <p class="verdict" id="crowd-say" aria-live="polite"></p>
+    <div class="row" id="crowd-marks" role="group" aria-label="Keep a label on">
+      <button class="lbtn" type="button" data-m="MADURANTHAKAM">Label Madurantakam</button>
+      <button class="lbtn" type="button" data-m="MODAKKURICHI">Label Modakkurichi</button>
+    </div>
+    <p class="small">Red tape means the labelled seat isn't the biggest crowd. Names are spelled as in the records. Data: Election Commission results <a href="https://github.com/datameet/india-election-data">collected by DataMeet</a>.</p>
+  </div>
+</section>
+
+<section class="chap" id="four" data-act="The lesson" data-title="Four ways to tell a data story">
+  <div class="act"><span>Back to the start</span> <a class="ts" href="?t=05:47">05:47</a></div>
+  <h2>Four ways to tell a data story</h2>
+  <p>A slip like that would be a footnote in most talks. In this one it's the lesson, so let's go back to the beginning.</p>
+  <p>The masterclass isn't about bar charts or colours. It asks <strong>who does the work: the person making the chart, or the person reading it?</strong> That gives him four formats.</p>
+  <div class="four wide" role="img" aria-label="A two by two grid. Expose: low effort for the maker, high effort for the reader. Explore: high effort for both. Show: low effort for both. Explain: high effort for the maker, low for the reader.">
+    <div class="ax">Reader works hard</div>
+    <div class="q hi"><b>Expose</b><span>Here's the data. Good luck.</span></div>
+    <div class="q"><b>Explore</b><span>Here's a tool. Find your own story.</span></div>
+    <div class="ax">Reader has it easy</div>
+    <div class="q"><b>Show</b><span>Here's a picture of what's happening.</span></div>
+    <div class="q"><b>Explain</b><span>Here's why it's happening.</span></div>
+    <div></div><div class="ax x">Maker has it easy</div><div class="ax x">Maker works hard</div>
+  </div>
+  <p class="cap">The layout is his slide's. <a class="ts" href="?t=08:45">08:45</a> The one-line versions are ours.</p>
+  <p>Look at the top right. That's the dashboard, and it's <strong>the only format where both sides work hard</strong>.</p>
+  <p>Now look at the yellow box. It gets the least respect. In practice there are only three formats, he says, because exposing is “just getting the data out”. Then he stops himself.</p>
+  <blockquote class="said big-q">
+    <p>But let's not forget how much effort goes on behind the scenes in putting the data out.</p>
+    <cite>Anand · <a class="ts" href="?t=09:06">09:06</a></cite>
+  </blockquote>
+</section>
+
+<section class="chap" id="names" data-act="The lesson" data-title="Bandar is Machilipatnam">
+  <div class="act"><span>The warning</span> <a class="ts" href="?t=09:10">09:10</a></div>
+  <h2>Bandar is Machilipatnam</h2>
+  <p>India's election results come as thousands of pages of PDF. Turning them into a table is a slog, partly because candidates in Gujarat have names that run to three rows. And when the table is finally clean, he says, <strong>“this is where the work really begins”.</strong> <a class="ts" href="?t=10:21">10:21</a></p>
+  <figure class="wide">
+    <a href="slides/03-aland.webp" data-lightbox data-caption="10:50. Candidates per election for seats in Karnataka. Aland stops in 1972, Alland runs from 1978 to 2004, then Aland returns."><img src="slides/03-aland.webp" width="1280" height="720" loading="lazy" alt="Anand points at a spreadsheet titled ‘At this point, we start checking what's gone wrong’. Rows for Aland and Alland have gaps that fit together exactly."></a>
+    <figcaption>In 1978 <span class="tape">Aland</span> stops holding elections. A place called <span class="tape">Alland</span> starts. In 2008 they swap back. <a class="ts" href="?t=10:37">10:37</a></figcaption>
+  </figure>
+  <p>A sharp eye can catch that one. But the port of Bandar is also called Machilipatnam, and nothing in the spelling will tell you.</p>
+  <blockquote class="said">
+    <p>How do you even figure that out unless you have some knowledge of the domain, right?</p>
+    <cite>Anand · <a class="ts" href="?t=11:46">11:46</a></cite>
+  </blockquote>
+  <div class="lab wide" id="lab-same">
+    <h3>Same place, or not?</h3>
+    <div class="pair" id="same-pair"></div>
+    <div class="row" id="same-btns"><button class="lbtn" type="button" data-a="1">Same place</button><button class="lbtn" type="button" data-a="0">Different places</button></div>
+    <p class="verdict" id="same-say" aria-live="polite" style="margin-top:1rem"></p>
+    <button class="lbtn" type="button" id="same-next" hidden>Next pair</button>
+    <div id="same-end" hidden></div>
+  </div>
+  <p>That was the warning. The contestants could skip this part, he told them: “that's been done for you”. <a class="ts" href="?t=12:28">12:28</a> Then he moved on to the fun.</p>
+</section>
+
+<section class="chap" id="bilaspur" data-act="Three more labels" data-title="Two Bilaspurs">
+  <div class="act"><span>Show</span> <a class="ts" href="?t=12:46">12:46</a></div>
+  <h2>Two Bilaspurs</h2>
+  <p>First, a film: a century of India's weather, district by district, month by month. The country flushes from green to red and back as the summers pass. And one spot blinks out of time. <strong>It's hot when everything around it is cool, and cool when everything around it is hot.</strong></p>
+  <figure class="wide">
+    <a href="slides/06-weather.webp" data-lightbox data-caption="13:55. A frame of the weather film, with the odd spot out of season somewhere behind him."><img src="slides/06-weather.webp" width="1280" height="720" loading="lazy" alt="Anand beside a yellow, orange and green map of India's temperatures on the video wall."></a>
+    <figcaption>“This is Bilaspur in Chhattisgarh. We don't know why.” <a class="ts" href="?t=13:49">13:49</a></figcaption>
+  </figure>
+  <p>The Meteorological Department, he says, saw the film and went back to check. They told him: “No, there's nothing wrong with the data.” <a class="ts" href="?t=14:09">14:09</a> From that he drew a moral for the contestants.</p>
+  <div class="band night"><div class="inner">
+    <blockquote class="said big-q">
+      <p>Sometimes you just need to see stuff to be able to figure out what's happening.</p>
+      <cite>Anand · <a class="ts" href="?t=14:18">14:18</a></cite>
+    </blockquote>
+  </div></div>
+  <p>He'd put the <a href="https://github.com/sanand0/beautiful-visualisations/blob/gh-pages/weather.csv">weather file</a> online years before. When we <a href="../2014-03-07-flipkart-slash-n-visualising-big-data/#bilaspur">looked into it for an earlier talk</a>, the answer was in the name. <strong>There are two Bilaspurs.</strong> The other is in the Himalayan foothills, about 1,100 km away, and the row marked Chhattisgarh follows the weather up there almost perfectly.</p>
+  <div class="found"><span>The file said</span> <span class="tape bad">Bilaspur, Chhattisgarh</span> <span>The weather said</span> <span class="tape">The other Bilaspur</span></div>
+  <p>So the chart did its job. It found something real that nobody had noticed. It just wasn't about the weather.</p>
+</section>
+
+<section class="chap" id="books" data-act="Three more labels" data-title="Books at home">
+  <div class="act"><span>Explore</span> <a class="ts" href="?t=26:38">26:38</a></div>
+  <h2>Books at home</h2>
+  <p>Next, a national survey of 13- and 14-year-olds: how they live, and how they score. Do children who read more books do better? The bars say yes, by about eight marks in a hundred. Television makes a difference of three.</p>
+  <blockquote class="said">
+    <p>Rather than stopping kids from watching TV, you're just better off channeling them into reading more books.</p>
+    <cite>Anand · <a class="ts" href="?t=28:45">28:45</a></cite>
+  </blockquote>
+  <p>It's sensible advice. But read the slide behind him.</p>
+  <figure class="wide">
+    <a href="slides/16-books.webp" data-lightbox data-caption="28:18. The slide says: Having more books at home improves the performance of children when it comes to reading."><img src="slides/16-books.webp" width="1280" height="720" loading="lazy" alt="Slide titled ‘Having books improves reading ability’. Text: Having more books at home improves the performance of children when it comes to reading. Bars rise from no books to 25 or more books, plus 8.2 percent."></a>
+    <figcaption><span class="tape bad">Books read</span> is what he says. <span class="tape">Books at home</span> is what the slide says. <a class="ts" href="?t=28:18">28:18</a></figcaption>
+  </figure>
+  <p><strong>A shelf of books isn't a habit of reading.</strong> It may say more about the parents than the child. Three minutes later he sorts the whole table by what matters most, and the top four are the father's education, his job, the mother's education and her job. “Almost everything else is significantly secondary.” <a class="ts" href="?t=31:02">31:02</a></p>
+  <p>To be fair to the advice, the same table has a separate row called “Read a book”, and it's worth 7.1 marks in reading, not far off the 8.2 for shelves. <a class="ts" href="?t=31:14">31:14</a> He might have been right. But either way, these are children who differ in many ways at once. The survey can't tell you what happens if you switch off the TV.</p>
+</section>
+
+<section class="chap" id="toss" data-act="Three more labels" data-title="Who chose to field?">
+  <div class="act"><span>The live demo</span> <a class="ts" href="?t=39:11">39:11</a></div>
+  <h2>Who chose to field?</h2>
+  <p>The last example is the best, because he does it live. He opens a table of every IPL cricket match from 2008 to 2016, exports it, and builds a small pivot table in Excel. When the Kolkata Knight Riders choose to bat, how often do they win? What about when they choose to field?</p>
+  <figure>
+    <a href="slides/21-pivot.webp" data-lightbox data-caption="39:58. His pivot table, enlarged. Bat: 15 lost, 15 won. Field: 20 lost, 12 won."><img src="slides/21-pivot.webp" width="1296" height="408" loading="lazy" alt="Close-up of an Excel pivot table. Bat: false 15, true 15, total 30. Field: false 20, true 12, total 32. Grand total 62."></a>
+    <figcaption>“It's certainly better to bat.” <a class="ts" href="?t=40:03">40:03</a></figcaption>
+  </figure>
+  <p><a href="https://gramener.com/datasets/ipl-may-2016/matches">His dataset is still online</a>, so we tried to get the same table. It took some guessing. Counting the matches where Kolkata won the toss gives a different answer. <strong>To get his exact numbers, you have to keep the rows where <code>team1</code> is Kolkata.</strong></p>
+  <p>So what is <code>team1</code>? The file doesn't say. The very first row on his screen gives it away.</p>
+  <div class="wide rowcard-wrap" tabindex="0" role="region" aria-label="First row of the match file"><table class="rowcard">
+    <tr><th>team1</th><th>team2</th><th>toss_winner</th><th>toss_decision</th><th>winner</th></tr>
+    <tr><td>Kolkata Knight Riders</td><td>Royal Challengers Bangalore</td><td><strong>Royal Challengers Bangalore</strong></td><td><strong>field</strong></td><td>Kolkata Knight Riders</td></tr>
+  </table></div>
+  <p class="cap">Match 1, 18 April 2008, as in the file. <a class="ts" href="?t=38:03">38:03</a></p>
+  <p>Kolkata is listed first, but Bangalore won the toss and chose to field. Kolkata was sent in to bat. In all 577 matches, <strong>team1 is simply the side that batted first.</strong> So every “field” in his table was somebody else's choice.</p>
+  <div class="lab wide toss" id="lab-toss">
+    <h3>Same dots, three labels</h3>
+    <div class="row" role="radiogroup" aria-label="How to read the table" id="toss-view">
+      <button class="lbtn" type="button" role="radio" data-v="read">As he read it</button>
+      <button class="lbtn" type="button" role="radio" data-v="relabel">With the right label</button>
+      <button class="lbtn" type="button" role="radio" data-v="asked">The question he asked</button>
+    </div>
+    <div id="toss-out"></div>
+    <div class="key"><span><i class="w"></i>won</span><span><i></i>didn't win</span><span>One dot is one match</span></div>
+    <p class="verdict" id="toss-say" aria-live="polite"></p>
+    <div class="row"><label for="toss-team">Team</label><select id="toss-team"></select></div>
+    <p class="small">IPL matches, April 2008 to May 2016, from <a href="https://gramener.com/datasets/ipl-may-2016/matches">the dataset he used</a>. Team names are from that time.</p>
+  </div>
+  <p>Ask the question he meant to ask, and the answer turns over. <strong>When Kolkata chose to field, they won 23 of 39.</strong> When they chose to bat, 15 of 30. If anything, they should field. Though the honest answer is that 69 matches can't settle it.</p>
+  <p>He'd suggested that contestants do the same for Bangalore, Chennai and the rest. <a class="ts" href="?t=40:33">40:33</a> The menu above does that, eight years late.</p>
+</section>
+
+<section class="chap" id="check" data-act="What to do about it" data-title="Why we could check at all">
+  <div class="act"><span>What to do about it</span></div>
+  <h2>Why we could check at all</h2>
+  <p>Put the four side by side. <strong>None of them is a wrong number, and none is a badly drawn chart.</strong> Each is a right answer to a slightly different question.</p>
+  <ul class="four-list wide">
+    <li class="hd" aria-hidden="true"><span>The label it got</span><span>The label it needed</span><span>Where the truth was</span></li>
+    <li><span class="tape bad">Madurantakam</span><span class="tape">Modakkurichi</span><span>In a small box on his own slide</span></li>
+    <li><span class="tape bad">Bilaspur, Chhattisgarh</span><span class="tape">The other Bilaspur</span><span>In the weather file he put online</span></li>
+    <li><span class="tape bad">Books read</span><span class="tape">Books at home</span><span>In his slide's first sentence</span></li>
+    <li><span class="tape bad">They chose to field</span><span class="tape">The others chose to field</span><span>In row 1 of the table he shared</span></li>
+  </ul>
+  <p>The third column is the interesting one. We didn't need inside knowledge to find any of this. <strong>He had shown the data, on screen or online, every time.</strong> Expose is the format he nearly left off his list. It's also the one that let strangers check the other three.</p>
+  <p>He has a rule for the Explain format that everyone who makes charts should pin up:</p>
+  <div class="band night"><div class="inner">
+    <blockquote class="said big-q">
+      <p>I, as a reader, should not have to think.</p>
+      <cite>Anand · <a class="ts" href="?t=23:44">23:44</a></cite>
+    </blockquote>
+  </div></div>
+  <p>That's the right promise to make to a reader. But a reader who doesn't have to think won't catch your label either. <strong>So somebody has to do that thinking first, and it's you.</strong></p>
+  <div class="band night" style="margin-top:0"><div class="inner">
+    <h3>What to take away</h3>
+    <div class="cards">
+      <div class="card"><h4>Say one row out loud</h4><p>“Bangalore won the toss and fielded, so Kolkata batted.” One sentence, and the column explains itself.</p></div>
+      <div class="card"><h4>Name what was counted</h4><p>Books at home, not reading. Write the label for the thing you measured, not the thing you care about.</p></div>
+      <div class="card"><h4>If it's amazing, check the name</h4><p>An oddity no one can explain may be a fact about the file. Look there first.</p></div>
+      <div class="card"><h4>Put the data out</h4><p>It feels like the least of the four formats. It's the one that lets others put you right.</p></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="chap" id="now" data-act="What to do about it" data-title="What held up, and what's changed">
+  <div class="act"><span>Then and now</span></div>
+  <h2>What held up, and what's changed</h2>
+  <p>Most of it held up. Take the Doordarshi Party, his star of the Explain format. It contested 97 seats in the 1984 general election, 298 in 1989 and 321 in 1991. <a class="ts" href="?t=22:29">22:29</a> <strong>It never won one, and never came second.</strong> The candidate records agree with every number.</p>
+  <figure class="wide">
+    <a href="slides/14-doordarshi.webp" data-lightbox data-caption="22:52. The Most Persistent Party: 1991 elections, 321 candidates, 0 wins."><img src="slides/14-doordarshi.webp" width="1280" height="720" loading="lazy" alt="A web page titled The Most Persistent Party: DDP, with a map of dots across north India and the words 1991 elections, 321 candidates, 0 wins."></a>
+    <figcaption>“They never gave up.” <a class="ts" href="?t=22:52">22:52</a></figcaption>
+  </figure>
+  <p>A few things have moved since 2018:</p>
+  <ul>
+    <li><strong>No crowd like it came back,</strong> at least up to 2011, where our file ends. No Tamil Nadu seat had more than 31 candidates in 2001, 2006 or 2011. The deposit for an assembly seat, forfeited if you do badly, <a href="https://factly.in/480-candidates-contested-nalgonda/">went up from ₹250 to ₹10,000</a> after 1996.</li>
+    <li><strong>The demos are down.</strong> The election and survey pages gave an error when we tried them in December 2026. The survey tool <a href="https://web.archive.org/web/20160623214750/https://gramener.com/nas/">survives in the Internet Archive</a>. The cricket data is still up.</li>
+    <li><strong>The labels moved again.</strong> The Delhi Daredevils are now the Delhi Capitals, and Kings XI Punjab are the Punjab Kings. Anyone joining old cricket data to new will meet Aland and Alland all over again.</li>
+    <li><strong>Kolkata kept fielding.</strong> From 2017 to 2026 they won the toss 66 times and fielded in 54 of those, winning 29, according to <a href="https://cricsheet.org/">Cricsheet</a>.</li>
+  </ul>
+  <h3 class="wide" id="evidence">How we know</h3>
+  <div class="ledger-wrap wide">
+    <table class="ledger">
+      <thead><tr><th>Claim</th><th>Evidence</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>24 February 2018</td><td>The day the tournament's channel published the video. It's a studio recording with no audience, and nothing we found gives the filming date. “March 5th is the last date for submission” <a class="ts" href="?t=43:54">43:54</a> fits</td><td><span class="st ctx">Release date</span></td></tr>
+        <tr><td>He says Madurantakam for 1996</td><td>Two other machine transcripts hear the same name in 1984 and 1996, and he repeats it at <a class="ts" href="?t=18:38">18:38</a>. The records and his slide say Modakkurichi. So do <a href="https://en.wikipedia.org/wiki/Modakkurichi_Assembly_constituency">Wikipedia</a> and <a href="https://factly.in/480-candidates-contested-nalgonda/">Factly</a></td><td><span class="st bad">Wrong name</span></td></tr>
+        <tr><td>1,033 candidates, 88 with no votes</td><td>Counted from <a href="https://github.com/datameet/india-election-data">the candidate file</a>. Another 158 got one vote each. <a href="https://www.dtnext.in/news/chennai/when-1033-contestants-fought-for-modakurichi-seat-in-1996">DT Next</a> gives the same three figures</td><td><span class="st ok">Matches</span></td></tr>
+        <tr><td>Farmers were paid ₹500 each to stand <a class="ts" href="?t=18:42">18:42</a></td><td>That farmers stood in protest is also how DT Next, a Chennai newspaper, tells it: 1,016 of them filed nominations. We didn't find the ₹500 anywhere else</td><td><span class="st ctx">Partly confirmed</span></td></tr>
+        <tr><td>The Bilaspur mix-up</td><td>Our analysis of his 2012 weather file, <a href="../2014-03-07-flipkart-slash-n-visualising-big-data/#evidence">set out here</a>. We assume this film used the same file, because it shows the same oddity in the same place</td><td><span class="st ours">Our finding</span></td></tr>
+        <tr><td>Books at home</td><td>Read from the slide at <a class="ts" href="?t=28:18">28:18</a> and the table at <a class="ts" href="?t=31:14">31:14</a>, where “# Books” and “Read a book” are separate rows</td><td><span class="st ours">Our reading</span></td></tr>
+        <tr><td>The Kolkata table</td><td>We got his four numbers exactly by filtering team1 in his dataset. That team1 batted first in all 577 matches was checked against Cricsheet's ball-by-ball records. That he filtered this way is our inference: the filtering isn't shown</td><td><span class="st ours">Our finding</span></td></tr>
+        <tr><td>The Doordarshi Party was usually third only where three candidates stood <a class="ts" href="?t=23:09">23:09</a></td><td>It came third 40 times. Only one of those seats had just three candidates. Its 1989 count is 298 in the candidate file and 288 <a href="https://en.wikipedia.org/wiki/Doordarshi_Party">on Wikipedia</a></td><td><span class="st bad">Not so</span></td></tr>
+        <tr><td>West Bengal as “matriarchical” <a class="ts" href="?t=31:33">31:33</a></td><td>It isn't usually described that way. India's well-known matrilineal communities are in Meghalaya and Kerala. We left his theory about it off the page</td><td><span class="st bad">Doubtful</span></td></tr>
+        <tr><td>The national television and Meteorological Department stories</td><td>His own account</td><td><span class="st ctx">Not checked</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<aside class="dock" id="dock" aria-label="Video player">
+  <div class="dock-head"><span id="dock-mode-label">Story focus</span><span><b>Masterclass</b> Feb 2018</span></div>
+  <div class="vwrap">
+    <div id="yt"></div>
+    <img class="poster" src="slides/09-1996.webp" width="1280" height="720" alt="" aria-hidden="true">
+    <noscript><a class="nojs" href="https://youtu.be/5N10tVaNuD4">Watch on YouTube ↗</a></noscript>
+  </div>
+  <div class="resume" id="resume"><button type="button" id="resume-btn"><i class="bi bi-play-fill" aria-hidden="true"></i> <span>Play</span></button></div>
+  <div class="now" aria-live="polite"><span class="t" id="now-t">00:00</span><span id="now-title">Press any ▶ time in the story</span><span class="in-story" id="now-story"></span></div>
+  <div class="dock-ctrls">
+    <button type="button" class="dbtn mode" id="mode-btn" aria-pressed="false"><i class="bi bi-arrows-angle-expand" aria-hidden="true"></i> <span>Focus video</span></button>
+    <a class="dbtn wide-only" href="transcript.md" data-transcript><i class="bi bi-file-text" aria-hidden="true"></i> Transcript</a>
+    <button type="button" class="dbtn wide-only" id="share-btn"><i class="bi bi-link-45deg" aria-hidden="true"></i> <span>Share moment</span></button>
+    <button type="button" class="dbtn dock-min" id="min-btn" aria-expanded="true" aria-label="Hide the mini video"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+  </div>
+  <details class="chapters" open><summary>Moments in the video</summary><ol id="chapters"></ol></details>
+</aside>
+</div>
+
+<footer class="site">
+  <div><strong>Right chart, wrong label</strong> · Anand S's <em>Masterclass on Data Visualization</em> for the Data Artistry Tournament, February 2018 (45 min, including the introduction and rules).</div>
+  <div>Media: <a href="https://youtu.be/5N10tVaNuD4">video on YouTube</a> · <a href="https://github.com/sanand0/talks/releases/download/talks/2018-02-24-masterclass-data-visualization.opus">audio</a> · <a href="transcript.md" data-transcript>transcript</a> · <a href="https://www.youtube.com/watch?v=VfKGpDty-xE">the tournament finals</a> · <a href="https://github.com/pkd2512/nas-dataviz">one contestant's entry</a></div>
+  <div>Mentioned in the talk: <a href="https://ourworldindata.org/working-hours">Our World in Data on working hours</a> <a class="ts" href="?t=19:23">19:23</a> · <a href="https://www.youtube.com/watch?v=jbkSRLYSojo">Hans Rosling's BBC film</a> <a class="ts" href="?t=34:13">34:13</a> · <a href="https://d3js.org/">D3</a> and <a href="https://vega.github.io/vega/">Vega</a> <a class="ts" href="?t=34:57">34:57</a></div>
+  <div class="muted">Images are frames from the recording, except the comic. Quotes come from machine transcripts compared with each other and with the screen; nobody has proofread them by ear. Keyboard: <kbd>V</kbd> switches story and video, <kbd>[</kbd> and <kbd>]</kbd> move between sections.</div>
+</footer>
+
+<div class="jump-backdrop" id="jump-backdrop"></div>
+<nav class="jump on-hero" aria-label="Jump to section">
+  <button id="jump-prev" type="button" aria-label="Previous section"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+  <button class="jump-cur" id="jump-cur" type="button" aria-expanded="false" aria-controls="jump-menu"><i class="bi bi-list-ul" aria-hidden="true"></i><span id="jump-cur-label">Jump to…</span></button>
+  <button id="jump-next" type="button" aria-label="Next section"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+</nav>
+<div class="jump-menu" id="jump-menu" role="dialog" aria-label="All sections"></div>
+
+<dialog class="pop" id="pop" aria-labelledby="pop-title">
+  <div class="pop-head"><h3 id="pop-title">Transcript</h3><button type="button" id="pop-close" aria-label="Close">Close <i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+  <div class="pop-search" id="pop-search"><i class="bi bi-search" aria-hidden="true"></i><input id="pop-q" type="search" placeholder="Find in transcript…" aria-label="Find in transcript"><span id="pop-count"></span></div>
+  <div class="pop-body" id="pop-body"></div>
+</dialog>
+
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged image">
+  <img id="lb-img" src="data:," alt="">
+  <div class="lb-bar"><span id="lb-cap"></span><span class="lb-act"><a id="lb-open" href="#" target="_blank" rel="noopener">Open full size ↗</a><button type="button" id="lb-close">Close</button></span></div>
+</dialog>
+<script type="application/json" id="tn-data">{"n67":["WASHERMANPET","HARBOUR","BASIN BRIDGE","PARK TOWN","PERAMBUR","PURASAWALKAM","EGMORE","THOUSAND LIGHTS","TRIPLICANE","MYLAPORE","T-NAGAR","SAIDAPET","GUMMIDIPOONDI","PONNERI","THIRUVOTTIYUR","ST THOMAS MOUNT","TIRUPPORUR","CHENGALPATTU","MADURANTHAKAM","ACHARAPAKKAM","UTTIRAMERUR","KANCHEEPURAM","KUNNATHUR","SRIPERUMBUDUR","KADAMBATHUR","THIRUVALLUR","TIRUTTANI","ARAKKONAM","SHOLINGUR","RANIPET","ARCOT","KATPADI","GUDIYATTAM","PERNAMBATTU","NATRAMPALLI","TIRUPPATTUR","VANIYAMBADI","AMBUR","KAMIYAMBADI","VELLORE","ARANI","CHEYYAR","VANDAVASI","PERAMBALUR","POLUR","CHENGAM","THANDARAMBATTU","KALASAPAKKAM","TIRUVANNAMALAI","MELMALAYANUR","GINGEE","TINDIVANAM","VANUR","KANDAMANGALAM","VILLUPURAM","NELLIKUPPAM","CUDDALORE","PANRUTI","KURINJIPADI","BHUVANAGIRI","KATTUMANNARKOIL","CHIDAMBARAM","VRIDHACHALAM","MANGALUR","ULUNDURPET","TIRUKKOILUR","MUGAIYUR","RISHIVANDIYAM","SANKARAPURAM","KALLAKURICHI","HOSUR","UDDANAPALLE","KRISHNAGIRI","KAVERIPATTINAM","UTHANGARAI","HARUR","DHARMAPURI","PALACODU","PENNAGARAM","METTUR","TARAMANGALAM","OMALUR","SALEM-I","SALEM-II","YERCAUD","PANAMARATHUPATTI","VEERAPANDI","EDAPPADI","SANKARI","TIRUCHENGODU","KAPILAMALAI","NAMAKKAL","SENTHAMANGALAM","RASIPURAM","ATTUR","TALAVASAL","GUDALUR","UDHAGAMANDALAM","COONOOR","METTUPPALAYAM","AVANASHI","THONDAMUTHUR","SINGANALLUR","PERUR","COIMBATORE NORTH","COIMBATORE SOUTH","KINATHUKKADAVU","POLLACHI","VALPARAI","UDUMALPET","DHARAPURAM","VELLAKOIL","KANGAYAM","PONGALUR","PALLADAM","TIRUPPUR","MODAKKURICHI","PERUNDURAI","ERODE","BHAVANI","ANDHIYUR","GOBICHETTIPALAYAM","SATHYAMANGALAM","BHAVANISAGAR","ODDAMCHATRAM","PALANI","PERIYAKULAM","BODINAYAKKANUR","CUMBUM","THENI","ANDIPATTI","SEDAPATTI","THIRUMANGALAM","USILAMPATTI","NILAKKOTTAI","SHOLAVANDAN","THIRUPPARANKUNDRAM","MADURAI WEST","MADURAI CENTRAL","MADURAI EAST","MELUR SOUTH","MELUR NORTH","VADAMADURAI","DINDIGUL","ATHOOR","VEDASANDUR","ARAVAKURICHI","KARUR","THOTTIYAM","MUSIRI","UPPILIAPURAM","PERAMBALUR","VARAHUR","ANDIMADAM","JAYANKONDAM","ARIYALUR","LALGUDI","SRIRANGAM","TIRUCHIRAPALLI-I","TIRUCHIRAPALLI-II","THIRUVERAMBUR","KULITHALAI","KRISHNARAJAPURAM","KADAVUR","VIRALIMALAI","THIRUMAIYAM","ALANGUDI","PUDUKKOTTAI","THIRUVAIYARU","THANJAVUR","PAPANASAM","VALANGIMAN","KUMBAKONAM","ADUTHURAI","SIRKAZHI","SEMBANARKOIL","MAYURAM","KUTTALAM","KODAVASAL","NANNILAM","THIRUVARUR","NAGAPATTINAM","VEDARANYAM","THIRUTHURAIPUNDI","KOTTUR","MANNARGUDI","ORATHANADU","GANDHARVAKOTTAI","PATTUKKOTTAI","PERAVURANI","ARANTHANGI","TIRUPPATTUR","KARAIKUDI","TIRUVADANAI","ILAYANGUDI","RAMANATHAPURAM","KADALADI","MUDHUKULATHUR","PARAMAKUDI","SIVAGANGA","MANAMADURAI","KARIAPATTI","ARUPPUKKOTTAI","VIRUDHUNAGAR","SATTUR","SIVAKASI","SRIVILLIPUTHUR","RAJAPALAYAM","VILATHIKULAM","KOVILPATTI","OTTAPIDARAM","SANKARANKOVIL","VASUDEVANALLUR","KADAYANALLUR","TENKASI","ALANGULAM","AMBASAMUDRAM","CHERANMAHADEVI","GANGAIKONDAN","TIRUNELVELI","MELAPALAYAM","SRIVAIKUNTAM","TUTICORIN","TIRUCHENDUR","SATTANGULAM","NANGUNERI","RADHAPURAM","KANNIYAKUMARI","NAGERCOIL","KOLLACHAL","PADMANABHAPURAM","THIRUVATTAR","VILAVANCODE","KILLIYOOR"],"n77":["ROYAPURAM","HARBOUR","DR. RADHAKRISHNAN NAGAR","PARK TOWN","PERAMBUR","PURASAWALKAM","EGMORE","ANNA NAGAR","T-NAGAR","THOUSAND LIGHTS","CHEPAUK","TRIPLICANE","MYLAPORE","SAIDAPET","GUMMIDIPOONDI","PONNERI","THIRUVOTTIYUR","VILLIVAKKAM","ALANDUR","TAMBARAM","TIRUPPORUR","CHENGALPATTU","MADURANTHAKAM","ACHARAPAKKAM","UTHIRAMERUR","KANCHEEPURAM","SRIPERUMBUDUR","POONAMALLEE","THIRUVALLUR","TIRUTTANI","PALLIPET","ARAKKONAM","SHOLINGUR","RANIPET","ARCOT","KATPADI","GUDIYATTAM","PERNAMBATTU","VANIYAMBADI","NATRAMPALLI","TIRUPPATTUR","CHENGAM","THANDARAMBATTU","TIRUVANNAMALAI","KALASAPAKKAM","POLUR","ANAICUT","VELLORE","ARANI","CHEYYAR","VANDAVASI","PERANAMALLUR","MELMALAYANUR","GINGEE","TINDIVANAM","VANUR","KANDAMANGALAM","VILLUPURAM","MUGAIYUR","THIRUNAVALUR","ULUNDURPET","NELLIKUPPAM","CUDDALORE","PANRUTI","KURINJIPADI","BHUVANAGIRI","KATTUMANNARKOIL","CHIDAMBARAM","VRIDHACHALAM","MANGALUR","RISHIVANDIYAM","KALLAKURICHI","SANKARAPURAM","HOSUR","THALLI","KAVERIPATTINAM","KRISHNAGIRI","BARGUR","HARUR","MORAPPUR","PALACODU","DHARMAPURI","PENNAGARAM","METTUR","TARAMANGALAM","OMALUR","YERCAUD","SALEM-I","SALEM-II","VEERAPANDI","PANAMARATHUPATTI","ATTUR","TALAVASAL","RASIPURAM","SENTHAMANGALAM","NAMAKKAL","KAPILAMALAI","TIRUCHENGODU","SANKARI","EDAPPADI","METTUPPALAYAM","AVANASHI","THONDAMUTHUR","SINGANALLUR","COIMBATORE NORTH","COIMBATORE SOUTH","PERUR","KINATHUKKADAVU","POLLACHI","VALPARAI","UDUMALPET","DHARAPURAM","VELLAKOIL","PONGALUR","PALLADAM","TIRUPPUR","KANGAYAM","MODAKKURICHI","PERUNDURAI","ERODE","BHAVANI","ANDHIYUR","GOBICHETTIPALAYAM","BHAVANISAGAR","SATHYAMANGALAM","COONOOR","UDHAGAMANDALAM","GUDALUR","PALANI","ODDAMCHATRAM","PERIYAKULAM","THENI","BODINAYAKKANUR","CUMBUM","ANDIPATTI","SEDAPATTI","THIRUMANGALAM","USILAMPATTI","NILAKKOTTAI","SHOLAVANDAN","THIRUPPARANKUNDRAM","MADURAI WEST","MADURAI CENTRAL","MADURAI EAST","SAMAYANALLUR","MELUR","NATHAM","DINDIGUL","ATHOOR","VEDASANDUR","ARAVAKURICHI","KARUR","KRISHNARAJAPURAM","MARUNGAPURI","KULITHALAI","THOTTIYAM","UPPILIAPURAM","MUSIRI","LALGUDI","PERAMBALUR","VARAHUR","ARIYALUR","ANDIMADAM","JAYANKONDAM","SRIRANGAM","TIRUCHIRAPALLI-I","TIRUCHIRAPALLI-II","THIRUVERUMBUR","SIRKAZHI","POOMPUHAR","MAYURAM","KUTTALAM","NANNILAM","THIRUVARUR","NAGAPATTINAM","VEDARANYAM","THIRUTHURAIPUNDI","MANNARGUDI","PATTUKKOTTAI","PERAVURANI","ORATHANADU","THIRUVONAM","THANJAVUR","THIRUVAIYARU","PAPANASAM","VALANGIMAN","KUMBAKONAM","THIRUVIDAIMARUDUR","THIRUMAIYAM","KOLATHUR","PUDUKKOTTAI","ALANGUDI","ARANTHANGI","TIRUPPATTUR","KARAIKUDI","TIRUVADANAI","ILAYANGUDI","SIVAGANGA","MANAMADURAI","PARAMAKUDI","RAMANATHAPURAM","KADALADI","MUDHUKULATHUR","ARUPPUKKOTTAI","SATTUR","VIRUDHUNAGAR","SIVAKASI","SRIVILLIPUTHUR","RAJAPALAYAM","VILATHIKULAM","OTTAPIDARAM","KOVILPATTI","SANKARANKOVIL","VASUDEVANALLUR","KADAYANALLUR","TENKASI","ALANGULAM","TIRUNELVELI","PALAYAMKOTTAI","CHERANMAHADEVI","AMBASAMUDRAM","NANGUNERI","RADHAPURAM","SATTANGULAM","TIRUCHENDUR","SRIVAIKUNTAM","TUTICORIN","KANNIYAKUMARI","NAGERCOIL","KOLLACHAL","PADMANABHAPURAM","THIRUVATTAR","VILAVANCODE","KILLIYOOR"],"c":{"1967":[4,3,4,5,3,3,3,5,3,2,3,5,3,3,2,3,4,3,3,2,2,3,3,5,2,3,3,3,4,7,3,3,3,3,2,3,3,3,3,6,4,4,4,5,3,5,3,3,3,5,6,2,2,2,3,5,3,2,4,3,5,4,4,7,3,2,4,3,3,4,2,2,3,2,3,4,5,5,3,4,2,4,4,3,2,4,2,2,4,3,5,4,2,6,2,5,3,2,2,3,2,3,4,3,2,3,4,3,2,3,3,3,4,4,3,3,3,3,4,3,2,3,3,3,3,2,2,3,2,2,2,5,5,3,5,3,3,3,3,5,2,2,4,2,3,4,2,4,4,5,3,5,5,3,4,3,5,3,3,3,3,4,5,2,5,3,2,3,3,3,3,2,3,5,3,2,4,4,2,3,3,4,4,3,3,3,2,3,3,4,3,3,3,3,2,2,3,4,6,2,3,3,7,4,2,4,3,4,3,4,3,4,3,3,3,3,3,4,5,3,3,7,2,4,3,2,2,3,2,4,4,3,4,4],"1971":[3,3,5,2,3,3,2,6,4,2,5,5,2,3,4,3,5,8,2,5,3,3,3,2,2,3,2,3,2,2,5,4,4,4,2,2,4,4,5,5,2,2,2,2,2,3,2,2,2,4,2,4,3,3,3,5,3,3,2,6,3,3,3,5,3,2,4,2,2,2,3,4,2,2,3,4,3,2,2,3,2,4,3,4,2,4,4,2,3,3,3,4,3,3,2,4,3,6,6,2,3,3,4,3,4,3,2,3,5,4,3,4,3,3,3,3,4,2,2,3,2,4,3,4,3,3,3,3,3,2,4,4,2,2,2,3,4,3,4,4,4,2,2,4,3,3,4,2,2,4,3,4,3,2,3,4,5,3,3,4,2,2,3,2,3,6,3,4,5,2,2,5,3,2,3,3,2,4,4,3,3,3,3,3,2,4,3,3,2,5,3,2,2,3,5,4,6,5,3,4,2,4,3,6,6,4,2,2,3,2,4,2,2,2,2,2,3,2,4,2,5,8,2,3,3,2,2,4,3,3,3,3,4,3],"1977":[8,9,6,7,4,10,4,8,11,5,4,5,6,6,7,6,6,9,9,5,7,7,6,4,5,7,5,6,6,7,6,6,7,7,5,7,7,5,7,8,7,7,4,5,5,5,7,7,5,7,8,6,9,7,5,6,6,4,7,9,8,5,6,3,7,7,7,8,8,6,8,7,5,4,5,4,5,4,6,7,5,7,5,7,7,6,4,8,4,5,4,4,4,7,5,7,6,8,7,4,8,6,6,5,7,6,8,4,8,8,4,6,6,8,5,6,6,10,5,7,4,7,7,10,5,9,4,13,5,6,4,5,4,6,4,5,5,5,4,5,8,5,6,6,7,4,5,6,5,7,6,7,4,5,5,6,4,4,5,6,5,6,5,6,6,5,5,5,5,4,4,5,4,4,4,5,4,5,6,4,5,5,5,6,5,4,5,6,7,5,6,5,7,5,4,4,8,7,5,6,5,8,9,12,8,6,6,8,6,7,9,5,5,6,5,5,8,6,5,4,5,6,6,6,5,4,5,7,7,4,6,5,4,3],"1980":[5,4,11,5,2,4,3,10,8,2,4,7,7,4,3,8,4,5,4,7,5,3,4,2,6,6,3,6,6,5,3,5,5,5,4,4,4,7,2,3,3,3,4,7,4,5,3,5,3,2,5,4,4,6,4,4,5,4,6,4,4,4,7,5,7,4,3,4,3,6,4,3,4,6,3,4,4,3,4,6,3,3,3,5,5,2,4,10,5,5,4,3,2,8,3,4,4,6,4,8,6,3,2,5,5,7,3,2,3,4,2,5,4,3,4,5,5,5,6,10,4,4,4,6,2,4,4,4,3,4,6,2,3,6,5,2,4,4,2,2,6,7,6,9,5,6,4,5,4,2,4,5,3,5,4,6,5,2,4,5,4,5,2,4,2,5,2,3,2,2,4,3,3,3,2,3,2,4,3,2,3,3,2,5,7,4,2,2,3,4,5,5,7,6,3,4,5,4,4,5,6,5,5,7,7,3,11,6,5,6,2,4,5,3,6,4,4,4,2,5,4,5,6,6,7,6,3,4,6,2,5,4,5,3],"1984":[7,6,11,8,7,11,5,10,9,8,7,14,9,5,3,4,7,13,7,9,5,5,90,3,4,6,7,7,4,4,3,5,4,7,4,5,11,3,8,9,7,5,6,4,3,3,6,5,4,4,8,7,6,6,4,2,2,5,6,4,5,9,6,2,4,3,2,4,4,7,6,2,4,7,5,3,6,3,4,5,4,3,5,6,10,9,2,15,9,7,9,7,7,8,3,9,5,18,4,4,4,6,12,11,10,15,7,2,5,6,6,2,2,6,8,15,5,5,3,13,3,3,5,3,6,3,3,8,3,9,7,7,3,9,7,5,5,7,4,7,11,5,8,16,5,5,6,8,7,7,5,8,4,5,5,7,4,10,6,4,3,4,7,8,6,13,10,14,4,8,5,4,4,2,7,3,3,4,6,7,3,6,4,9,4,4,8,3,4,4,7,4,4,5,4,5,6,5,7,4,5,9,10,6,6,5,13,6,4,8,4,8,5,6,4,5,7,4,3,4,3,6,9,7,9,7,9,5,10,4,3,4,2,5],"1989":[27,26,19,19,15,29,9,26,29,18,22,16,20,29,9,7,18,31,28,22,10,15,14,9,14,14,7,20,12,16,4,8,16,18,15,10,23,7,20,13,10,7,9,10,8,6,9,12,11,15,7,12,10,9,20,7,12,14,12,13,9,12,12,7,14,9,10,12,13,10,7,9,6,17,10,4,10,9,7,16,10,15,16,14,16,20,8,33,15,13,8,13,11,14,6,11,19,26,9,8,17,6,16,18,30,20,9,6,14,9,13,8,14,6,14,21,17,15,18,50,15,14,16,13,8,8,11,13,9,13,12,12,9,7,12,10,11,16,9,9,11,18,22,31,11,14,7,19,12,12,12,22,9,15,8,9,6,9,5,9,8,5,13,10,22,27,18,17,7,7,7,8,4,6,11,8,6,7,6,5,6,6,11,12,7,8,7,11,4,6,16,8,12,10,10,8,8,10,12,6,14,8,14,20,20,29,23,24,9,14,8,16,9,5,13,13,14,15,23,10,17,14,12,14,17,10,14,11,19,6,10,7,6,14],"1991":[9,19,13,18,14,16,8,20,16,24,14,13,14,15,11,5,11,17,12,12,7,10,9,6,5,16,5,10,14,8,264,6,8,6,5,8,7,7,14,5,7,9,6,9,7,9,11,11,7,5,4,3,6,8,6,9,8,7,6,6,8,8,9,4,4,6,8,9,10,7,7,6,8,7,8,7,6,16,5,4,8,8,5,12,9,9,5,19,28,18,10,7,5,13,3,9,12,18,6,5,13,8,12,15,25,27,14,9,16,7,10,8,7,6,14,30,32,16,11,16,14,5,11,13,8,10,10,8,4,10,14,11,8,8,10,14,10,15,8,11,15,18,13,13,14,13,7,14,10,7,249,16,7,6,11,6,4,14,11,6,4,7,5,6,6,14,15,10,4,4,7,7,3,4,11,6,5,8,6,7,4,5,6,7,8,4,10,7,5,6,11,6,16,5,10,6,6,9,4,5,11,7,7,14,34,25,17,10,9,6,6,14,5,6,11,11,10,13,16,11,9,19,9,8,20,8,19,13,11,8,9,7,7,12],"1996":[18,33,21,19,8,22,8,27,34,24,23,16,15,29,12,7,15,34,27,26,12,17,20,15,13,22,8,18,10,16,11,10,9,20,10,13,16,15,17,12,16,9,10,14,9,8,7,22,11,20,8,9,17,14,17,13,6,14,13,9,8,18,20,8,17,11,6,21,18,13,15,9,9,12,12,9,16,22,7,12,10,13,11,19,25,15,6,25,23,17,14,17,15,32,6,12,25,34,19,17,16,9,20,38,20,22,31,10,22,10,19,8,10,13,25,57,22,1033,45,60,17,11,8,15,12,12,9,16,11,18,28,22,23,13,12,15,17,9,13,17,27,25,27,29,18,13,13,36,30,20,11,37,10,8,14,11,6,28,11,20,9,10,10,9,19,44,25,20,6,9,17,13,7,5,9,6,5,12,7,7,3,15,21,11,18,10,23,11,14,12,22,15,23,12,10,11,12,9,7,13,15,13,14,22,46,39,35,26,14,18,13,34,12,16,20,29,34,20,37,22,22,19,14,17,30,12,39,17,20,17,19,14,17,12],"2001":[8,6,9,11,10,11,9,13,11,11,10,15,9,11,9,10,7,14,10,16,6,10,12,6,10,9,6,7,12,10,8,6,6,12,4,9,6,8,9,8,10,7,8,10,8,7,8,8,5,7,8,11,8,5,5,10,7,12,6,5,3,5,7,5,8,12,8,7,9,5,4,6,9,11,8,4,6,6,9,8,7,8,11,8,10,11,8,12,12,12,11,11,7,7,8,11,12,11,4,7,9,6,8,8,6,6,8,4,8,9,6,4,7,7,8,6,11,16,9,14,9,8,8,9,5,5,8,7,10,10,6,11,9,7,10,8,6,9,8,11,8,9,9,8,11,10,11,6,8,8,9,9,8,5,6,9,4,4,8,4,5,5,6,6,6,10,7,12,4,5,8,7,4,6,5,4,4,5,8,4,4,3,9,6,6,7,8,5,7,5,9,6,8,5,5,6,7,7,5,5,9,9,7,12,16,12,9,11,8,5,8,6,7,5,7,6,7,10,8,7,9,6,8,11,10,6,12,9,7,5,8,7,8,6]}}</script>
+<script type="application/json" id="ipl-data">{"t":["Mumbai Indians","Royal Challengers Bangalore","Kings XI Punjab","Delhi Daredevils","Kolkata Knight Riders","Chennai Super Kings","Rajasthan Royals","Deccan Chargers","Sunrisers Hyderabad","Pune Warriors","Gujarat Lions","Kochi Tuskers Kerala","Rising Pune Supergiants"],"m":[[4,1,1,"f",4],[5,2,5,"b",5],[6,3,6,"b",3],[0,1,0,"b",1],[7,4,7,"b",4],[2,6,2,"b",6],[7,3,7,"b",3],[5,0,0,"f",5],[7,6,6,"f",6],[2,0,0,"f",2],[1,6,6,"f",6],[4,5,4,"b",5],[0,7,7,"f",7],[3,2,3,"b",2],[5,1,5,"b",5],[4,0,4,"b",0],[3,1,1,"f",3],[7,2,2,"f",2],[6,4,6,"b",6],[5,3,5,"b",3],[7,1,7,"b",1],[2,4,2,"b",2],[0,3,3,"f",0],[5,6,5,"b",6],[1,2,2,"f",2],[5,7,7,"f",7],[6,0,0,"f",0],[3,5,5,"f",5],[4,1,4,"b",4],[7,6,6,"f",6],[1,0,0,"f",0],[5,2,2,"f",5],[4,7,4,"b",4],[3,6,6,"f",6],[1,2,1,"b",2],[4,3,4,"b",4],[5,0,0,"f",0],[2,6,6,"f",2],[3,7,7,"f",3],[4,0,0,"f",0],[3,2,3,"b",2],[6,1,1,"f",6],[0,7,7,"f",0],[4,5,4,"b",5],[1,3,3,"f",3],[4,6,6,"f",6],[2,0,0,"f",2],[1,5,1,"b",1],[7,2,2,"f",2],[0,3,3,"f",3],[6,5,6,"b",6],[1,7,7,"f",1],[2,4,2,"b",4],[0,6,6,"f",6],[7,5,7,"b",5],[6,3,3,"f",6],[2,5,2,"b",5],[5,6,6,"f",6],[0,5,5,"f",0],[1,6,1,"b",1],[2,3,3,"f",3],[4,7,4,"b",7],[5,1,5,"b",5],[2,4,4,"f",4],[7,1,7,"b",7],[3,5,3,"b",3],[6,4,4,"f",6],[1,2,1,"b",2],[7,0,7,"b",7],[1,3,1,"b",3],[2,6,2,"b",2],[5,7,7,"f",7],[0,4,0,"b",0],[3,6,3,"b",6],[4,1,4,"b",1],[2,0,2,"b",2],[7,3,3,"f",3],[5,6,6,"f",5],[0,4,0,"b",0],[1,2,1,"b",1],[7,6,7,"b",6],[5,3,3,"f",5],[4,2,4,"b",2],[0,1,0,"b",1],[5,7,5,"b",5],[6,2,2,"f",6],[4,3,4,"b",3],[7,0,7,"b",7],[1,6,6,"f",6],[5,2,5,"b",5],[0,3,0,"b",3],[7,2,2,"f",2],[6,5,6,"b",5],[0,1,0,"b",0],[4,3,3,"f",3],[7,6,7,"b",7],[4,1,1,"f",1],[2,0,2,"b",0],[3,7,7,"f",3],[5,1,5,"b",1],[6,0,6,"b",6],[3,2,2,"f",2],[0,5,0,"b",5],[4,7,7,"f",7],[2,7,7,"f",2],[3,6,3,"b",3],[5,4,5,"b",4],[3,1,3,"b",1],[6,4,4,"f",4],[5,2,5,"b",5],[0,3,3,"f",3],[1,7,1,"b",1],[3,7,7,"f",7],[5,1,1,"f",1],[7,1,1,"f",7],[4,7,7,"f",4],[0,6,0,"b",0],[2,3,3,"f",3],[1,4,4,"f",4],[7,5,7,"b",7],[6,3,3,"f",3],[2,1,2,"b",1],[5,4,5,"b",5],[0,3,3,"f",0],[6,1,1,"f",1],[3,5,3,"b",5],[7,2,2,"f",7],[6,4,6,"b",6],[0,1,0,"b",1],[7,3,7,"b",7],[2,5,5,"f",2],[4,0,4,"b",0],[1,5,5,"f",1],[6,2,2,"f",6],[5,0,0,"f",0],[7,6,7,"b",6],[4,2,4,"b",4],[3,1,1,"f",3],[6,5,6,"b",6],[0,7,7,"f",0],[3,4,3,"b",3],[2,0,0,"f",0],[1,5,1,"b",5],[3,6,3,"b",3],[4,7,4,"b",4],[2,1,2,"b",1],[5,6,5,"b",5],[0,7,0,"b",0],[4,2,4,"b",2],[3,1,3,"b",3],[6,7,6,"b",6],[5,0,5,"b",5],[2,6,2,"b",6],[4,3,4,"b",4],[1,7,7,"f",7],[0,2,0,"b",2],[5,7,5,"b",7],[4,1,1,"f",1],[3,2,3,"b",2],[0,6,6,"f",0],[7,1,1,"f",7],[0,3,0,"b",0],[4,5,4,"b",5],[6,1,6,"b",1],[5,3,5,"b",3],[2,7,7,"f",7],[0,1,1,"f",0],[6,4,6,"b",4],[2,5,5,"f",5],[7,3,7,"b",7],[0,4,0,"b",4],[0,1,0,"b",0],[5,7,5,"b",5],[7,1,7,"b",1],[5,0,5,"b",5],[5,4,5,"b",5],[7,6,6,"f",6],[11,1,11,"b",1],[3,0,3,"b",0],[2,9,2,"b",9],[4,7,4,"b",4],[3,6,3,"b",6],[1,0,0,"f",0],[5,2,2,"f",2],[11,9,11,"b",9],[7,1,1,"f",7],[6,4,4,"f",4],[0,11,11,"f",11],[5,1,5,"b",5],[7,2,2,"f",2],[9,3,3,"f",3],[6,4,4,"f",4],[5,11,11,"f",11],[7,3,7,"b",7],[9,0,9,"b",0],[11,4,4,"f",11],[2,6,6,"f",2],[0,5,5,"f",0],[4,1,1,"f",1],[3,2,2,"f",3],[0,7,7,"f",0],[11,6,6,"f",6],[5,9,9,"f",5],[3,1,1,"f",1],[9,5,9,"b",5],[7,11,11,"f",7],[4,3,3,"f",4],[0,6,6,"f",6],[1,9,9,"f",1],[3,11,3,"b",3],[2,4,4,"f",4],[9,6,6,"f",6],[5,7,5,"b",5],[0,2,2,"f",0],[3,11,11,"f",11],[4,7,7,"f",4],[6,5,6,"b",5],[0,9,9,"f",0],[11,4,4,"f",11],[7,3,3,"f",3],[1,2,2,"f",1],[5,4,5,"b",4],[0,3,3,"f",0],[11,1,11,"b",1],[2,9,2,"b",9],[5,6,6,"f",5],[7,9,7,"b",9],[2,0,0,"f",2],[6,1,1,"f",1],[5,3,5,"b",5],[11,2,2,"f",2],[4,1,1,"f",1],[7,0,7,"b",7],[2,3,3,"f",2],[6,11,11,"f",11],[9,7,7,"f",7],[2,1,2,"b",2],[5,11,5,"b",5],[9,4,4,"f",4],[0,6,0,"b",6],[7,2,2,"f",7],[3,9,3,"b",-1],[5,1,1,"f",1],[4,0,0,"f",0],[1,5,5,"f",5],[4,0,0,"f",0],[1,0,0,"f",1],[5,1,5,"b",5],[5,0,0,"f",0],[4,3,3,"f",3],[9,0,0,"f",9],[6,2,2,"f",6],[1,3,3,"f",1],[5,7,7,"f",5],[6,4,4,"f",6],[9,2,9,"b",9],[7,0,7,"b",0],[4,1,1,"f",4],[5,3,3,"f",3],[0,6,6,"f",0],[1,5,1,"b",5],[9,2,2,"f",2],[6,4,6,"b",4],[7,3,7,"b",3],[5,9,5,"b",9],[2,4,4,"f",2],[6,1,6,"b",6],[0,3,3,"f",3],[7,6,7,"b",6],[9,1,9,"b",1],[2,4,2,"b",4],[7,3,7,"b",3],[5,9,9,"f",5],[2,1,1,"f",1],[6,5,6,"b",5],[9,3,3,"f",9],[0,2,0,"b",2],[7,4,4,"f",4],[1,6,6,"f",1],[9,3,9,"b",3],[2,0,2,"b",0],[7,9,7,"b",7],[3,0,0,"f",3],[2,5,2,"b",2],[4,1,4,"b",4],[3,6,3,"b",3],[7,0,0,"f",0],[5,4,5,"b",4],[7,9,7,"b",7],[6,3,6,"b",3],[1,2,2,"f",2],[0,9,0,"b",0],[5,7,5,"b",5],[4,9,4,"b",4],[6,2,6,"b",6],[5,0,0,"f",0],[7,1,1,"f",1],[3,4,3,"b",4],[9,6,9,"b",6],[2,7,7,"f",2],[0,1,1,"f",1],[6,5,5,"f",5],[1,9,9,"f",1],[0,4,0,"b",0],[3,5,5,"f",5],[6,9,6,"b",6],[7,2,7,"b",2],[1,0,0,"f",0],[4,5,5,"f",5],[2,3,2,"b",3],[4,0,0,"f",4],[5,2,2,"f",2],[1,3,3,"f",1],[6,7,6,"b",7],[2,3,3,"f",3],[4,9,4,"b",4],[7,1,1,"f",7],[6,0,6,"b",0],[4,3,4,"b",4],[5,0,0,"f",5],[5,3,3,"f",5],[5,4,5,"b",4],[3,4,4,"f",4],[1,0,0,"f",1],[8,9,9,"f",8],[6,3,6,"b",6],[0,5,0,"b",0],[9,2,9,"b",2],[1,8,1,"b",8],[6,4,4,"f",6],[0,3,0,"b",0],[2,5,5,"f",5],[4,1,1,"f",1],[6,9,6,"b",9],[3,8,3,"b",8],[0,9,0,"b",0],[1,5,5,"f",5],[4,8,4,"b",4],[2,6,6,"f",6],[9,5,9,"b",9],[2,4,4,"f",2],[3,1,1,"f",1],[8,9,9,"f",8],[6,0,6,"b",6],[5,3,5,"b",5],[2,8,2,"b",8],[4,5,4,"b",5],[6,1,1,"f",1],[0,3,0,"b",3],[9,2,2,"f",2],[6,5,6,"b",5],[1,9,9,"f",1],[2,3,3,"f",2],[4,0,4,"b",0],[8,5,8,"b",5],[2,4,2,"b",4],[8,6,8,"b",6],[0,1,0,"b",0],[5,4,4,"f",5],[3,9,9,"f",3],[1,6,6,"f",6],[0,2,0,"b",0],[5,9,5,"b",5],[0,8,0,"b",8],[4,3,4,"b",3],[5,2,5,"b",5],[1,9,1,"b",1],[6,4,6,"b",4],[3,8,3,"b",8],[1,2,2,"f",2],[0,5,0,"b",0],[9,6,9,"b",6],[8,1,8,"b",1],[3,6,3,"b",6],[0,4,0,"b",0],[5,8,8,"f",5],[2,6,6,"f",6],[4,9,4,"b",4],[1,3,3,"f",1],[9,0,9,"b",0],[8,2,2,"f",8],[1,4,4,"f",4],[5,6,6,"f",6],[3,2,2,"f",2],[8,0,8,"b",0],[9,4,4,"f",9],[5,3,5,"b",5],[0,6,6,"f",0],[1,2,2,"f",2],[8,6,8,"b",8],[2,0,0,"f",2],[9,3,9,"b",9],[1,5,5,"f",1],[4,8,4,"b",8],[5,0,5,"b",5],[8,6,8,"b",6],[6,0,6,"b",0],[0,5,0,"b",0],[4,0,4,"b",4],[3,1,1,"f",1],[5,2,5,"b",2],[8,6,6,"f",6],[0,1,1,"f",1],[4,3,4,"b",3],[6,2,2,"f",2],[5,3,5,"b",5],[2,8,8,"f",2],[5,6,6,"f",5],[4,1,1,"f",4],[8,3,8,"b",8],[0,5,0,"b",5],[1,6,6,"f",6],[2,4,4,"f",2],[0,3,0,"b",3],[8,5,8,"b",5],[1,2,2,"f",2],[6,4,6,"b",6],[8,0,0,"f",8],[5,4,5,"b",5],[2,0,2,"b",0],[3,6,6,"f",6],[8,1,1,"f",1],[6,4,4,"f",6],[3,5,5,"f",5],[0,1,1,"f",0],[3,4,3,"b",4],[2,5,5,"f",2],[8,6,6,"f",8],[2,1,1,"f",2],[3,8,8,"f",8],[0,5,5,"f",5],[2,4,4,"f",4],[1,6,1,"b",6],[8,0,8,"b",0],[6,5,6,"b",5],[1,3,3,"f",1],[8,2,2,"f",2],[0,4,4,"f",4],[6,3,3,"f",6],[5,1,5,"b",1],[8,4,8,"b",4],[0,6,0,"b",0],[3,2,2,"f",2],[1,8,1,"b",8],[5,4,4,"f",4],[2,0,0,"f",0],[4,1,1,"f",4],[5,8,8,"f",8],[0,3,3,"f",0],[2,6,6,"f",2],[1,5,5,"f",5],[8,4,4,"f",4],[3,2,2,"f",2],[6,0,0,"f",0],[4,2,2,"f",4],[0,5,5,"f",5],[2,5,5,"f",2],[2,4,4,"f",4],[0,4,4,"f",4],[5,3,3,"f",5],[6,2,2,"f",6],[5,8,5,"b",5],[4,1,1,"f",1],[3,6,6,"f",6],[2,0,0,"f",2],[1,8,8,"f",8],[0,6,0,"b",6],[5,4,4,"f",4],[2,3,2,"b",3],[8,6,6,"f",6],[0,5,0,"b",5],[3,8,3,"b",3],[2,4,4,"f",4],[5,6,5,"b",6],[0,1,1,"f",0],[3,4,4,"f",4],[6,2,2,"f",2],[8,4,4,"f",8],[5,1,1,"f",5],[3,0,0,"f",3],[6,1,1,"f",1],[0,8,0,"b",0],[5,2,5,"b",5],[3,1,1,"f",1],[8,2,2,"f",8],[4,3,4,"b",4],[1,6,6,"f",-1],[5,4,4,"f",5],[2,3,3,"f",3],[0,6,6,"f",0],[4,1,1,"f",1],[8,5,5,"f",8],[0,2,0,"b",0],[6,3,3,"f",6],[5,1,5,"b",5],[4,8,8,"f",4],[3,0,3,"b",0],[1,2,2,"f",1],[8,6,6,"f",8],[5,0,5,"b",0],[2,4,2,"b",4],[8,3,8,"b",8],[1,0,1,"b",1],[5,6,5,"b",5],[8,2,8,"b",8],[5,3,5,"b",3],[2,1,1,"f",2],[0,4,4,"f",0],[8,1,8,"b",1],[2,5,2,"b",5],[6,4,6,"b",6],[3,1,1,"f",-1],[8,0,8,"b",0],[0,5,0,"b",0],[1,6,1,"b",1],[1,5,5,"f",5],[0,5,5,"f",0],[0,12,0,"b",12],[3,4,4,"f",4],[2,10,10,"f",10],[1,8,8,"f",1],[4,0,0,"f",0],[12,10,12,"b",10],[2,3,3,"f",3],[8,4,8,"b",4],[0,10,10,"f",10],[12,2,12,"b",2],[1,3,3,"f",3],[0,8,8,"f",8],[2,4,4,"f",4],[1,0,0,"f",0],[10,8,8,"f",8],[1,12,12,"f",1],[3,0,0,"f",3],[2,8,8,"f",8],[1,10,1,"b",10],[12,4,4,"f",4],[0,2,2,"f",0],[8,12,12,"f",12],[10,3,3,"f",10],[4,0,0,"f",0],[12,10,10,"f",10],[3,4,4,"f",3],[8,1,1,"f",8],[2,10,10,"f",2],[12,0,0,"f",0],[1,4,4,"f",4],[10,3,3,"f",3],[4,2,2,"f",4],[3,12,12,"f",12],[10,8,8,"f",8],[12,1,1,"f",1],[2,3,3,"f",2],[8,0,0,"f",8],[4,10,10,"f",10],[1,2,2,"f",1],[8,12,8,"b",8],[1,0,0,"f",0],[8,3,3,"f",3],[0,2,0,"b",2],[1,10,10,"f",1],[12,4,12,"b",4],[2,8,2,"b",8],[0,3,3,"f",0],[4,1,1,"f",1],[3,12,12,"f",12],[1,2,2,"f",1],[4,10,10,"f",10],[8,3,3,"f",3],[2,12,2,"b",12],[0,10,10,"f",10],[4,8,8,"f",4],[3,1,1,"f",1],[10,1,1,"f",1],[8,4,4,"f",8],[10,8,8,"f",8],[8,1,8,"b",8]]}</script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isNarrow = () => matchMedia("(max-width: 999px)").matches;
+  const cssVar = (n) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)) || 0;
+  const parseT = (s) => {
+    if (s == null || s === "") return null;
+    const p = String(s).split(":").map(Number);
+    return p.some(Number.isNaN) ? null : p.reduce((a, b) => a * 60 + b, 0);
+  };
+  const fmt = (t) => { t = Math.max(0, Math.floor(t)); return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ---------- theme ----------
+  $("#theme-btn").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("masterclass-2018-theme", root.dataset.theme); } catch (e) {}
+  });
+
+  // ---------- chapters (video moments → story sections) ----------
+  const CHAPTERS = [
+    ["00:11", "Viswas opens the tournament", "four"],
+    ["02:27", "“There is always a story to be told”", "four"],
+    ["05:47", "Four ways of telling a data story", "four"],
+    ["07:08", "Who does the work?", "four"],
+    ["09:10", "Thousands of pages of PDF", "names"],
+    ["10:21", "“This is where the work really begins”", "names"],
+    ["11:39", "Bandar and Machilipatnam", "names"],
+    ["12:38", "What does showing add?", "bilaspur"],
+    ["12:46", "A century of weather", "bilaspur"],
+    ["13:33", "The spot that blinks", "bilaspur"],
+    ["14:27", "A map of candidates", "wall"],
+    ["16:41", "1984: 90 candidates", "wall"],
+    ["17:04", "1996: over 1,000", "wall"],
+    ["17:39", "Palanisamy K, Palanisamy K", "wall"],
+    ["18:38", "The farmers' protest", "now"],
+    ["19:19", "An infographic on working hours", "check"],
+    ["21:29", "The party that never won", "now"],
+    ["23:44", "“I should not have to think”", "check"],
+    ["23:56", "Letting the audience explore", "books"],
+    ["24:23", "An interactive PowerPoint", "books"],
+    ["26:38", "The school survey", "books"],
+    ["27:48", "Books and marks", "books"],
+    ["28:33", "Does TV matter?", "books"],
+    ["31:02", "What matters most", "books"],
+    ["33:04", "Which tools?", "now"],
+    ["37:08", "Three datasets", "toss"],
+    ["38:00", "Every IPL match", "toss"],
+    ["39:11", "Kolkata: bat or field?", "toss"],
+    ["40:20", "Turn it into a story", "toss"],
+    ["40:52", "Getting the data as an API", "toss"],
+    ["42:03", "“Have fun more than anything else”", "check"],
+    ["42:45", "Rules and dates", "now"],
+  ].map(([t, title, sec]) => ({ t: parseT(t), label: t, title, sec }));
+  $("#chapters").innerHTML = CHAPTERS.map((c, i) =>
+    `<li><a href="?t=${c.label}" data-chap="${i}" class="ts-chap"><span class="ct">${c.label}</span><span>${c.title}</span></a></li>`).join("");
+  const chapLinks = $$("#chapters a");
+  const chapFor = (t) => { let i = -1; CHAPTERS.forEach((c, k) => { if (c.t <= t + 0.5) i = k; }); return i; };
+  const sections = $$(".chap");
+  const secTitle = (id) => document.getElementById(id)?.dataset.title || "";
+
+  // ---------- URL state: ?t=mm:ss&view=video#section ----------
+  const urlState = () => {
+    const u = new URL(location.href);
+    return { t: parseT(u.searchParams.get("t")), view: u.searchParams.get("view") };
+  };
+  const buildUrl = ({ t, hash } = {}) => {
+    const u = new URL(location.href);
+    if (t != null) u.searchParams.set("t", fmt(t)); else if (t === null) u.searchParams.delete("t");
+    if (body.classList.contains("watch")) u.searchParams.set("view", "video"); else u.searchParams.delete("view");
+    if (hash !== undefined) u.hash = hash ? "#" + hash : "";
+    return u.pathname + u.search.replace(/%3A/gi, ":") + u.hash;
+  };
+  let urlT = urlState().t;
+
+  // ---------- one persistent YouTube player (IFrame Player API) ----------
+  // Created once inside .vwrap and never moved or re-created: story/video focus only changes CSS, so playback never resets.
+  const VID = "5N10tVaNuD4";
+  let player = null, ready = false, pending = null, lastT = urlT || 0, poll = 0;
+  const resume = $("#resume"), resumeBtn = $("#resume-btn");
+  let resumeT = urlT || 0;
+  const state = () => (ready && player.getPlayerState ? player.getPlayerState() : -1);
+  const getT = () => (ready && player.getCurrentTime ? player.getCurrentTime() || lastT : lastT);
+  const showResume = (t) => { resumeT = t; resumeBtn.querySelector("span").textContent = `Play from ${fmt(t)}`; resume.classList.add("show"); };
+  const hideResume = () => resume.classList.remove("show");
+  window.onYouTubeIframeAPIReady = () => {
+    const vars = { playsinline: 1, rel: 0, modestbranding: 1 };
+    if (urlT) vars.start = Math.floor(urlT);
+    if (/^https?:/.test(location.protocol)) vars.origin = location.origin;
+    player = new YT.Player("yt", {
+      videoId: VID, width: "100%", height: "100%", playerVars: vars,
+      events: {
+        onReady: () => {
+          ready = true;
+          $(".vwrap .poster")?.remove();
+          player.getIframe().title = "Masterclass on Data Visualization, Anand S, Data Artistry Tournament 2018 (YouTube)";
+          if (pending != null) { const t = pending; pending = null; startAt(t); }
+          else if (urlT) { onTime(); showResume(urlT); }
+        },
+        onStateChange: (e) => {
+          if (e.data === 1) {
+            hideResume();
+            if (body.classList.contains("dock-collapsed")) { body.classList.remove("dock-collapsed"); syncMin(); }
+            clearInterval(poll); poll = setInterval(() => { lastT = player.getCurrentTime(); onTime(); }, 300);
+          } else {
+            clearInterval(poll);
+            if (ready) { lastT = player.getCurrentTime() || lastT; onTime(); }
+          }
+        },
+      },
+    });
+  };
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+  const startAt = (t) => {
+    lastT = t;
+    const s = state();
+    if (s === 1 || s === 2 || s === 3) player.seekTo(t, true);
+    else player.loadVideoById({ videoId: VID, startSeconds: t });
+    player.playVideo();
+    onTime();
+    setTimeout(() => { const s2 = state(); if (s2 !== 1 && s2 !== 3) showResume(t); }, 1800);
+  };
+  const ensureDockVisible = () => {
+    if (isNarrow()) { body.classList.remove("dock-collapsed"); syncMin(); return; }
+    const r = $("#dock").getBoundingClientRect();
+    if (r.top > innerHeight - 80 || r.bottom < 60) $("#room").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  };
+  const playAt = (t, { push = false, el = null } = {}) => {
+    if (push) {
+      const sec = el && el.closest(".chap");
+      history.pushState({ t }, "", buildUrl({ t, hash: sec ? sec.id : undefined }));
+      urlT = t;
+    }
+    ensureDockVisible();
+    if (ready) startAt(t); else { pending = t; lastT = t; onTime(); }
+    if (el) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+  };
+  resumeBtn.addEventListener("click", () => {
+    if (!ready) return;
+    const s = state();
+    if (s === 2 || s === 1) player.playVideo(); else startAt(resumeT);
+    hideResume();
+  });
+  const enhanceTs = (root = document) => {
+    $$("a.ts", root).forEach((a) => {
+      if (a.dataset.t) return;
+      const t = parseT(new URL(a.href, location.href).searchParams.get("t"));
+      a.dataset.t = t;
+      a.insertAdjacentHTML("afterbegin", '<i class="bi bi-play-fill" aria-hidden="true"></i>');
+      a.setAttribute("aria-label", `Play the video from ${a.textContent.trim()}`);
+    });
+  };
+  enhanceTs();
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a.ts, a.ts-chap");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    const t = a.classList.contains("ts-chap") ? CHAPTERS[+a.dataset.chap].t : +a.dataset.t;
+    const dlg = a.closest("dialog");
+    if (dlg) dlg.close();
+    playAt(t, { push: true, el: a.classList.contains("ts") && !dlg ? a : null });
+  });
+
+  // now-playing sync
+  const nowT = $("#now-t"), nowTitle = $("#now-title"), nowStory = $("#now-story");
+  let curChap = -2;
+  const onTime = () => {
+    const t = getT();
+    nowT.textContent = fmt(t);
+    const i = chapFor(t);
+    if (i === curChap) return;
+    curChap = i;
+    chapLinks.forEach((a, k) => { a.classList.toggle("is-now", k === i); if (k === i) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    if (i < 0) return;
+    const c = CHAPTERS[i];
+    nowTitle.textContent = c.title;
+    nowStory.innerHTML = `In the story: <a href="#${c.sec}">${esc(secTitle(c.sec))} ↓</a>`;
+    sections.forEach((s) => s.classList.toggle("is-now", s.id === c.sec));
+    const link = chapLinks[i], box = link.closest(".chapters");
+    if (box && box.scrollHeight > box.clientHeight) {
+      const lr = link.getBoundingClientRect(), br = box.getBoundingClientRect();
+      if (lr.top < br.top || lr.bottom > br.bottom) box.scrollTop += lr.top - br.top - box.clientHeight / 3;
+    }
+  };
+  if (urlT) onTime();
+  // story → chapter hints: mark the moments whose timestamps are on screen
+  const tsSeen = new Set();
+  let hintRaf = 0;
+  const tsIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? tsSeen.add(e.target) : tsSeen.delete(e.target)));
+    hintRaf ||= requestAnimationFrame(() => {
+      hintRaf = 0;
+      const idx = new Set([...tsSeen].map((a) => chapFor(+a.dataset.t)));
+      chapLinks.forEach((a, k) => a.classList.toggle("in-view", idx.has(k)));
+    });
+  });
+  $$("a.ts").filter((a) => !a.closest("dialog, .dock")).forEach((a) => tsIO.observe(a));
+  const shareBtn = $("#share-btn");
+  shareBtn.addEventListener("click", async () => {
+    const t = Math.floor(getT());
+    const sec = curChap >= 0 ? CHAPTERS[curChap].sec : "";
+    const u = new URL(location.href);
+    u.search = "?t=" + fmt(t); u.hash = sec ? "#" + sec : "";
+    const label = shareBtn.querySelector("span");
+    try { await navigator.clipboard.writeText(u.href.replace(/%3A/gi, ":")); label.textContent = `Copied ${fmt(t)}`; }
+    catch (e) { history.replaceState(history.state, "", u.pathname + u.search.replace(/%3A/gi, ":") + u.hash); label.textContent = "Link in address bar"; }
+    setTimeout(() => (label.textContent = "Share moment"), 2200);
+  });
+
+  // ---------- story ⇄ video focus (same iframe, CSS only) ----------
+  const modeBtn = $("#mode-btn"), modeLabel = $("#dock-mode-label");
+  const pickAnchor = () => {
+    const top = 80 + (isNarrow() && body.classList.contains("watch") ? cssVar("--dock-h") : 0);
+    return $$(".story .chap > *").find((el) => el.getBoundingClientRect().bottom > top);
+  };
+  const setMode = (watch, { replace = true } = {}) => {
+    if (body.classList.contains("watch") === watch) return;
+    const anchor = pickAnchor();
+    const before = anchor ? anchor.getBoundingClientRect().top : 0;
+    const storyVisible = $("#room").getBoundingClientRect().top < innerHeight * 0.5;
+    body.classList.toggle("watch", watch);
+    if (watch) body.classList.remove("dock-collapsed");
+    syncMin();
+    modeBtn.setAttribute("aria-pressed", String(watch));
+    modeBtn.innerHTML = watch
+      ? '<i class="bi bi-book" aria-hidden="true"></i> <span>Focus story</span>'
+      : '<i class="bi bi-arrows-angle-expand" aria-hidden="true"></i> <span>Focus video</span>';
+    modeLabel.textContent = watch ? "Video focus" : "Story focus";
+    if (replace) history.replaceState(history.state, "", buildUrl());
+    updateDockH();
+    // keep the paragraph the reader was on in place while the column resizes
+    if (anchor && storyVisible) {
+      const start = performance.now();
+      const keep = () => {
+        const d = anchor.getBoundingClientRect().top - before;
+        if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: "instant" });
+        if (performance.now() - start < 700) requestAnimationFrame(keep);
+      };
+      requestAnimationFrame(keep);
+    }
+  };
+  modeBtn.addEventListener("click", () => setMode(!body.classList.contains("watch")));
+  $("#hero-watch").addEventListener("click", (e) => {
+    e.preventDefault();
+    setMode(true);
+    $("#room").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  });
+  const updateDockH = () => {
+    const h = isNarrow() && body.classList.contains("watch") ? $("#dock").offsetHeight : 0;
+    document.documentElement.style.setProperty("--dock-h", h + "px");
+  };
+  new ResizeObserver(updateDockH).observe($("#dock"));
+  addEventListener("resize", updateDockH);
+  const minBtn = $("#min-btn");
+  function syncMin() {
+    const c = body.classList.contains("dock-collapsed");
+    minBtn.setAttribute("aria-expanded", String(!c));
+    minBtn.setAttribute("aria-label", c ? "Show the mini video" : "Hide the mini video");
+    minBtn.innerHTML = `<i class="bi ${c ? "bi-chevron-up" : "bi-chevron-down"}" aria-hidden="true"></i>`;
+  }
+  minBtn.addEventListener("click", () => { body.classList.toggle("dock-collapsed"); syncMin(); });
+  if (isNarrow() && !urlT) { body.classList.add("dock-collapsed"); syncMin(); }
+  if (urlState().view === "video") setMode(true, { replace: false });
+  if (urlT) showResume(urlT);
+
+  // ---------- history ----------
+  addEventListener("popstate", () => {
+    const { t, view } = urlState();
+    setMode(view === "video", { replace: false });
+    if (t != null && t !== urlT) {
+      lastT = t;
+      if (ready) { const s = state(); if (s === 1 || s === 2 || s === 3) player.seekTo(t, true); else player.cueVideoById({ videoId: VID, startSeconds: t }); }
+      onTime();
+      if (state() !== 1) showResume(t);
+    }
+    urlT = t;
+  });
+
+  // ---------- section jump nav ----------
+  const menu = $("#jump-menu"), backdrop = $("#jump-backdrop"), curBtn = $("#jump-cur"), curLabel = $("#jump-cur-label");
+  const groups = [];
+  sections.forEach((s) => {
+    const g = s.dataset.act;
+    if (!groups.length || groups[groups.length - 1].name !== g) groups.push({ name: g, items: [] });
+    groups[groups.length - 1].items.push(s);
+  });
+  menu.innerHTML = groups.map((g) => `<div class="jm-group">${g.name}</div><div class="jump-grid">${g.items.map((s) => {
+    const h = (s.querySelector("h2, h3")?.textContent || "").trim();
+    const same = h.replace(/\W/g, "").toLowerCase() === s.dataset.title.replace(/\W/g, "").toLowerCase();
+    return `<a href="#${s.id}" data-sec="${s.id}">${esc(s.dataset.title)}${same ? "" : `<small>${esc(h)}</small>`}</a>`;
+  }).join("")}</div>`).join("");
+  const openMenu = (open) => {
+    menu.classList.toggle("open", open); backdrop.classList.toggle("open", open);
+    curBtn.setAttribute("aria-expanded", String(open));
+    if (open) (menu.querySelector("a.is-cur") || menu.querySelector("a")).focus();
+    else if (menu.contains(document.activeElement)) curBtn.focus();
+  };
+  curBtn.addEventListener("click", () => openMenu(!menu.classList.contains("open")));
+  backdrop.addEventListener("click", () => openMenu(false));
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) openMenu(false); });
+  menu.addEventListener("keydown", (e) => { if (e.key === "Escape") openMenu(false); });
+  let curIdx = 0;
+  const goSec = (i) => {
+    i = Math.max(0, Math.min(sections.length - 1, i));
+    sections[i].scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    history.pushState(history.state, "", buildUrl({ hash: sections[i].id }));
+  };
+  $("#jump-prev").addEventListener("click", () => goSec(curIdx - 1));
+  $("#jump-next").addEventListener("click", () => goSec(curIdx + 1));
+  const progress = $("#progress"), jumpNav = $(".jump");
+  const onScroll = () => {
+    const line = innerHeight * 0.3 + cssVar("--dock-h");
+    let i = 0;
+    sections.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (i !== curIdx || !curLabel.dataset.init) {
+      curIdx = i; curLabel.dataset.init = 1;
+      curLabel.textContent = sections[i].dataset.title;
+      $$("a", menu).forEach((a) => a.classList.toggle("is-cur", a.dataset.sec === sections[i].id));
+      $("#jump-prev").disabled = i === 0;
+      $("#jump-next").disabled = i === sections.length - 1;
+    }
+    jumpNav.classList.toggle("on-hero", $("#room").getBoundingClientRect().top > innerHeight * 0.75 && !menu.classList.contains("open"));
+    const h = document.documentElement.scrollHeight - innerHeight;
+    progress.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + "%";
+  };
+  let ticking = false;
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { onScroll(); ticking = false; }); } }, { passive: true });
+  onScroll();
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea, select, dialog, [contenteditable]")) return;
+    if (e.key === "v" || e.key === "V") setMode(!body.classList.contains("watch"));
+    else if (e.key === "[") goSec(curIdx - 1);
+    else if (e.key === "]") goSec(curIdx + 1);
+  });
+
+  // ---------- popups: transcript and citations ----------
+  const pop = $("#pop"), popBody = $("#pop-body"), popTitle = $("#pop-title"), popSearch = $("#pop-search"), popQ = $("#pop-q"), popCount = $("#pop-count");
+  let popReturn = null;
+  const openPop = (title, html, { search = false } = {}) => {
+    popReturn = document.activeElement;
+    popTitle.textContent = title; popBody.innerHTML = html; enhanceTs(popBody);
+    popSearch.classList.toggle("on", search); popQ.value = ""; popCount.textContent = "";
+    pop.showModal(); popBody.scrollTop = 0;
+    if (search) popQ.focus();
+  };
+  pop.addEventListener("close", () => popReturn?.focus?.());
+  $("#pop-close").addEventListener("click", () => pop.close());
+  pop.addEventListener("click", (e) => { if (e.target === pop) pop.close(); });
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  popQ.addEventListener("input", () => {
+    const q = popQ.value.trim();
+    const blocks = $$(":scope > p, :scope > ul, :scope > ol", popBody).filter((b) => !b.classList.contains("intro"));
+    $$("mark", popBody).forEach((m) => m.replaceWith(m.textContent));
+    popBody.normalize();
+    let n = 0;
+    blocks.forEach((b) => {
+      const hit = !q || b.textContent.toLowerCase().includes(q.toLowerCase());
+      b.classList.toggle("hide", !hit);
+      if (!hit || !q) return;
+      n++;
+      const re = new RegExp(escRe(q), "gi");
+      const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+      const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach((node) => {
+        if (!re.test(node.nodeValue)) return; re.lastIndex = 0;
+        const span = document.createElement("span");
+        span.innerHTML = esc(node.nodeValue).replace(re, (m) => `<mark>${m}</mark>`);
+        node.replaceWith(...span.childNodes);
+      });
+    });
+    popCount.textContent = q ? `${n} passage${n === 1 ? "" : "s"}` : "";
+  });
+  let transcriptHtml = null;
+  document.addEventListener("click", async (e) => {
+    const a = e.target.closest("a[data-transcript]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (!transcriptHtml) {
+      try {
+        const res = await fetch("transcript.md");
+        if (!res.ok) throw new Error(res.status);
+        let md = await res.text();
+        md = md.replace(/<!--[\s\S]*?-->/g, "").replace(/^\s*# Transcript.*\n/, "")
+          .replace(/\[(\d{1,2}):(\d{2})\]/g, (m, a1, b1) => `<a class="ts" href="?t=${a1}:${b1}">${a1}:${b1}</a>`);
+        transcriptHtml = window.marked ? marked.parse(md) : md.split(/\n\n+/).map((p) => `<p>${p}</p>`).join("");
+        transcriptHtml = '<p class="intro">A machine transcript, corrected against other machine transcripts and the screen. It is not word-perfect: [square brackets] mark doubtful words. Times match the YouTube video. Tap one to play that moment.</p>' + transcriptHtml;
+      } catch (err) { location.href = a.href; return; }
+    }
+    openPop("Transcript", transcriptHtml, { search: true });
+  });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-pop]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    const tpl = document.getElementById(a.dataset.pop);
+    openPop(tpl.dataset.title, tpl.innerHTML);
+  });
+
+  // ---------- lightbox ----------
+  const lb = $("#lightbox"), lbImg = $("#lb-img"), lbCap = $("#lb-cap"), lbOpen = $("#lb-open");
+  let lbReturn = null;
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-lightbox]");
+    if (!el || e.metaKey || e.ctrlKey || e.button !== 0) return;
+    e.preventDefault();
+    const src = el.getAttribute("href");
+    const img = el.querySelector("img");
+    lbImg.src = src; lbImg.alt = img ? img.alt : (el.dataset.caption || "");
+    lbCap.textContent = el.dataset.caption || "";
+    lbOpen.href = src;
+    lbReturn = document.activeElement;
+    lb.showModal();
+    $("#lb-close").focus();
+  });
+  $("#lb-close").addEventListener("click", () => lb.close());
+  lb.addEventListener("click", (e) => { if (e.target === lb || e.target === lbImg) lb.close(); });
+  lb.addEventListener("close", () => lbReturn?.focus?.());
+
+  // roving keyboard focus for radio groups
+  const radios = (group, onPick) => {
+    const items = () => $$('[role="radio"]', group);
+    const set = (b) => { items().forEach((x) => { x.setAttribute("aria-checked", String(x === b)); x.tabIndex = x === b ? 0 : -1; }); };
+    group.addEventListener("click", (e) => { const b = e.target.closest('[role="radio"]'); if (b) { set(b); onPick(b); } });
+    group.addEventListener("keydown", (e) => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const l = items(), b = l[(l.indexOf(document.activeElement) + d + l.length) % l.length];
+      set(b); b.focus(); onPick(b);
+    });
+    set(items().find((x) => x.getAttribute("aria-checked") === "true") || items()[0]);
+  };
+
+
+  // ---------- lab 1: find the crowd (every Tamil Nadu seat, nine elections) ----------
+  {
+    const D = JSON.parse($("#tn-data").textContent), years = Object.keys(D.c), svg = $("#crowd-svg"), say = $("#crowd-say");
+    let year = "1984", mark = "MADURANTHAKAM", picked = -1;
+    const names = () => (+year < 1977 ? D.n67 : D.n77);
+    $("#crowd-years").innerHTML = years.map((y) => `<button class="lbtn" type="button" role="radio" data-y="${y}">${y}</button>`).join("");
+    const nice = (s) => s.toLowerCase().replace(/(^|[ .-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    const draw = () => {
+      const cols = svg.clientWidth && svg.clientWidth < 620 ? 13 : 26, S = 40, k = 1.92, c = D.c[year], n = names();
+      const rows = Math.ceil(c.length / cols), W = cols * S + 100, H = rows * S + 130, ox = 50, oy = 65;
+      const xy = (i) => [ox + (i % cols + .5) * S, oy + (Math.floor(i / cols) + .5) * S];
+      const top = c.indexOf(Math.max(...c)), m = n.indexOf(mark), order = c.map((_, i) => i).sort((a, b) => c[b] - c[a]);
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const tag = (i, bad) => {
+        const [x, y] = xy(i), r = Math.max(k * Math.sqrt(c[i]) + 4, 11), w = n[i].length * 11.9 + 22, up = y - r - 38 > 0;
+        const tx = Math.max(2, Math.min(W - w - 2, x - w / 2)), ty = up ? y - r - 36 : y + r + 8;
+        return `<circle class="ring" cx="${x}" cy="${y}" r="${r}"${bad ? "" : ' style="stroke:var(--ink)"'}/><rect class="${bad ? "tb" : "tk"}" x="${tx}" y="${ty}" width="${w}" height="28" rx="2"/><text x="${tx + 11}" y="${ty + 20}">${n[i]}</text>`;
+      };
+      svg.innerHTML = order.map((i) => { const [x, y] = xy(i); return `<circle class="c" data-i="${i}" cx="${x}" cy="${y}" r="${(k * Math.sqrt(c[i])).toFixed(1)}"><title>${n[i]}: ${c[i]}</title></circle>`; }).join("")
+        + tag(m, c[m] !== c[top]) + (picked >= 0 && picked !== m ? tag(picked, false) : "");
+      const tops = c.map((_, i) => i).filter((i) => c[i] === c[top]);
+      const total = c.reduce((a, b) => a + b, 0);
+      svg.setAttribute("aria-label", `${total.toLocaleString("en-IN")} candidates in 234 seats, ${year}. Largest: ${tops.map((i) => n[i]).join(" and ")}, ${c[top]}. ${n[m]}: ${c[m]}.`);
+      const others = new Intl.ListFormat("en-GB").format(tops.filter((i) => i !== m).map((i) => nice(n[i])));
+      const mine = `<strong>${nice(n[m])} has ${c[m]}.</strong>`;
+      say.innerHTML = (c[m] === c[top]
+        ? `${year}: the biggest crowd is ${mine.replace(" has ", ", with ")}${others ? ` It's level with ${others}.` : ""}`
+        : `${year}: ${mine} The biggest crowd is somewhere else: <strong>${others}, with ${tops.length > 1 ? "a tie at " : ""}${c[top].toLocaleString("en-IN")}</strong>.`)
+        + (year === "2001" ? " The deposit had gone up by then, and no seat drew a crowd." : "")
+        + (picked >= 0 && picked !== m && picked !== top ? ` You picked ${nice(n[picked])}: ${c[picked]}.` : "");
+      $$("#crowd-years button").forEach((b) => { const on = b.dataset.y === year; b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; });
+      $$("#crowd-marks button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === mark)));
+    };
+    const pickYear = (y) => { year = y; picked = -1; draw(); };
+    $("#crowd-years").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) pickYear(b.dataset.y); });
+    $("#crowd-years").addEventListener("keydown", (e) => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+      e.preventDefault(); pickYear(years[(years.indexOf(year) + d + years.length) % years.length]); $(`#crowd-years [data-y="${year}"]`).focus();
+    });
+    $("#crowd-marks").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { mark = b.dataset.m; picked = -1; draw(); } });
+    svg.addEventListener("click", (e) => { const t = e.target.closest("circle.c"); if (t) { picked = +t.dataset.i; draw(); } });
+    let w0 = 0; new ResizeObserver(() => { const w = svg.clientWidth < 620; if (w !== w0) { w0 = w; draw(); } }).observe(svg);
+    draw();
+  }
+
+  // ---------- lab 2: same place, or not? ----------
+  {
+    const P = [
+      ["ALAND", "ALLAND", 1, "Karnataka", "Karnataka", "One seat, spelled two ways. Sorting the list puts them side by side, so this is the easy kind."],
+      ["AMALAPURAM", "KAMALAPURAM", 0, "Andhra Pradesh", "Andhra Pradesh", "One letter apart, and two different seats: no. 55 and no. 159 in 2004. A spelling check would happily merge them."],
+      ["COONDAPUR", "KUNDAPURA", 1, "Karnataka", "Karnataka", "The same seat. It sounds alike and sorts nowhere near, which is why his slide gives it a page of its own."],
+      ["BANDAR", "MACHILIPATNAM", 1, "Andhra Pradesh", "Andhra Pradesh", "The same port town. He calls it the toughest one they had. Nothing in the letters helps; you have to know."],
+      ["WANDIWASH", "VANDAVASI", 1, "Tamil Nadu", "Tamil Nadu", "The same town: the first is how the British wrote it. It is on his correction list."],
+      ["BILASPUR", "BILASPUR", 0, "Chhattisgarh", "Himachal Pradesh", "Every letter matches, and they are two districts about 1,100 km apart. Hold on to this one."],
+    ];
+    const lev = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q.push(Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1]))); p = q; } return p[b.length]; };
+    const sim = (a, b) => Math.round((1 - lev(a, b) / Math.max(a.length, b.length)) * 100);
+    const pair = $("#same-pair"), say = $("#same-say"), btns = $$("#same-btns [data-a]"), next = $("#same-next"), end = $("#same-end");
+    let i = 0, right = 0, done = false;
+    const show = () => {
+      const [a, b, , pa, pb] = P[i]; done = false;
+      pair.innerHTML = `<div><span class="tape">${a}</span>${pa}</div><div><span class="tape">${b}</span>${pb}</div>`;
+      say.textContent = `Pair ${i + 1} of ${P.length}. Would you merge these two?`;
+      btns.forEach((x) => { x.disabled = false; x.setAttribute("aria-pressed", "false"); }); next.hidden = true;
+    };
+    btns.forEach((x) => x.addEventListener("click", () => {
+      if (done) return; done = true;
+      const [a, b, same, , , why] = P[i], ok = +x.dataset.a === same; right += ok;
+      x.setAttribute("aria-pressed", "true"); btns.forEach((y) => { y.disabled = true; });
+      say.innerHTML = `<strong>${ok ? "Right" : "Not this time"}: ${same ? "same place" : "different places"}.</strong> The spellings are ${sim(a, b)}% alike. ${why}`;
+      next.hidden = false; next.textContent = i < P.length - 1 ? "Next pair" : "Now let the computer try"; next.focus();
+    }));
+    next.addEventListener("click", () => {
+      if (++i < P.length) { show(); btns[0].focus(); return; }
+      pair.hidden = $("#same-btns").hidden = true; end.hidden = false;
+      const s = P.map((p) => ({ n: `${p[0]} / ${p[1]}`, v: sim(p[0], p[1]), same: p[2] })).sort((a, b) => b.v - a.v);
+      const best = Math.max(...Array.from({ length: 102 }, (_, c) => s.filter((p) => (p.v >= c) === !!p.same).length));
+      say.innerHTML = `<strong>You got ${right} of ${P.length}.</strong> A rule that merges names above some level of likeness gets ${best} at most, wherever you set the level. The two most alike are the two that are different.`;
+      end.innerHTML = `<ul class="cutoff">${s.map((p) => `<li class="${p.same ? "" : "diff"}"><span>${p.n}</span><i><b style="--w:${p.v}%"></b></i><span>${p.v}% <em>${p.same ? "same" : "different"}</em></span></li>`).join("")}</ul><p class="small">Likeness is 100% minus the share of letters you would have to change. Six pairs chosen by us to make the point, not a survey.</p><button class="lbtn" type="button" id="same-again">Start again</button>`;
+      $("#same-again").addEventListener("click", () => { i = right = 0; end.hidden = true; pair.hidden = $("#same-btns").hidden = false; show(); btns[0].focus(); });
+      say.tabIndex = -1; say.focus();
+    });
+    show();
+  }
+
+  // ---------- lab 3: who chose to field? ----------
+  {
+    const D = JSON.parse($("#ipl-data").textContent), sel = $("#toss-team"), out = $("#toss-out"), say = $("#toss-say");
+    const KKR = D.t.indexOf("Kolkata Knight Riders");
+    const lf = [0]; for (let n = 1; n < 700; n++) lf[n] = lf[n - 1] + Math.log(n);
+    const C = (n, r) => lf[n] - lf[r] - lf[n - r];
+    const luck = (a, b, c, d) => { const n = a + b + c + d, f = (x) => Math.exp(C(a + b, x) + C(c + d, a + c - x) - C(n, a + c)), p = f(a); let s = 0; for (let x = Math.max(0, a + c - c - d); x <= Math.min(a + b, a + c); x++) if (f(x) <= p * (1 + 1e-9)) s += f(x); return s; };
+    sel.innerHTML = D.t.map((t, i) => `<option value="${i}">${t}</option>`).join(""); sel.value = KKR;
+    let view = "read";
+    const draw = () => {
+      const t = +sel.value, T = D.t[t], short = T === "Kolkata Knight Riders" ? "KKR" : T;
+      const rows = D.m.filter((m) => (view === "asked" ? m[2] === t : m[0] === t));
+      const g = ["b", "f"].map((d) => rows.filter((m) => m[3] === d).map((m) => m[4] === t).sort((a, b) => b - a));
+      const w = g.map((x) => x.filter(Boolean).length), n = g.map((x) => x.length), pc = n.map((x, i) => (x ? Math.round((w[i] / x) * 100) : 0));
+      const head = view === "relabel" ? ["they chose to bat", "the other side chose to field"] : ["they chose to bat", "they chose to field"];
+      const bad = view === "read";
+      out.innerHTML = g.map((x, i) => `<h4><span class="tape${bad && i ? " bad" : ""}">${head[i]}</span> won ${w[i]} of ${n[i]}${n[i] ? ` (${pc[i]}%)` : ""}</h4><div class="dots" role="img" aria-label="${w[i]} won, ${n[i] - w[i]} not won">${x.map((v) => `<i${v ? ' class="w"' : ""}></i>`).join("")}</div>`).join("");
+      const cmp = !n[0] || !n[1] ? "One of the piles is empty, so there is nothing to compare." : pc[0] === pc[1] ? "No difference." : pc[0] > pc[1] ? `So ${short} should bat.` : `So ${short} should field.`;
+      if (view === "read") say.innerHTML = t === KKR ? "<strong>So KKR should bat.</strong> These are his numbers, exactly: 15 of 30, and 12 of 32." : `<strong>${cmp}</strong> The same filter he used, on ${T}.`;
+      else if (view === "relabel") say.innerHTML = `<strong>Same dots, new label.</strong> ${n[1] ? `In all ${n[1]} of those matches the other side won the toss and put ${short} in to bat.` : ""} The filter was <code>team1</code>, and in this file team1 is always the side that batted first.`;
+      else {
+        const p = n[0] && n[1] ? luck(w[0], n[0] - w[0], w[1], n[1] - w[1]) : 1;
+        say.innerHTML = `<strong>${cmp}</strong> ` + (n[0] && n[1] ? (p > .95 ? "But the two are as good as equal. Matches this few can't tell them apart." : p < .01 ? "This is the one gap here that luck would rarely make: about 1 time in " + Math.round(1 / p) + ". But with 13 teams to look through, one like it isn't so strange." : `But go easy: if the choice made no difference at all, a gap this big would still turn up about ${Math.round(p * 100)}% of the time by luck.`) : "");
+      }
+      $$("#toss-view button").forEach((b) => { const on = b.dataset.v === view; b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; });
+    };
+    sel.addEventListener("change", draw);
+    const vs = $$("#toss-view button");
+    $("#toss-view").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { view = b.dataset.v; draw(); } });
+    $("#toss-view").addEventListener("keydown", (e) => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+      e.preventDefault(); const k = (vs.findIndex((b) => b.dataset.v === view) + d + vs.length) % vs.length; view = vs[k].dataset.v; draw(); vs[k].focus();
+    });
+    draw();
+  }
+})();
+</script>
+</body>
+</html>

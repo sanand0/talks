@@ -263,6 +263,9 @@ I speak regularly at:
 - 10 May 2025. **Vibe Coding** at [SETU Thought Leader Session](https://www.setuschool.com), Remote.  
   Vibe coding lets people build software by describing what they want and iterating on results, even if they do not understand or inspect the generated code.  
   [⏯️ Video (65m)](https://youtu.be/ODXSDbY12dg) · [💬 Transcript](2025-05-10-vibe-coding/README.md)
+- 14 Mar 2025. **[Visualizing LLM Hallucinations](2025-03-14-fossasia-llm-hallucinations/ ":ignore")** at [FOSSASIA Summit 2025](https://eventyay.com/e/4c0e0c27), Bangkok, Thailand.  
+  Shade an AI's answer red wherever it hesitated, and most of the red is about wording: hesitation shows where to look, not what is wrong. Favourite numbers, logprobs, embeddings and LLM judges as cheap ways to spot hallucinations.  
+  [⏯️ Video (26m)](https://youtu.be/yvvhfHMmRUI) · [⏯️ Alternate video copy (25m)](https://youtu.be/FEz3rMwArQs) · [🪧 Slides](https://sanand0.github.io/llmhallucinations/) · [💬 Transcript](2025-03-14-fossasia-llm-hallucinations/transcript.md) · [🎧 Audio (26m)](https://github.com/sanand0/talks/releases/download/talks/2025-03-14-fossasia-llm-hallucinations.opus ":ignore") · [💻 Code](https://github.com/sanand0/llmhallucinations)
 - 18 Jan 2025. **[How to use AI to generate code?](2025-01-18-how-to-use-ai-to-generate-code/)** at [The Hindu webinar](https://www.thehindu.com/sci-tech/technology/the-hindu-to-host-webinar-on-the-use-of-artificial-intelligence-in-education/article68769905.ece), Remote.  
   AI can generate useful software from plain-language instructions. Start with small outcomes, iterate on failures, and treat generated code as something to test rather than trust.  
   [⏯️ Video (64m)](https://youtu.be/pbRFDUGby3o) · [💬 Transcript](2025-01-18-how-to-use-ai-to-generate-code/README.md)
@@ -283,15 +286,45 @@ I'll migrate old talks here over time. This [YouTube Playlist](https://www.youtu
 - 08 Aug 2024. **Finding Actor Look-alikes** at [DataHack Summit 2024](https://www.analyticsvidhya.com/datahacksummit-2024/speakers/anand-s).  
   Multimodal embeddings can turn faces into searchable vectors, making it possible to find visually similar actors across large image collections with surprisingly little custom machine learning.  
   [⏯️ Video (49m)](https://youtu.be/a6_tygjxxUc) · [💻 Code](https://github.com/sanand0/actor-lookalikes) · [💬 Chat](https://chatgpt.com/share/68d8b27a-5eb8-800c-b8d9-f403bb55b9b5)
+- 13 Sep 2023. **[The Art of Storytelling with Data](2023-09-13-leading-with-data/ ":ignore")** at [Leading With Data, episode 1, Analytics Vidhya](https://analyticsvidhya.com/events/leading-with-data/leading-with-data-ep-01-the-art-of-storytelling-with-anand-s), Remote.  
+  Anand can't draw, but says he ended up drawing for Disney. What he can't do, he borrows: colleagues' drawings, an LLM's code, other people's expectations. Each time he brings the one part nobody could lend him.  
+  [⏯️ Video (48m)](https://youtu.be/ZGbbWVy4K0A) · [⏯️ Alternate video copy (48m)](https://youtu.be/c8UGrMbaRpQ) · [💬 Transcript](2023-09-13-leading-with-data/transcript.md) · [🎧 Audio (48m)](https://github.com/sanand0/talks/releases/download/talks/2023-09-13-leading-with-data.opus ":ignore")
+- 01 Jul 2022. **[Exploring Network Clusters](2022-07-01-convergence-network-clusters/ ":ignore")** at Convergence 2022, Flipkart.  
+  Any two film stars are only a few co-stars apart, yet almost nobody acts outside their own group. A dot Anand clicked at random turns out to belong to the most cut-off group of all.  
+  [⏯️ Video (58m)](https://youtu.be/QDcSN3M5qVQ) · [💬 Transcript](2022-07-01-convergence-network-clusters/transcript.md) · [🎧 Audio (58m)](https://github.com/sanand0/talks/releases/download/talks/2022-07-01-convergence-network-clusters.opus ":ignore") · [💻 Code](https://github.com/sanand0/actornetwork)
+- 07 Jul 2021. **[Career in Data Science](2021-07-07-iitm-career-in-data-science/ ":ignore")** at [IIT Madras online degree in data science](https://study.iitm.ac.in/ds/), Online.  
+  Anand's father erased every choice outside Chennai, and a professor told him to tick the one subject he knew he'd hate. So his advice to would-be data scientists isn't "follow your passion": rub out what you'd hate, and keep what you're only bad at.  
+  [⏯️ Video (73m)](https://youtu.be/6UKksozeCxQ) · [💬 Transcript](2021-07-07-iitm-career-in-data-science/transcript.md) · [🎧 Audio (73m)](https://github.com/sanand0/talks/releases/download/talks/2021-07-07-iitm-career-in-data-science.opus ":ignore")
+- 15 Nov 2020. **[Building deep learning models on geospatial data to fight dengue](2020-11-15-pycon-indonesia-geospatial-dengue/ ":ignore")** at [PyCon Indonesia 2020](https://2020.pycon.id/), Remote.  
+  To stop dengue you release more mosquitoes, and the hard part is knowing where people live to within 100 metres. Count the roofs, share out the census by them, and check the total: the notebook briefly put 12.8 billion people in Kampala.  
+  [⏯️ Video (46m)](https://youtu.be/R1SskwIhBWU) · [⏯️ Alternate video copy (46m)](https://youtu.be/BV6zQWDSGuI) · [🪧 Slides](https://www.slideshare.net/slideshow/saving-lives-with-geospatial-ai-pycon-indonesia-2020/242801668) · [💬 Transcript](2020-11-15-pycon-indonesia-geospatial-dengue/transcript.md) · [🎧 Audio (46m)](https://github.com/sanand0/talks/releases/download/talks/2020-11-15-pycon-indonesia-geospatial-dengue.opus ":ignore")
+- 02 Oct 2020. **[Making apps seem faster without optimizing](2020-10-02-pycon-india-making-apps-seem-faster/ ":ignore")** at [PyCon India 2020](https://in.pycon.org/2020/), Online.  
+  A budget app that needed 20 seconds at most told people it could take 2 minutes, and left them pleasantly surprised. Prioritize, update, recover and pre-compute: four ways to make the same program feel faster, tested on a currency forecast.  
+  [⏯️ Video (44m)](https://youtu.be/T-t1k4uT5G0) · [⏯️ Alternate video copy (44m)](https://youtu.be/cAarbJusnZ8) · [💬 Transcript](2020-10-02-pycon-india-making-apps-seem-faster/transcript.md) · [🎧 Audio (44m)](https://github.com/sanand0/talks/releases/download/talks/2020-10-02-pycon-india-making-apps-seem-faster.opus ":ignore") · [💻 Code and slides](https://github.com/sanand0/pyconindia2020)
+- 12 Oct 2019. **[Maps, Delimitation, and Gerrymandering with Python](2019-10-12-pycon-india-maps-gerrymandering/ ":ignore")** at [PyCon India 2019](https://in.pycon.org/2019), Chennai Trade Centre, Chennai.  
+  India counts people by district and votes by constituency. Joining the two maps takes a few lines of Python and one assumption, that everyone is evenly spread. If that were true, gerrymandering would be impossible.  
+  [⏯️ Video (26m)](https://youtu.be/ql3Kz8ZjhRg) · [⏯️ Alternate video copy (26m)](https://youtu.be/whZDoxyOBZc) · [💬 Transcript](2019-10-12-pycon-india-maps-gerrymandering/transcript.md) · [🎧 Audio (26m)](https://github.com/sanand0/talks/releases/download/talks/2019-10-12-pycon-india-maps-gerrymandering.opus ":ignore") · [💻 Code and slides](https://github.com/sanand0/pycon2019)
 - 19 Sep 2019. **Automating Comics** at [TDS KGInstitutions, 2019](https://www.ted.com/tedx/events/35806).  
   Data and code can automate much of comic creation—from selecting scenes and dialogue to layout—turning storytelling rules into reproducible software.  
   [🪧 Download slides](https://github.com/sanand0/talks/releases/download/talks/2019-09-19-TEDx-KGI-Anand-Automating-Comics.pptx) · [🪧 View slides](https://view.officeapps.live.com/op/view.aspx?src=https://github.com/sanand0/talks/releases/download/talks/2019-09-19-TEDx-KGI-Anand-Automating-Comics.pptx)
+- 24 Feb 2018. **[Masterclass on Data Visualization](2018-02-24-masterclass-data-visualization/ ":ignore")** at RRD and Gramener Data Artistry Tournament 2018, Online.  
+  A masterclass on four ways to tell a data story warns that names in data go wrong. Then four of its own examples have the right numbers and the wrong label, and we could tell only because the data was on show.  
+  [⏯️ Video (45m)](https://youtu.be/5N10tVaNuD4) · [⏯️ Alternate video copy (45m)](https://youtu.be/RTZkHJ8V2J4) · [💬 Transcript](2018-02-24-masterclass-data-visualization/transcript.md) · [🎧 Audio (45m)](https://github.com/sanand0/talks/releases/download/talks/2018-02-24-masterclass-data-visualization.opus ":ignore")
 - 19 Nov 2017. **[Prisoners of Birth](2017-11-19-tedx-whitefield/ ":ignore")** at [TEDx Whitefield, 2017](https://www.ted.com/tedx/events/24163), Bengaluru.  
   Names, pass marks, birthdays and parents' jobs all predicted Indian exam marks. Each turned out to reflect a child's starting point rather than the child.  
   [⏯️ Video (18m)](https://youtu.be/UwV9WPDY6u8) · [⏯️ Official TEDx upload (archive) (17m)](https://youtu.be/ew5_-7cwSm0) · [🪧 Download slides](https://github.com/sanand0/talks/releases/download/talks/2017-11-19-TEDx-Whitefield-Prisoners-of-Birth.pptx) · [🪧 View slides](https://view.officeapps.live.com/op/view.aspx?src=https://github.com/sanand0/talks/releases/download/talks/2017-11-19-TEDx-Whitefield-Prisoners-of-Birth.pptx) · [💬 Transcript](2017-11-19-tedx-whitefield/transcript.md) · [🎧 Audio (18m)](https://github.com/sanand0/talks/releases/download/talks/2017-11-19-tedx-whitefield.opus ":ignore")
 - 09 Nov 2017. **[Visualizing Machine Learning](2017-11-09-datahack-visualizing-machine-learning/ ":ignore")** at [Analytics Vidhya DataHack Summit 2017](https://www.analyticsvidhya.com/datahack-summit-2017/), Bengaluru.  
   A telecom's churn model got 66% cheaper per customer and was cancelled because nobody could explain it to marketing; maps, cluster profiles, Bret Victor's ladder of abstraction and correlation heatmaps turn model output into decisions.  
   [⏯️ Video (uploaded 28 Mar 2020) (43m)](https://youtu.be/sORnCj52COw) · [⏯️ My video copy (43m)](https://youtu.be/khJZHHJLs88) · [💬 Transcript](2017-11-09-datahack-visualizing-machine-learning/transcript.md) · [🎧 Audio (43m)](https://github.com/sanand0/talks/releases/download/talks/2017-11-09-datahack-visualizing-machine-learning.opus ":ignore")
+- 23 Sep 2017. **[Automating Analysis](2017-09-23-cypher-automating-analysis/ ":ignore")** at [Cypher 2017](https://analyticsindiamag.com/10-best-talks-from-cypher-2017-editors-choice/), Bengaluru.  
+  A machine ranks what drives a cricketer's strike rate: the opponent, the ground, the team and Tuesday, but not the batter. We ran it again on the same data, and by the machine's own rules no batter ever gets a turn.  
+  [⏯️ Video (44m)](https://youtu.be/vl3bE2pCrdE) · [💬 Transcript](2017-09-23-cypher-automating-analysis/transcript.md) · [🎧 Audio (44m)](https://github.com/sanand0/talks/releases/download/talks/2017-09-23-cypher-automating-analysis.opus ":ignore")
+- 28 Jul 2017. **[What explains our marks?](2017-07-28-fifth-elephant-what-explains-our-marks/ ":ignore")** at [The Fifth Elephant 2017](https://hasgeek.com/fifthelephant/2017/), MLR Convention Centre, Bengaluru.  
+  Anand teaches a hall to tell a real pattern from a lucky one. Then he shows that in Punjab, it's the mother who matters most for a child's marks. We opened the same survey file, and that finding rests on eight children.  
+  [⏯️ Video (18m)](https://youtu.be/potAiRxUqVc) · [💬 Transcript](2017-07-28-fifth-elephant-what-explains-our-marks/transcript.md) · [🎧 Audio (18m)](https://github.com/sanand0/talks/releases/download/talks/2017-07-28-fifth-elephant-what-explains-our-marks.opus ":ignore") · [💻 Code](https://github.com/gramener/autolysis)
+- 07 May 2015. **[Visualizing the world's largest democratic exercise](2015-05-07-strata-visualizing-indian-elections/ ":ignore")** at Strata + Hadoop World London 2015, London.  
+  India's 2014 election results page faced its busiest hour on one server, because the team forgot to turn on the other three. A landslide sent the crowd home, but a night spent throwing away useless digits had done more.  
+  [⏯️ Video (44m)](https://youtu.be/oSJrX8zdjNQ) · [💬 Transcript](2015-05-07-strata-visualizing-indian-elections/transcript.md) · [🎧 Audio (44m)](https://github.com/sanand0/talks/releases/download/talks/2015-05-07-strata-visualizing-indian-elections.opus ":ignore") · [💻 Code from the 2014 version](https://github.com/sanand0/fifthel-2014)
 - 28 Feb 2015. **[Visualizing Politics](2015-02-28-tedx-nmims-bangalore/ ":ignore")** at [TEDx NMIMS Bangalore, 2015](https://www.ted.com/tedx/events/13132).  
   Political data becomes more understandable when visualized at human scale. Maps and charts can expose voting patterns, representation, and anomalies that tables conceal.  
   [⏯️ Video (13m)](https://youtu.be/XuawdPb2F5A) · [🪧 Download slides](https://github.com/sanand0/talks/releases/download/talks/2015-02-28-TEDx-NMIMS-Bangalore-Visualizing-Politics.pptx) · [🪧 View slides](https://view.officeapps.live.com/op/view.aspx?src=https://github.com/sanand0/talks/releases/download/talks/2015-02-28-TEDx-NMIMS-Bangalore-Visualizing-Politics.pptx) · [💬 Transcript](2015-02-28-tedx-nmims-bangalore/transcript.md) · [🎧 Audio (13m)](https://github.com/sanand0/talks/releases/download/talks/2015-02-28-tedx-nmims-bangalore.opus ":ignore")
@@ -301,6 +334,9 @@ I'll migrate old talks here over time. This [YouTube Playlist](https://www.youtu
 - 15 May 2014. **NCERT NRG Workshop**  
   A practical workshop on using data and visualization to explore educational questions, turning raw information into patterns that are easier to understand and discuss.  
   [🪧 Download compressed slides](https://github.com/sanand0/talks/releases/download/talks/2014-05-15-NCERT-NRG-Workshop-small.pptx) · [🪧 Download slides](https://github.com/sanand0/talks/releases/download/talks/NCERT-NRG-Workshop.pptx) · [🪧 View compressed slides](https://view.officeapps.live.com/op/view.aspx?src=https://github.com/sanand0/talks/releases/download/talks/2014-05-15-NCERT-NRG-Workshop-small.pptx) · [🪧 View slides](https://view.officeapps.live.com/op/view.aspx?src=https://github.com/sanand0/talks/releases/download/talks/NCERT-NRG-Workshop.pptx)
+- 07 Mar 2014. **[Visualising Big Data](2014-03-07-flipkart-slash-n-visualising-big-data/ ":ignore")** at Flipkart slash n 2014, Indian Institute of Science, Bangalore.  
+  When people cook up numbers, they cook up round numbers: meter readings, exam marks and birthdays all give their makers away. And how does his team handle big data? "We don't".  
+  [⏯️ Video (52m)](https://youtu.be/ZisvLtTO9fA) · [💬 Transcript](2014-03-07-flipkart-slash-n-visualising-big-data/transcript.md) · [🎧 Audio (52m)](https://github.com/sanand0/talks/releases/download/talks/2014-03-07-flipkart-slash-n-visualising-big-data.opus ":ignore")
 - 01 Sep 2013. **[Data Visualisation in PowerPoint with Python](2013-09-01-pycon-powerpoint-python/ ":ignore")** at [PyCon India 2013](https://in.pycon.org/2013/), NIMHANS Convention Centre, Bangalore.  
   A PowerPoint slide can be a program: Python drove PowerPoint through COM to make 250 IMDb posters re-sort themselves in place, because newspaper and boardroom clients needed editable work to end up in PowerPoint.  
   [⏯️ Video (43m)](https://youtu.be/aKCXj1DyEhM) · [💬 Transcript](2013-09-01-pycon-powerpoint-python/transcript.md) · [🎧 Audio (43m)](https://github.com/sanand0/talks/releases/download/talks/2013-09-01-pycon-powerpoint-python.opus ":ignore") · [💻 Code](https://github.com/sanand0/ipython-notebooks/blob/master/Office.ipynb)
@@ -318,10 +354,6 @@ I'll migrate old talks here over time. This [YouTube Playlist](https://www.youtu
 
 - 20 Apr 2025. **Anand S: The LLM Psychologist Unveils the Hidden Psychology of AI**  
   [⏯️ Video (9m)](https://youtu.be/yVEnyTIG2fI)
-- 18 Apr 2025. **Visualizing LLM Hallucinations, Anand Subramanian, FOSSASIA Summit 2025**  
-  [⏯️ Video (25m)](https://youtu.be/FEz3rMwArQs)
-- 30 Mar 2025. **Visualizing LLM Hallucinations, Anand Subramanian, FOSSASIA Summit 2025**  
-  [⏯️ Video (26m)](https://youtu.be/yvvhfHMmRUI)
 - 26 Mar 2025. **Finding actor look-alikes with multi-modal LLMs - Anand S**  
   [⏯️ Video (31m)](https://youtu.be/FHa8Xgssrz4)
 - 14 Mar 2025. **#FOSSASIA Summit #AI Track about #ArtificialIntelligence and #MachineLearning**  
@@ -336,8 +368,6 @@ I'll migrate old talks here over time. This [YouTube Playlist](https://www.youtu
   [⏯️ Video (53m)](https://youtu.be/iRIjYMUxaG4)
 - 08 Jan 2025. **FOSSASIA 2019 - Visualizing Machine Learning by Anand S**  
   [⏯️ Video (30m)](https://youtu.be/xKiagP_HtfQ)
-- 08 Jan 2025. **PyCon India 2019 - Maps, Delimitation, and Gerrymandering with Python - Anand S**  
-  [⏯️ Video (26m)](https://youtu.be/whZDoxyOBZc)
 - 08 Jan 2025. **CIR - Interview with CEO Mr Anand S, CEO, Gramener**  
   [⏯️ Video (36m)](https://youtu.be/Q3ReAvZMalA)
 - 07 Jan 2025. **PyCon India 2021: Exploring Network Clusters in Python - Anand S**  
@@ -348,10 +378,6 @@ I'll migrate old talks here over time. This [YouTube Playlist](https://www.youtu
   [⏯️ Video (25m)](https://youtu.be/7Iq1Yx7oRBI)
 - 07 Jan 2025. **Impact of LLMs (Chatgpt, LLama2 etc) | NLP Podcast #1**  
   [⏯️ Video (40m)](https://youtu.be/XctAULzUbd0)
-- 07 Jan 2025. **PyCon India 2020 Keynote: Making apps seem faster without optimizing - Anand S**  
-  [⏯️ Video (44m)](https://youtu.be/cAarbJusnZ8)
-- 07 Jan 2025. **PyCon Indonesia 2020: Building deep learning models on geo spatial data to fight dengue - Anand S**  
-  [⏯️ Video (46m)](https://youtu.be/BV6zQWDSGuI)
 - 07 Jan 2025. **Data Storytelling | The Intern Group: Keynote Speaker Series - Anand S**  
   [⏯️ Video (59m)](https://youtu.be/wbcdm_JrcfU)
 - 07 Jan 2025. **Data Driven Infographics - DFutura - NMIMS School of Design**  
@@ -382,16 +408,10 @@ I'll migrate old talks here over time. This [YouTube Playlist](https://www.youtu
   [⏯️ Video (3m)](https://youtu.be/YU7Os15akz4)
 - 12 Nov 2023. **S Anand: Impact of LLMs (Chatgpt, LLama2 etc) | NLP Podcast #1**  
   [⏯️ Video (40m)](https://youtu.be/X0exQyppcb0)
-- 11 Oct 2023. **Art of Storytelling with Data | Anand S, CEO @ Gramener | Leading With Data 01**  
-  [⏯️ Video (48m)](https://youtu.be/ZGbbWVy4K0A)
 - 22 Sep 2023. **How Far Can I Trust A Language Model? With Anand S**  
   [⏯️ Video (25m)](https://youtu.be/IfcBpoBet8o)
-- 15 Sep 2023. **Leading With Data Ep 01 - The Art of Storytelling with Anand S**  
-  [⏯️ Video (48m)](https://youtu.be/c8UGrMbaRpQ)
 - 13 Sep 2023. **Why does Anand S. prefers Purpose Driven Learning? | Leading With Data 01**  
   [⏯️ Video (2m)](https://youtu.be/C3pGkXIwkEw)
-- 01 Jul 2022. **Exploring Network Clusters - Convergence 2022 Keynote at Flipkart**  
-  [⏯️ Video (58m)](https://youtu.be/QDcSN3M5qVQ)
 - 20 May 2022. **Employee Journey - In conversation with Anand S**  
   [⏯️ Video (2m)](https://youtu.be/jDn5LinYaSI)
 - 16 Feb 2022. **Exploring the Movie Actor Network in Python**  
@@ -400,8 +420,6 @@ I'll migrate old talks here over time. This [YouTube Playlist](https://www.youtu
   [⏯️ Video (25m)](https://youtu.be/o-NgvtJZDcY)
 - 02 Feb 2022. **Bar Chart Race in PowerPoint - Tutorial**  
   [⏯️ Video (21m)](https://youtu.be/umHlPDFVWr0)
-- 07 Jul 2021. **LIVE \\_ Career in Data Science - Degree/Diploma in Programming & Data Science from IIT Madras**  
-  [⏯️ Video (73m)](https://youtu.be/6UKksozeCxQ)
 - 18 Jun 2021. **How to Create Bar Chart Race Without Code | Build With Gramex by Anand S | S01 E02**  
   [⏯️ Video (15m)](https://youtu.be/E1SeoUV8awI)
 - 18 Jun 2021. **Building Data-Driven Infographics With Simple Web Component | Webinar by Anand s**  
@@ -423,8 +441,6 @@ I'll migrate old talks here over time. This [YouTube Playlist](https://www.youtu
   [⏯️ Video (1m)](https://youtu.be/DbgxPc5wY6M)
 - 28 Nov 2019. **Anand S's 18min talk at UXINDIA 2019 (https://www.ux-india.org/uxindia2019)**  
   [⏯️ Video (19m)](https://youtu.be/2eamSW7i9lg)
-- 16 Nov 2019. **Maps, Delimitation, and Gerrymandering with Python - Anand S**  
-  [⏯️ Video (26m)](https://youtu.be/ql3Kz8ZjhRg)
 - 27 Oct 2019. **Generating comics with JavaScript**  
   [⏯️ Video (31m)](https://youtu.be/-Ys4qtpUogg)
 - 06 Sep 2019. **Improve Personal Productivity EP-02 | Gramener Podcast**  
@@ -453,8 +469,6 @@ I'll migrate old talks here over time. This [YouTube Playlist](https://www.youtu
   [⏯️ Video (1m)](https://youtu.be/vDYPP-zYa48)
 - 26 Dec 2018. **Cleaning data with Python By Anand S**  
   [⏯️ Video (33m)](https://youtu.be/pO8W2cW6njE)
-- 02 Nov 2018. **Masterclass on Data Visualization**  
-  [⏯️ Video (45m)](https://youtu.be/RTZkHJ8V2J4)
 - 12 Aug 2018. **PyData 2018 - Day 2 - Hall 1**  
   [⏯️ Video (526m)](https://youtu.be/jtxc4bifzAo)
 - 22 Jul 2018. **#1 India's Best Data Scientist | Anand S**  
@@ -467,18 +481,12 @@ I'll migrate old talks here over time. This [YouTube Playlist](https://www.youtu
   [⏯️ Video (24m)](https://youtu.be/Yi5U3ZyhK9M)
 - 06 Mar 2018. **Employee Attrition Analytics at IIM Bangalore**  
   [⏯️ Video (51m)](https://youtu.be/PyXqqGcZ3S4)
-- 24 Feb 2018. **Masterclass on Data Visualization**  
-  [⏯️ Video (45m)](https://youtu.be/5N10tVaNuD4)
 - 03 Feb 2018. **Geo-demographic Segmentation IIM Bangalore**  
   [⏯️ Video (93m)](https://youtu.be/74Vevg7luNM)
 - 22 Dec 2017. **Visualizing machine learning algorithms in Python**  
   [⏯️ Video (41m)](https://youtu.be/s_Qfy0QFoOY)
 - 02 Nov 2017. **Visualising Big Data- Module 6**  
   [⏯️ Video (24m)](https://youtu.be/ISLiKRAxQNQ)
-- 02 Oct 2017. **ANAND S of Gramener talks about Automating Analysis @#Cypher2017**  
-  [⏯️ Video (44m)](https://youtu.be/vl3bE2pCrdE)
-- 01 Aug 2017. **What explains our marks?: Anand S**  
-  [⏯️ Video (18m)](https://youtu.be/potAiRxUqVc)
 - 13 Apr 2017. **Data Analytics & Market Landscape | Data Analytics Conclave | UpGrad**  
   [⏯️ Video (87m)](https://youtu.be/gzkU6Z9p09g)
 - 13 Apr 2017. **Data Wrangling & Industry Practices | Data Wrangling Workshop | UpGrad**  
@@ -493,8 +501,6 @@ I'll migrate old talks here over time. This [YouTube Playlist](https://www.youtu
   [⏯️ Video (58m)](https://youtu.be/cXTHqIkuWmg)
 - 19 Sep 2015. **Anand S Interview at CYPHER2015**  
   [⏯️ Video (7m)](https://youtu.be/X17s3WfrGf8)
-- 15 Jul 2015. **Visualizing the world's largest democratic exercise - Strata London 2015**  
-  [⏯️ Video (44m)](https://youtu.be/oSJrX8zdjNQ)
 - 12 Jul 2015. **Faster data processing in Python - PyCon SG 2015**  
   [⏯️ Video (39m)](https://youtu.be/OLs9zPP2phk)
 - 11 Jul 2015. **Anand S - Visualising networks**  
@@ -515,8 +521,6 @@ I'll migrate old talks here over time. This [YouTube Playlist](https://www.youtu
   [⏯️ Video (17m)](https://youtu.be/-7fXggxbErU)
 - 24 Apr 2014. **\[ODCBLR2014\] Visualizing Election Data by Anand S**  
   [⏯️ Video (44m)](https://youtu.be/igqUVzSN1UQ)
-- 01 Apr 2014. **Visualising Big Data by Anand S**  
-  [⏯️ Video (52m)](https://youtu.be/ZisvLtTO9fA)
 - 21 Mar 2014. **UNICOM India Big Data Week 2014 Part 7**  
   [⏯️ Video (23m)](https://youtu.be/7kmYLEpwmOs)
 - 21 Mar 2014. **UNICOM India Big Data Week 2014 Part 6**  

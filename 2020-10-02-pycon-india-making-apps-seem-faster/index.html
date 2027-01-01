@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Two-Minute Bar for a Twenty-Second Job · S Anand, PyCon India 2020 keynote</title>
+<meta name="description" content="S Anand's PyCon India 2020 keynote on making apps seem faster without optimizing: a progress bar that was wrong on purpose, an answer that shows up early, and three waits you can try yourself.">
+<meta property="og:title" content="The Two-Minute Bar for a Twenty-Second Job">
+<meta property="og:description" content="A program can take the same time and feel twice as fast. The story of S Anand's PyCon India 2020 keynote, with his own code and data to play with.">
+<meta property="og:image" content="https://talks.s-anand.net/2020-10-02-pycon-india-making-apps-seem-faster/slides/10-beatable-expectations.webp">
+<meta property="og:url" content="https://talks.s-anand.net/2020-10-02-pycon-india-making-apps-seem-faster/">
+<link rel="canonical" href="https://talks.s-anand.net/2020-10-02-pycon-india-making-apps-seem-faster/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20rx='3'%20fill='%236d1fb5'/%3E%3Crect%20x='2'%20y='6'%20width='12'%20height='4'%20fill='%23fff'/%3E%3Crect%20x='2'%20y='6'%20width='3'%20height='4'%20fill='%23f27a1a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..800&family=Vollkorn:ital,wght@0,400..700;1,400..600&family=Fira+Code:wght@400..600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script>
+  (() => {
+    let t = null;
+    try { t = localStorage.getItem("pycon-2020-speed-theme"); } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add("js");
+  })();
+</script>
+<style>
+/* =========================================================
+   Design note: the page is a job that is running. Purple is the talk's
+   own mnemonic (PURPLE); orange is progress, the colour of its slides'
+   footers. Every section opens with a tqdm-style bar showing how far
+   through the story you are. Terminals stay dark in both themes.
+   ========================================================= */
+:root {
+  --paper: #fcf9f4; --paper2: #f1ebf6; --card: #ffffff;
+  --ink: #21142f; --ink2: #43344f; --muted: #6a5c78; --line: #d9cfe3;
+  --accent: #6d1fb5; --accent-soft: #ece0f8; --orange: #f27a1a;
+  --good: #1f6b47; --good-soft: #d9efe3; --red: #a83224; --red-soft: #f7ddd8; --cool: #6d1fb5; --cool-soft: #ece0f8;
+  --night: #1b1128; --night2: #2a1d3b; --night3: #402f57;
+  --on-night: #f1eaf8; --on-night-muted: #bcaed0; --on-night-accent: #ffb066; --on-night-cool: #d9b8ff; --on-night-red: #ff9a8c; --on-night-good: #8fdcb2;
+  --font-display: "Gabarito", "Century Gothic", sans-serif; --font-body: "Vollkorn", Georgia, serif; --font-ui: "Gabarito", "Century Gothic", sans-serif; --font-mono: "Fira Code", ui-monospace, monospace; --font-label: var(--font-ui);
+  --measure: 40rem; --pad: clamp(1rem, 4vw, 2.5rem); --dock-w: 390px;
+  --shadow: 0 1px 2px rgba(33, 20, 47, .08), 0 10px 28px rgba(33, 20, 47, .13); --ease: cubic-bezier(.2, .7, .2, 1); color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --paper: #150e1e; --paper2: #20162d; --card: #241931; --ink: #f1eaf8; --ink2: #d8cce5; --muted: #b0a1c4; --line: #43325a;
+    --accent: #cf9dff; --accent-soft: #3a2454; --good: #8fdcb2; --good-soft: #173527; --red: #ff9a8c; --red-soft: #3f1f1b; --cool: #cf9dff; --cool-soft: #3a2454;
+    --night: #0b0711; --night2: #20162d; --night3: #3b2b51; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 14px 34px rgba(0,0,0,.45); color-scheme: dark; } }
+:root[data-theme="dark"] {
+    --paper: #150e1e; --paper2: #20162d; --card: #241931; --ink: #f1eaf8; --ink2: #d8cce5; --muted: #b0a1c4; --line: #43325a;
+    --accent: #cf9dff; --accent-soft: #3a2454; --good: #8fdcb2; --good-soft: #173527; --red: #ff9a8c; --red-soft: #3f1f1b; --cool: #cf9dff; --cool-soft: #3a2454;
+    --night: #0b0711; --night2: #20162d; --night3: #3b2b51; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 14px 34px rgba(0,0,0,.45); color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+body { margin: 0; font-family: var(--font-body); font-size: 19px; line-height: 1.7; color: var(--ink); background: var(--paper); overflow-x: hidden; font-optical-sizing: auto; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cool); outline-offset: 2px; border-radius: 3px; }
+strong { font-weight: 600; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; line-height: 1.06; margin: 0; letter-spacing: -.005em; text-wrap: balance; }
+p { text-wrap: pretty; }
+code, .mono { font-family: var(--font-mono); font-size: .86em; }
+p code, li code { background: var(--accent-soft); color: var(--ink); padding: .05em .3em; border-radius: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: var(--paper); padding: .5rem 1rem; z-index: 2000; }
+.skip:focus { left: .5rem; top: .5rem; }
+kbd { font-family: var(--font-mono); font-size: .8em; border: 1px solid var(--line); border-radius: 4px; padding: 0 .3em; background: var(--card); }
+
+/* ---------- masthead ---------- */
+.progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--orange); box-shadow: 0 0 8px var(--orange); z-index: 1500; }
+.mast { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem var(--pad); font: 600 .8rem var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.mast a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: .55rem; }
+.mast .right { display: flex; align-items: center; gap: .8rem; }
+.theme-btn { appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); width: 2.3rem; height: 2.3rem; border-radius: 50%; cursor: pointer; display: inline-grid; place-items: center; font-size: 1rem; }
+.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- hero ---------- */
+.hero { max-width: 1320px; margin: 0 auto; padding: clamp(1.6rem, 4vw, 3.6rem) var(--pad) 2.6rem; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.kicker { font: .72rem var(--font-label); letter-spacing: .06em; color: var(--accent); margin-bottom: 1.1rem; display: flex; flex-wrap: wrap; gap: .4rem .9rem; align-items: center; text-transform: uppercase; }
+.kicker span + span::before { content: "■"; margin-right: .9rem; color: var(--line); font-size: .6rem; }
+.hero h1 { font-size: clamp(3rem, 8vw, 6.6rem); line-height: .95; letter-spacing: -.02em; }
+.dek { font-size: clamp(1.12rem, 1.8vw, 1.36rem); line-height: 1.5; color: var(--ink2); margin: 1.5rem 0 1.3rem; max-width: 38rem; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: 0 0 1.4rem; font: .92rem/1.45 var(--font-ui); max-width: 40rem; }
+.facts dt { color: var(--muted); letter-spacing: 0; font-size: .74rem; padding-top: .15rem; }
+.facts dd { margin: 0; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.2rem; }
+.btn { display: inline-flex; align-items: center; gap: .5rem; font: 600 .95rem var(--font-ui); padding: .62rem 1.05rem; border-radius: 4px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); text-decoration: none; cursor: pointer; min-height: 44px; }
+.btn.solid { background: var(--ink); color: var(--paper); }
+.btn:hover { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
+.btn.solid:hover { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.audio { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; font: .86rem var(--font-ui); color: var(--muted); }
+.audio audio { height: 38px; flex: 1 1 260px; max-width: 440px; }
+.comic { margin: 0; position: relative; }
+.comic a { display: block; background: #fffdf7; padding: 10px; border: 1px solid var(--line); box-shadow: var(--shadow), 0 0 0 1px rgba(255, 176, 102, .0); transform: rotate(.7deg); transition: transform .4s var(--ease), box-shadow .4s; cursor: zoom-in; }
+.comic a:hover, .comic a:focus-visible { transform: rotate(0) scale(1.01); box-shadow: var(--shadow), 0 0 40px rgba(255, 176, 102, .35); }
+.comic img { width: 100%; aspect-ratio: 1055 / 1491; }
+.comic figcaption { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .9rem; }
+/* ---------- reading room: story + video dock ---------- */
+.room { display: grid; grid-template-columns: minmax(0, 1fr) var(--dock-w); gap: 0 clamp(1rem, 3vw, 2.5rem); padding: 0 var(--pad); max-width: 1500px; margin: 0 auto; border-top: 1px solid var(--line); }
+body.watch .room { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.story { min-width: 0; padding-bottom: 4rem; }
+.dock { position: sticky; top: .8rem; align-self: start; margin-top: 2rem; max-height: calc(100vh - 1.6rem); display: flex; flex-direction: column; gap: .6rem; background: var(--night); color: var(--on-night); border-radius: 6px; padding: .75rem; box-shadow: var(--shadow); z-index: 300; border: 1px solid rgba(255, 176, 102, .18); }
+.dock a { color: var(--on-night-accent); }
+.dock-head { display: flex; justify-content: space-between; gap: .5rem; font: .66rem var(--font-label); letter-spacing: .04em; text-transform: uppercase; color: var(--on-night-muted); flex: none; }
+.dock-head b { color: var(--on-night-accent); font-weight: 400; }
+.vwrap { position: relative; flex: none; background: #000; aspect-ratio: 16 / 9; border-radius: 3px; overflow: hidden; }
+.vwrap iframe, .vwrap > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vwrap .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .6; }
+.vwrap .nojs { display: grid; place-items: center; color: #fff; font: 600 1rem var(--font-ui); text-align: center; padding: 1rem; z-index: 1; }
+.now { font: 500 .93rem/1.35 var(--font-ui); min-height: 2.6em; flex: none; }
+.now .t { font-family: var(--font-mono); color: var(--on-night-accent); margin-right: .45rem; }
+.now .in-story { display: block; font-size: .84rem; color: var(--on-night-muted); margin-top: .15rem; }
+.resume { display: none; flex: none; }
+.resume.show { display: block; }
+.resume button { width: 100%; font: 700 1rem var(--font-ui); background: var(--on-night-accent); color: #21142f; border: 0; border-radius: 4px; padding: .55rem 1rem; cursor: pointer; }
+.resume button:hover { background: #fff; }
+.dock-ctrls { display: flex; flex-wrap: wrap; gap: .4rem; flex: none; }
+.dbtn { appearance: none; border: 1px solid #4a3a62; background: var(--night2); color: var(--on-night); border-radius: 4px; padding: .42rem .65rem; font: 600 .88rem var(--font-ui); cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; min-height: 36px; }
+.dock a.dbtn { color: var(--on-night); }
+.dbtn:hover, .dock a.dbtn:hover { background: var(--night3); color: #fff; }
+.dbtn.mode { background: var(--on-night-accent); color: #21142f; border-color: var(--on-night-accent); }
+.dbtn.mode:hover { background: #fff; color: #21142f; }
+.chapters { overflow-y: auto; min-height: 0; flex: 1 1 auto; scrollbar-width: thin; }
+.chapters summary { font: .64rem var(--font-label); text-transform: uppercase; color: var(--on-night-muted); cursor: pointer; padding: .2rem 0; }
+.chapters ol { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 1px; }
+body.watch .chapters ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .6rem; }
+.chapters li a { display: flex; gap: .55rem; align-items: baseline; padding: .28rem .45rem; border-radius: 3px; text-decoration: none; font: 500 .9rem/1.25 var(--font-ui); }
+.dock .chapters li a { color: var(--on-night); }
+.chapters li a .ct { font: .74rem var(--font-mono); color: var(--on-night-accent); flex: 0 0 auto; }
+.chapters li a:hover { background: var(--night2); }
+.dock .chapters li a.is-now { background: var(--on-night-accent); color: #21142f; }
+.chapters li a.is-now .ct { color: #21142f; }
+.chapters li a.in-view { box-shadow: inset 3px 0 0 var(--on-night-cool); }
+.dock .dock-min { display: none; }
+body.watch .story { font-size: 17px; }
+body.watch .story .chap { opacity: .62; transition: opacity .3s; }
+body.watch .story .chap.is-now, body.watch .story .chap:hover, body.watch .story .chap:focus-within { opacity: 1; }
+
+/* ---------- story typography ---------- */
+.chap { position: relative; padding: 3.2rem 0 1rem; scroll-margin-top: 1rem; }
+.chap > * { max-width: var(--measure); margin-left: auto; margin-right: auto; }
+.chap > .wide { max-width: 54rem; }
+.chap > .band { max-width: none; }
+.chap p { margin: 0 auto 1.15rem; }
+.act { font: .7rem var(--font-label); text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: .7rem; margin-bottom: .9rem; }
+.act::after { content: ""; flex: 1; border-top: 1px dashed var(--line); }
+.act a.ts { font-size: .72rem; }
+.chap h2 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); margin-bottom: 1.3rem; }
+.chap h2 em { color: var(--accent); font-style: normal; }
+.lede { font-size: 1.14em; line-height: 1.58; }
+.lede::first-letter { font-family: var(--font-display); float: left; font-size: 4.2em; line-height: .8; margin: .06em .1em 0 0; color: var(--accent); }
+
+/* timestamp chips */
+a.ts { display: inline-flex; align-items: center; gap: .18rem; font: 600 .74rem/1 var(--font-mono); color: var(--ink); background: var(--accent-soft); border: 1px solid transparent; padding: .24rem .42rem .22rem .3rem; border-radius: 3px; text-decoration: none; vertical-align: .12em; white-space: nowrap; }
+a.ts:hover { border-color: var(--accent); }
+a.ts .bi { font-size: .9em; color: var(--accent); }
+a.ts.flash { animation: flash 1.4s var(--ease); }
+@keyframes flash { 0%, 40% { background: var(--orange); color: #21142f; box-shadow: 0 0 16px var(--orange); } 100% { background: var(--accent-soft); } }
+
+/* quotes: spoken words in the recording */
+.said { margin: 2rem auto; padding: .2rem 0 .2rem 1.3rem; border-left: 4px solid var(--orange); }
+.said p { font-family: var(--font-display); font-size: clamp(1.4rem, 2.5vw, 1.8rem); line-height: 1.24; margin: 0 0 .55rem; }
+.said cite { display: block; font: normal .84rem var(--font-ui); color: var(--muted); }
+.said cite a.ts { margin-left: .3rem; }
+.said.red { border-color: var(--red); }
+
+/* breakout bands (full-bleed across the story column only) */
+.band { width: 100vw; margin-left: calc(50% - 50vw); padding: clamp(2.2rem, 5vw, 3.8rem) var(--pad); margin-top: 2.2rem; margin-bottom: 2.4rem; }
+@media (min-width: 1000px) { .room .band { width: calc(100% + 2 * var(--pad)); margin-left: calc(-1 * var(--pad)); } }
+.band > .inner { max-width: 1100px; margin: 0 auto; }
+.band.night { background: var(--night); color: var(--on-night); background-image: radial-gradient(ellipse at 80% 0%, rgba(255, 176, 102, .12), transparent 60%); }
+.band.night a { color: var(--on-night-accent); }
+.band.night strong { color: #fff; }
+.band.night .cap, .band.night figcaption, .band.night .muted { color: var(--on-night-muted); }
+.band.night .band-label { color: var(--on-night-accent); }
+.band.night a.ts { background: rgba(255, 176, 102, .16); color: var(--on-night); }
+.band.night a.ts .bi { color: var(--on-night-accent); }
+.band.paper2 { background: var(--paper2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.band.paper2 .band-label { color: var(--accent); }
+.band-label { font: .7rem var(--font-label); text-transform: uppercase; margin-bottom: .8rem; display: flex; gap: .5rem; align-items: center; }
+.band h3 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: .8rem; }
+.band .big { font-family: var(--font-display); font-size: clamp(1.9rem, 4.2vw, 3.2rem); line-height: 1.1; margin: 0 0 1rem; max-width: 52rem; }
+.cap { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .7rem; }
+figure { margin: 2rem auto; }
+figure img { width: 100%; border-radius: 3px; }
+figcaption { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .65rem; }
+figcaption b { color: var(--ink); }
+.band.night figcaption b { color: var(--on-night); }
+a[data-lightbox] { display: block; cursor: zoom-in; }
+.frame { position: relative; }
+.frame .stamp { position: absolute; left: .6rem; top: .6rem; font: .62rem var(--font-label); background: rgba(10, 12, 15, .82); color: var(--on-night-accent); padding: .25rem .45rem; border-radius: 2px; pointer-events: none; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.8rem, 2vw, 1.6rem); align-items: start; }
+.pair figure { margin: 0; }
+
+/* code excerpts from the original repository */
+.code { margin: 1.8rem auto; background: var(--night); color: #e6e1d4; border-radius: 6px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,.06); }
+.code-head { display: flex; justify-content: space-between; gap: .8rem; flex-wrap: wrap; padding: .45rem .8rem; background: var(--night2); font: .78rem var(--font-ui); color: var(--on-night-muted); }
+.code-head a, .code-note a:not(.ts) { color: var(--on-night-accent); }
+.code pre { margin: 0; padding: .9rem 1rem 1rem; overflow-x: auto; font: .84rem/1.6 var(--font-mono); tab-size: 2; }
+.code .k { color: #c7a4ff; } .code .s { color: #a6e486; } .code .c { color: #a3a9b2; font-style: italic; } .code .n { color: #ffb066; } .code .hl { background: rgba(255, 176, 102, .14); display: inline-block; width: 100%; box-shadow: inset 3px 0 0 #ffb066; }
+.code .del { background: rgba(255, 120, 100, .16); text-decoration: line-through; text-decoration-color: #ff9a8c; display: inline-block; width: 100%; box-shadow: inset 3px 0 0 #ff9a8c; }
+.code-note { padding: .55rem .9rem .75rem; font: .84rem/1.5 var(--font-ui); color: var(--on-night-muted); border-top: 1px solid rgba(255,255,255,.07); }
+.code-note b { color: var(--on-night); }
+
+/* notes */
+.note { margin: 2rem auto; padding: 1rem 1.2rem; border: 1px solid var(--line); border-left: 4px solid var(--cool); background: var(--card); font-size: .95rem; line-height: 1.55; border-radius: 0 4px 4px 0; }
+.note b.h { display: block; font: .66rem var(--font-label); text-transform: uppercase; color: var(--cool); margin-bottom: .3rem; }
+.note.warn { border-left-color: var(--red); }
+.note.warn b.h { color: var(--red); }
+.note p:last-child { margin-bottom: 0; }
+.tip { border-bottom: 1px dotted var(--accent); cursor: help; position: relative; }
+.tip::after { content: attr(data-tip); position: absolute; left: 50%; bottom: 135%; transform: translateX(-50%); width: min(260px, 70vw); padding: .55rem .7rem; background: var(--night); color: var(--on-night); font: 400 .8rem/1.45 var(--font-ui); border-radius: 3px; display: none; pointer-events: none; z-index: 50; text-transform: none; letter-spacing: 0; }
+.tip:hover::after, .tip:focus::after { display: block; }
+.cite { font: 600 .64rem/1 var(--font-mono); color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: .14rem .3rem; text-decoration: none; vertical-align: .25em; margin-left: .12rem; }
+.cite:hover { background: var(--accent); color: var(--paper); }
+
+/* ---------- labs ---------- */
+.lab { background: var(--night); color: var(--on-night); border-radius: 6px; padding: clamp(.9rem, 2.5vw, 1.5rem); box-shadow: var(--shadow); border: 1px solid rgba(255, 176, 102, .16); }
+.lab a { color: var(--on-night-accent); }
+.lab-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .4rem 1rem; margin-bottom: .9rem; }
+.lab-head h3 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); color: var(--on-night); }
+.band .lab .band-label, .lab-head .band-label { margin: 0; color: var(--on-night-accent); }
+.lab-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 2.5vw, 1.8rem); align-items: start; }
+.lab-ctrl { display: flex; flex-direction: column; gap: .9rem; font: .92rem/1.45 var(--font-ui); }
+.lab-ctrl label { font-weight: 600; display: flex; justify-content: space-between; gap: .5rem; }
+.lab-ctrl output { font: 600 1rem var(--font-mono); color: var(--on-night-accent); }
+.lab-ctrl input[type="range"] { width: 100%; accent-color: #ffb066; min-height: 32px; }
+.counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.count { background: var(--night2); border-radius: 4px; padding: .5rem .6rem; }
+.count b { display: block; font: 600 1.45rem/1.1 var(--font-mono); color: var(--on-night-accent); }
+.count span { font-size: .78rem; color: var(--on-night-muted); line-height: 1.3; display: block; }
+.count.dupc b { color: var(--on-night-red); }
+.count.ok b { color: var(--on-night-good); }
+.count.chatc b { color: var(--on-night-cool); }
+.legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .8rem; color: var(--on-night-muted); }
+.legend i { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .3rem; vertical-align: -.1rem; }
+.check { display: flex; gap: .5rem; align-items: center; font-weight: 500 !important; justify-content: flex-start !important; cursor: pointer; }
+.check input { width: 1.1rem; height: 1.1rem; accent-color: #7fe0ef; }
+.formula { font: .82rem/1.55 var(--font-mono); color: var(--on-night-muted); background: var(--night2); border-radius: 4px; padding: .55rem .7rem; }
+.formula b { color: var(--on-night); font-weight: 600; }
+
+
+.modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+.mode-btn { appearance: none; border: 1px solid #4a3a62; background: var(--night2); color: var(--on-night); border-radius: 4px; padding: .5rem .75rem; font: 600 .88rem var(--font-ui); cursor: pointer; min-height: 44px; text-align: left; }
+.mode-btn small { display: block; font-weight: 400; color: var(--on-night-muted); font-size: .76rem; }
+.mode-btn[aria-checked="true"] { background: var(--on-night-accent); color: #21142f; border-color: var(--on-night-accent); }
+.mode-btn[aria-checked="true"] small { color: #4d2a08; }
+.sim-run { display: flex; gap: .5rem; flex-wrap: wrap; }
+.queues { display: grid; gap: .55rem; }
+.q-row { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr) 3.2rem; gap: .5rem; align-items: center; font-size: .84rem; }
+.q-row .lbl { color: var(--on-night-muted); font-family: var(--font-mono); font-size: .78rem; }
+.q-bar { display: block; position: relative; height: 14px; background: #0b0e11; border-radius: 2px; overflow: hidden; }
+.q-bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: #ffb066; transition: width .12s linear; }
+.q-bar.cyan i { background: #7fe0ef; }
+.q-bar .cap-line { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #ff9a8c; }
+.q-row .v { font: 600 .9rem var(--font-mono); text-align: right; color: var(--on-night); }
+.stream { height: 9.6rem; overflow: hidden; background: #0b0e11; border-radius: 4px; padding: .4rem .6rem; font: .74rem/1.6 var(--font-mono); color: var(--on-night-muted); display: flex; flex-direction: column-reverse; }
+.stream .ok { color: var(--on-night-good); } .stream .dupl { color: #ffc07a; } .stream .over { color: var(--on-night-red); } .stream .send { color: var(--on-night-cool); }
+.sim-note { font-size: .8rem; color: var(--on-night-muted); margin: .2rem 0 0; }
+.sim-verdict { font: 600 .98rem/1.45 var(--font-ui); color: var(--on-night); min-height: 2.9em; }
+
+/* takeaways */
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.card { background: var(--night2); border: 1px solid rgba(255,255,255,.08); border-radius: 6px; padding: 1.1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .5rem; }
+.card .n { font: .7rem var(--font-label); color: var(--on-night-accent); }
+.card h4 { font-size: 1.35rem; color: var(--on-night); }
+.card p { margin: 0; font: .92rem/1.5 var(--font-ui); color: var(--on-night-muted); }
+
+/* evidence ledger */
+.ledger-wrap { overflow-x: auto; }
+.ledger { width: 100%; border-collapse: collapse; font: .86rem/1.45 var(--font-ui); }
+.ledger th, .ledger td { text-align: left; vertical-align: top; padding: .55rem .6rem; border-bottom: 1px solid var(--line); }
+.ledger th { font: .64rem var(--font-label); text-transform: uppercase; color: var(--muted); }
+.st { display: inline-block; font: 600 .72rem var(--font-ui); padding: .12rem .45rem; border-radius: 999px; white-space: nowrap; }
+.st.ok { background: var(--good-soft); color: var(--good); }
+.st.ctx { background: var(--accent-soft); color: var(--ink); }
+.st.ours { background: var(--cool-soft); color: var(--cool); }
+
+/* footer */
+footer.site { max-width: 1100px; margin: 0 auto; padding: 2.5rem var(--pad) 6rem; font: .88rem/1.6 var(--font-ui); color: var(--ink2); display: grid; gap: .8rem; border-top: 1px solid var(--line); }
+footer.site .muted { color: var(--muted); }
+
+/* ---------- jump nav ---------- */
+.jump { position: fixed; left: 1rem; bottom: 1rem; z-index: 500; display: flex; align-items: center; gap: .2rem; background: var(--night); color: var(--on-night); border-radius: 999px; padding: .25rem; box-shadow: var(--shadow); border: 1px solid rgba(255, 176, 102, .25); transition: opacity .3s, transform .3s; }
+.jump.on-hero { opacity: 0; pointer-events: none; transform: translateY(1rem); }
+.jump button { background: none; border: 0; color: inherit; font: 600 .9rem var(--font-ui); cursor: pointer; padding: .5rem .75rem; border-radius: 999px; display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; }
+.jump button:hover:not(:disabled) { background: var(--night3); }
+.jump button:disabled { opacity: .35; cursor: default; }
+.jump-cur span { max-width: 15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jump-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .35); z-index: 480; display: none; }
+.jump-backdrop.open { display: block; }
+.jump-menu { position: fixed; left: 1rem; bottom: 4.4rem; width: min(46rem, calc(100vw - 1.4rem)); max-height: 70vh; overflow-y: auto; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 1rem; z-index: 490; display: none; }
+.jump-menu.open { display: block; }
+.jm-group { font: .64rem var(--font-label); text-transform: uppercase; color: var(--accent); margin: .6rem 0 .35rem; }
+.jm-group:first-child { margin-top: 0; }
+.jump-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.jump-grid a { display: block; padding: .45rem .6rem; border-radius: 4px; text-decoration: none; color: var(--ink); font: 600 .9rem/1.25 var(--font-ui); border: 1px solid transparent; }
+.jump-grid a small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; margin-top: .1rem; }
+.jump-grid a:hover { border-color: var(--line); background: var(--paper); }
+.jump-grid a.is-cur { background: var(--accent-soft); border-color: var(--accent); }
+
+/* ---------- dialogs ---------- */
+dialog { border: 0; padding: 0; }
+dialog::backdrop { background: rgba(5, 6, 8, .72); }
+.pop { width: min(48rem, calc(100vw - 1.4rem)); max-height: calc(100vh - 2rem); background: var(--paper); color: var(--ink); border-radius: 8px; box-shadow: var(--shadow); }
+.pop[open] { display: flex; flex-direction: column; }
+.pop-head { display: flex; justify-content: space-between; align-items: center; padding: .8rem 1.2rem; border-bottom: 1px solid var(--line); }
+.pop-head h3 { font-size: 1.5rem; }
+.pop-head button { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 4px; padding: .4rem .75rem; font: 600 .9rem var(--font-ui); cursor: pointer; min-height: 40px; }
+.pop-search { display: none; align-items: center; gap: .6rem; padding: .6rem 1.2rem; border-bottom: 1px solid var(--line); font: .9rem var(--font-ui); }
+.pop-search.on { display: flex; }
+.pop-search input { flex: 1; min-width: 0; font: 1rem var(--font-ui); padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: var(--ink); }
+.pop-body { overflow-y: auto; padding: 1rem 1.4rem 1.6rem; font-size: 1.02rem; line-height: 1.65; }
+.pop-body p { margin: 0 0 .9rem; }
+.pop-body ul, .pop-body ol { margin: 0 0 .9rem 1.4rem; padding: 0; }
+.pop-body li { margin-bottom: .3rem; }
+.pop-body blockquote { margin: 0 0 .9rem; padding-left: .9rem; border-left: 3px solid var(--line); }
+.pop-body h1, .pop-body h2, .pop-body h3 { font-size: 1.4rem; margin: 1rem 0 .5rem; }
+.pop-body pre { background: var(--night); color: #e6e1d4; padding: .8rem; border-radius: 4px; overflow-x: auto; font: .82rem/1.55 var(--font-mono); }
+.pop-body pre code { background: none; color: inherit; padding: 0; }
+.pop-body .intro { font: italic .95rem/1.5 var(--font-ui); color: var(--muted); }
+.pop-body .hide { display: none; }
+.pop-body mark { background: var(--accent-soft); color: inherit; outline: 1px solid var(--accent); }
+.lightbox { background: #0b0d10; color: #fff; width: min(96vw, 1400px); max-height: 96vh; border-radius: 6px; }
+.lightbox[open] { display: flex; flex-direction: column; }
+.lightbox img { max-height: calc(96vh - 4.5rem); width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; cursor: zoom-out; }
+.lb-bar { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: .6rem 1rem; font: .9rem/1.4 var(--font-ui); flex-wrap: wrap; }
+.lb-act { display: flex; gap: .8rem; align-items: center; }
+.lb-bar a { color: #ffb066; white-space: nowrap; }
+.lb-bar button { background: transparent; color: #fff; border: 1px solid #5a6370; border-radius: 4px; padding: .35rem .75rem; cursor: pointer; font: 600 .95rem var(--font-ui); min-height: 40px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1200px) { :root { --dock-w: 330px; } .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lab-body { grid-template-columns: 1fr; } }
+@media (max-width: 999px) {
+  .hero { grid-template-columns: 1fr; }
+  .comic { max-width: 560px; width: 100%; margin: 0 auto; }
+  .room { display: block; }
+  .dock { position: fixed; right: .7rem; bottom: 4.4rem; top: auto; margin: 0; width: min(52vw, 280px); max-height: none; padding: .45rem; gap: .4rem; }
+  .dock .dock-head, .dock .now, .dock .chapters, .dock .dock-ctrls .wide-only { display: none; }
+  .dock .dbtn { padding: .35rem .5rem; font-size: .84rem; flex: 1 1 auto; justify-content: center; }
+  .dock .dock-min { display: inline-flex; }
+  body.dock-collapsed:not(.watch) .dock .vwrap { height: 0; aspect-ratio: auto; visibility: hidden; }
+  body.dock-collapsed:not(.watch) .dock { width: auto; }
+  body.dock-collapsed:not(.watch) .dock .resume { display: none; }
+  body.watch .dock { left: 0; right: 0; top: 0; bottom: auto; width: auto; border-radius: 0 0 6px 6px; padding: .5rem .6rem .6rem; }
+  body.watch .dock .now { display: block; font-size: .88rem; min-height: 0; }
+  body.watch .dock .now .in-story { display: none; }
+  body.watch .dock .dock-min { display: none; }
+  body.watch { padding-top: var(--dock-h, 0px); }
+  body.watch .chap { scroll-margin-top: calc(var(--dock-h, 0px) + .5rem); }
+  body.watch .story .chap { opacity: .92; }
+  .jump { left: .7rem; bottom: .7rem; }
+  .jump-menu { left: .7rem; }
+}
+@media (max-width: 720px) {
+  body { font-size: 18px; }
+  .pair { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: 1fr; }
+  .jump-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jump-cur span { max-width: 8rem; }
+  .mast .right > span { display: none; }
+  .said { padding-left: 1rem; }
+  .q-row { grid-template-columns: 6rem minmax(0, 1fr) 2.8rem; }
+  .modes { grid-template-columns: 1fr; }
+  .ledger thead { display: none; }
+  .ledger tr { display: block; border-bottom: 1px solid var(--line); padding: .4rem 0; }
+  .ledger td { display: block; border: 0; padding: .15rem 0; }
+}
+
+/* ---------- this story ---------- */
+.hg { display: inline-block; width: 13px; height: 18px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 12%, 58% 50%, 100% 88%, 100% 100%, 0 100%, 0 88%, 42% 50%, 0 12%); }
+.kicker { font: 500 clamp(.95rem, 1.6vw, 1.15rem) var(--font-mono); color: var(--on-night); background: var(--night); display: inline-flex; align-items: center; gap: .6rem; padding: .7rem 1.1rem; border-radius: 6px; margin-bottom: 1.6rem; min-width: min(100%, 24rem); text-transform: none; letter-spacing: 0; }
+.kicker span + span::before { content: none; }
+.cursor { width: .62em; height: 1.15em; background: var(--on-night-accent); animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.hero { grid-template-columns: minmax(0, 1.7fr) minmax(0, .8fr); }
+.hero h1 { font-size: clamp(2.7rem, 5.7vw, 5.2rem); font-weight: 800; line-height: .96; letter-spacing: -.035em; max-width: 13ch; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.02em; }
+.chap h2 em { color: var(--accent); }
+.comic a { transform: none; padding: 0; border-radius: 6px; overflow: hidden; background: #fff; }
+.comic a:hover, .comic a:focus-visible { transform: none; box-shadow: 0 0 0 3px var(--orange); }
+.comic img { aspect-ratio: 1530 / 2720; }
+
+/* tqdm-style section marker */
+.act { font: 500 .8rem var(--font-mono); text-transform: none; color: var(--muted); gap: .6rem; flex-wrap: wrap; letter-spacing: 0; }
+.act::after { content: none; }
+.act b { color: var(--accent); font-weight: 600; }
+.act .tq { flex: 0 1 12rem; min-width: 6rem; height: .8rem; border-left: 2px solid var(--muted); border-right: 2px solid var(--muted); position: relative; padding: 0 1px; }
+.act .tq i { display: block; height: 100%; width: var(--p); background: var(--orange); }
+.lede::first-letter { float: none; font: inherit; margin: 0; color: inherit; }
+.lede { font-size: 1.2em; line-height: 1.5; }
+
+.said { border-left: 0; padding: 0 0 0 1.6rem; position: relative; }
+.said::before { content: ""; position: absolute; left: 0; top: .35em; width: .55rem; height: 1.5rem; background: var(--orange); }
+.said p { font-weight: 500; letter-spacing: -.01em; line-height: 1.28; }
+.said.big-q p { font-size: clamp(1.65rem, 3.2vw, 2.35rem); font-weight: 600; line-height: 1.18; }
+.band.night { background-image: none; }
+
+/* PURPLE */
+.purp { list-style: none; padding: 0; margin: 1.8rem auto; display: grid; gap: .35rem; font-family: var(--font-ui); line-height: 1.4; }
+.purp li { display: grid; grid-template-columns: 3.4rem 1fr; align-items: center; gap: 1rem; }
+.purp b { font: 800 1.9rem/1 var(--font-display); background: #7a2bc4; color: #fff; display: grid; place-items: center; height: 3.4rem; border-radius: 4px; }
+.purp .le b { background: none; color: var(--muted); border: 2px dashed var(--line); font-size: 1.4rem; }
+.purp .le span { color: var(--muted); }
+
+/* labs */
+.lab { border-color: transparent; }
+.lab label { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; flex-wrap: wrap; font: 600 1rem var(--font-ui); margin-top: .9rem; }
+.lab output { font: 600 1.1rem var(--font-mono); color: var(--on-night-accent); }
+.lab input[type="range"] { width: 100%; min-height: 40px; accent-color: #ff9a3d; margin: 0; }
+.lab .sim-run { margin-top: .8rem; }
+.lab .sim-verdict { margin-top: .9rem; }
+.lab .ledger-wrap + .sim-note { margin-top: 1rem; }
+.lab [hidden] { display: none !important; }
+.modes.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.modes.four .mode-btn { padding: .55rem .7rem; }
+.term { background: #0d0814; border-radius: 5px; margin-top: .8rem; height: 15.5rem; padding: .9rem 1rem; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.term pre { margin: 0; font: .86rem/1.55 var(--font-mono); color: #e9dff5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.term.top { justify-content: flex-start; }
+.term .big { font-size: 2rem; line-height: 1.3; color: var(--on-night-accent); font-weight: 600; }
+.term .dim { color: var(--on-night-muted); }
+.term .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: -.16em; background: #e9dff5; animation: blink 1.1s steps(1) infinite; }
+.felt { width: 100%; border-collapse: collapse; font: .95rem var(--font-ui); margin-top: .3rem; }
+.felt th, .felt td { text-align: left; padding: .4rem .6rem .4rem 0; border-bottom: 1px solid var(--night3); }
+.felt th { color: var(--on-night-muted); font-weight: 500; font-size: .84rem; }
+.felt td + td { font-family: var(--font-mono); }
+.pbar { position: relative; height: 2.5rem; background: #0d0814; border-radius: 4px; overflow: hidden; margin-top: .4rem; }
+.pbar i { position: absolute; inset: 0 auto 0 0; width: 0; background: #c2500a; }
+.pbar span { position: absolute; left: .8rem; top: 0; line-height: 2.5rem; font: 600 .92rem/2.5rem var(--font-mono); color: #fff; white-space: nowrap; }
+.pbar.done { outline: 2px solid var(--on-night-good); }
+.counts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: .4rem; }
+.count.firstc { border-left: 4px solid #ff9a3d; } .count.alphac { border-left: 4px solid #b79be0; }
+.count.firstc b { color: #ffb066; } .count.alphac b { color: #cdb6ee; }
+.legend i { border-radius: 0; height: .28rem; width: 1.3rem; vertical-align: .2rem; }
+.k-first { background: #ff9a3d; } .k-alpha { background: #b79be0; } .legend i.k-fin { background: #2f5a45; height: .8rem; vertical-align: -.1rem; }
+#s-chart { width: 100%; height: auto; display: block; margin-top: .5rem; }
+#s-chart text { font: 500 14px var(--font-ui); fill: var(--on-night-muted); }
+#s-chart .lab-f { fill: #ffb066; font-weight: 600; } #s-chart .lab-a { fill: #cdb6ee; font-weight: 600; }
+
+/* fits */
+.fits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6rem; }
+.fits figure { margin: 0; }
+.dots { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; }
+.dots i { aspect-ratio: 1; background: #3a2c50; border-radius: 1px; }
+.dots i.on { background: #ff9a3d; }
+.band.night .fits figcaption { color: var(--on-night-muted); font-size: .92rem; }
+.band.night .fits figcaption b { display: block; font: 700 2.2rem/1.1 var(--font-display); color: var(--on-night-accent); }
+
+/* poll */
+.poll .pr { display: grid; grid-template-columns: 8rem minmax(0, 1fr) 3rem; gap: .8rem; align-items: center; font: 600 1rem var(--font-ui); margin-bottom: .5rem; }
+.poll .pr i { display: block; height: 2rem; width: var(--w); background: #b9a5cf; border-radius: 0 3px 3px 0; }
+.poll .pr b { font-family: var(--font-mono); font-weight: 600; }
+.poll .pr.hot i { background: var(--orange); }
+.reveal { margin: 2.4rem auto; }
+.reveal .pbar { background: var(--paper2); border: 2px solid var(--ink); height: 3.2rem; }
+.reveal .pbar i { background: var(--orange); }
+.reveal .pbar span { color: var(--ink); line-height: 2.9rem; right: .8rem; left: auto; }
+.reveal p { font-size: 1.15em; margin-top: 1rem; }
+.card h4 { font-size: 1.28rem; line-height: 1.15; }
+p a[data-lightbox], figcaption a[data-lightbox] { display: inline; }
+.pair { margin-bottom: 1.8rem; }
+.note { border-left-width: 1px; border-radius: 6px; }
+.note.warn { border-color: var(--red); }
+@media (max-width: 1320px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .fits { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 999px) { .hero { grid-template-columns: 1fr; } .comic { max-width: 420px; } }
+@media (max-width: 720px) {
+  .act { flex-wrap: nowrap; gap: .4rem; white-space: nowrap; } .act .tq { flex: 1 1 3rem; min-width: 1.5rem; max-width: 9rem; }
+  .modes.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards { grid-template-columns: 1fr; }
+  .poll .pr { grid-template-columns: 6.6rem minmax(0, 1fr) 2.4rem; gap: .5rem; font-size: .92rem; }
+  #s-chart text { font-size: 20px; }
+  .reveal .pbar span { font-size: .8rem; }
+}
+/* video mode: mark the section being discussed without fading the others below readable contrast */
+body.watch .story .chap { opacity: 1; }
+body.watch .story .chap.is-now h2 { text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: .12em; text-underline-offset: .16em; }
+</style>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<div class="progress" id="progress"></div>
+<header class="mast">
+  <a href="../"><span class="hg" aria-hidden="true"></span>S Anand · Talks</a>
+  <span class="right"><span>PyCon India keynote · 2 Oct 2020</span><button class="theme-btn" id="theme-btn" type="button" aria-label="Switch between light and dark theme"><i class="bi bi-circle-half" aria-hidden="true"></i></button></span>
+</header>
+
+<section class="hero" aria-labelledby="page-title">
+  <div>
+    <div class="kicker"><span class="prompt">$ python forecast.py</span><i class="cursor" aria-hidden="true"></i></div>
+    <h1 id="page-title">The two&#8209;minute bar for a <em>twenty&#8209;second</em> job</h1>
+    <p class="dek">Anand built a progress bar that was <strong>wrong on purpose</strong>, and it left people pleasantly surprised. His PyCon India keynote is about the gap between how long a program takes and <strong>how long it feels</strong>, and what to do when you can only fix the second one.</p>
+    <dl class="facts">
+      <dt>Talk</dt><dd><em>Making apps seem faster without optimizing</em>, the first keynote of <a href="https://in.pycon.org/2020/">PyCon India 2020</a>, held online</dd>
+      <dt>When</dt><dd>Friday 2 October 2020, 12:15 IST, on the <a href="https://in.pycon.org/share/PyConIndia2020ProgramGuide.pdf">programme</a> and on the clock in his own terminal</dd>
+      <dt>Who</dt><dd><a href="https://www.s-anand.net/">S Anand</a>, then co-founder of <a href="https://gramener.com/">Gramener</a>, introduced by Kalyan</dd>
+      <dt>Code</dt><dd><a href="https://github.com/sanand0/pyconindia2020">sanand0/pyconindia2020</a>: slides, scripts and the currency data</dd>
+      <dt>Reading</dt><dd id="read-promise">Up to 20 minutes. Please wait.</dd>
+    </dl>
+    <div class="hero-actions">
+      <a class="btn solid" href="#gopi"><i class="bi bi-book" aria-hidden="true"></i> Read the story</a>
+      <a class="btn" href="?view=video" id="hero-watch"><i class="bi bi-play-btn" aria-hidden="true"></i> Watch the keynote</a>
+      <a class="btn" href="transcript.md" data-transcript><i class="bi bi-file-text" aria-hidden="true"></i> Transcript</a>
+    </div>
+    <div class="audio">
+      <span><i class="bi bi-headphones" aria-hidden="true"></i> Audio only (44 min)</span>
+      <audio controls preload="none">
+        <source src="https://github.com/sanand0/talks/releases/download/talks/2020-10-02-pycon-india-making-apps-seem-faster.opus" type="audio/ogg; codecs=opus">
+      </audio>
+    </div>
+  </div>
+  <figure class="comic">
+    <a href="comic-page.avif" data-lightbox data-caption="The keynote as an eight-panel comic, drawn with Gemini in 2026. An interpretation, not footage.">
+      <img src="comic-page.avif" width="1530" height="2720" fetchpriority="high" alt="Eight-panel comic titled ‘Making apps seem faster’. 1: Gopi, a client in a brown suit, asks what next month's raw materials will cost; Anand gives a thumbs up. 2: the program works, but the screen is blank and both men sweat. 3: Update: a progress bar appears and Gopi relaxes with tea. 4: Set a promise you can beat: a bar labelled 2 minutes is barely started when the report pops out. 5: Recover: Anand slips on a mountain but his rope holds at a flag. 6: Pre-compute: a big pot cooked at night is served next morning. 7: Prioritize: the biggest coin goes through the door first. 8: Gopi shakes Anand's hand; the hourglass still has sand in it.">
+    </a>
+    <figcaption><b>The whole talk in eight panels.</b> Watch the hourglass: it never changes. Drawn with Gemini in 2026, so an interpretation, not footage. Tap to enlarge.</figcaption>
+  </figure>
+</section>
+
+<div class="room" id="room">
+<main class="story" id="story">
+
+<section class="chap" id="gopi" data-act="Cold open" data-title="A blank screen and a patient client">
+  <div class="act"><b>Cold open</b> <span>8%</span><span class="tq" aria-hidden="true"><i style="--p:8.3%"></i></span> <span>1/12</span> · <a class="ts" href="?t=00:29">00:29</a></div>
+  <h2>A blank screen and a <em>patient client</em></h2>
+  <p class="lede">In 2008 Anand had just learned Python, and a client named Gopi had a question. Gopi's company bought raw materials from China, Mexico, Canada, India, Japan and more. Currencies move. <strong>What would next month cost?</strong></p>
+  <p>Anand had been coding for some twenty years and had solved problems like this before. He wrote a program that tried a series of forecasting models on each currency, kept the best one, and added up the bill. It took him about a day and a half. It worked. He took it to Gopi, pressed Enter, and <strong>nothing appeared</strong>.</p>
+  <figure class="wide">
+    <a href="slides/03-demo-to-gopi.webp" data-lightbox data-caption="05:12. The slide of the 2008 demo. Frame from the recording."><img src="slides/03-demo-to-gopi.webp" width="1280" height="720" loading="lazy" alt="Slide titled ‘I took the app to Gopi for a demo’. A cartoon Anand holding a laptop says: So… let me… run it… and… it… will… eventually… tell us… um… give it a minute… or two. Gopi, arms folded, says OK. Between them is a terminal with one line, python forecast-1.py, and a blank cursor. Anand is on camera at the left."></a>
+    <figcaption>“It was a bit embarrassing, to say the least”, says the version of this slide in <a href="https://github.com/sanand0/pyconindia2020">the deck</a>. <a class="ts" href="?t=05:12">05:12</a></figcaption>
+  </figure>
+  <p>On stage in 2020 he ran a rebuilt version, and did what he had done in 2008: talked over the silence.</p>
+  <blockquote class="said">
+    <p>“I was just saying, ‘Yeah, this is what it's doing, blah, blah, blah.’ And Gopi was very patiently waiting.”</p>
+    <cite>Anand · <a class="ts" href="?t=04:41">04:41</a></cite>
+  </blockquote>
+  <p>Here is what makes the story odd. <strong>The program was not slow.</strong> He calls it “actually a reasonably fast program” for the amount of data it crunched. The rebuilt one takes about <a href="slides/07-logging-times.webp" data-lightbox data-caption="12:42. The timestamps that give the run time: AUD starts at 12:27:43, and the last currency, MYR, at 12:28:32."><b>52 seconds</b></a> on his laptop, going by its own log. A faster program would have helped. But the lesson he took away was a different one:</p>
+  <blockquote class="said big-q">
+    <p>“What I really need to learn is also to make apps seem faster without optimizing.”</p>
+    <cite>Anand · <a class="ts" href="?t=05:16">05:16</a></cite>
+  </blockquote>
+</section>
+
+<section class="chap" id="wait" data-act="Cold open" data-title="Be Gopi for a moment">
+  <div class="act"><b>Cold open</b> <span>17%</span><span class="tq" aria-hidden="true"><i style="--p:16.7%"></i></span> <span>2/12</span> · Try it</div>
+  <h2>Be Gopi <em>for a moment</em></h2>
+  <p>Below is that job, squeezed from about 52 seconds into something you can sit through. The pace of each currency comes from the log on his screen. <strong>Try at least two screens, and say how long each one felt.</strong> Don't count.</p>
+  <div class="lab wide" id="wlab">
+    <div class="lab-head"><h3>How long was that?</h3><span class="band-label">Experiment 1 · you are the subject</span></div>
+    <div class="modes four" role="radiogroup" aria-label="What the screen shows while you wait">
+      <button type="button" class="mode-btn w-mode" role="radio" data-w="blank">Blank<small>What Gopi saw</small></button>
+      <button type="button" class="mode-btn w-mode" role="radio" data-w="print">Print<small>Say what it's doing</small></button>
+      <button type="button" class="mode-btn w-mode" role="radio" data-w="pct">Percent<small>Say how far it's got</small></button>
+      <button type="button" class="mode-btn w-mode" role="radio" data-w="first">Answer first<small>Show the result forming</small></button>
+    </div>
+    <div class="term" id="w-term"><pre id="w-out" aria-hidden="true">$ python forecast.py</pre></div>
+    <div class="sim-run">
+      <button type="button" class="dbtn mode" id="w-run"><i class="bi bi-play-fill" aria-hidden="true"></i> <span>Run it</span></button>
+      <button type="button" class="dbtn" id="w-stop" hidden><i class="bi bi-hand-index-thumb" aria-hidden="true"></i> Stop, that's enough for me</button>
+    </div>
+    <div id="w-ask" hidden>
+      <label for="w-felt">That felt like <output id="w-felt-out" for="w-felt">10 seconds</output></label>
+      <input type="range" id="w-felt" min="1" max="40" value="10">
+      <button type="button" class="dbtn mode" id="w-save">Record my answer</button>
+    </div>
+    <p class="sim-verdict" id="w-verdict" aria-live="polite">Pick a screen and press Run.</p>
+    <div class="ledger-wrap"><table class="felt" id="w-table" hidden><thead><tr><th>Screen</th><th>Felt like</th><th>Really took</th></tr></thead><tbody></tbody></table></div>
+    <p class="sim-note">One reader, no controls, and later runs benefit from practice. It is a demonstration, not a study. The pace is from the full program's log; the totals are from the shorter version he showed at the end. The studies are <a href="#promise">further down</a>.</p>
+  </div>
+  <p style="margin-top:1.6rem">The usability researcher Jakob Nielsen puts the limit for keeping someone's attention at <a href="https://www.nngroup.com/articles/response-times-3-important-limits/">about ten seconds</a>; past that, people need to be told when the computer expects to finish. Anand uses the same number: “you don't really want to stare at a blank screen for anything more than 10 seconds.” <a class="ts" href="?t=04:57">04:57</a></p>
+</section>
+
+<section class="chap" id="purple" data-act="The idea" data-title="Four tricks and a stubborn acronym">
+  <div class="act"><b>The idea</b> <span>25%</span><span class="tq" aria-hidden="true"><i style="--p:25.0%"></i></span> <span>3/12</span> · <a class="ts" href="?t=05:48">05:48</a></div>
+  <h2>Four tricks and a <em>stubborn acronym</em></h2>
+  <p>He went looking for help and found it in a textbook, <a href="https://www.hcibook.com/e3/"><em>Human-Computer Interaction</em></a> by Alan Dix and colleagues. It says usable software needs <a href="#purple" data-pop="pop-dix">learnability, flexibility and robustness</a>. From the third, Anand drew four habits.</p>
+  <ul class="purp">
+    <li><b>P</b><span><strong>Prioritize.</strong> Show the most important things first.</span></li>
+    <li><b>U</b><span><strong>Update.</strong> Show progress.</span></li>
+    <li><b>R</b><span><strong>Recover.</strong> Continue from where you left off.</span></li>
+    <li><b>P</b><span><strong>Pre-compute.</strong> Work out ahead of time what won't change.</span></li>
+    <li class="le"><b>LE</b><span>Doesn't stand for anything. It makes the word PURPLE.</span></li>
+  </ul>
+  <p>Then he taught them in a different order, with Prioritize last, and apologised for it. The honest order would have spelled URPP, “which isn't exactly a great acronym. So, bear with me, please.” <a class="ts" href="?t=09:21">09:21</a> <strong>Saving the best for last turned out to matter.</strong> We'll get there.</p>
+</section>
+
+<section class="chap" id="update" data-act="Update" data-title="Say something every three seconds">
+  <div class="act"><b>Update</b> <span>33%</span><span class="tq" aria-hidden="true"><i style="--p:33.3%"></i></span> <span>4/12</span> · <a class="ts" href="?t=09:32">09:32</a></div>
+  <h2>Say something every <em>three seconds</em></h2>
+  <p>The first fix was one line: <code>print</code> the currency being processed. The program did not get faster. If anything it did slightly more work. But Gopi would now know it was alive.</p>
+  <blockquote class="said">
+    <p>“If something isn't printed every 3 seconds, then the users are going to worry.”</p>
+    <cite>Anand, on the least you should do · <a class="ts" href="?t=11:10">11:10</a></cite>
+  </blockquote>
+  <p>Printing answers <em>is it working?</em> It doesn't answer <em>how much longer?</em> So he climbed, one small change at a time. Python's <a href="https://docs.python.org/3/library/logging.html"><code>logging</code></a> added times, so you could see each currency took about three seconds. Then <a href="https://github.com/tqdm/tqdm"><code>tqdm</code></a>, which you wrap around a loop, added a percentage and an estimate.</p>
+  <div class="pair wide">
+    <figure><a href="slides/06-print-progress.webp" data-lightbox data-caption="10:40. Print statements: it is alive, but how far along is it?"><img src="slides/06-print-progress.webp" width="1030" height="574" loading="lazy" alt="A terminal scrolling lines such as Currency EUR, Lag days 3, Lag days 5, up to Lag days 730."></a><figcaption><b>Alive.</b> But is it nearly done? <a class="ts" href="?t=10:39">10:39</a></figcaption></figure>
+    <figure><a href="slides/08-tqdm-percent.webp" data-lightbox data-caption="14:32. tqdm: 44%, 7 of 16 currencies, 23 seconds gone, 31 to go."><img src="slides/08-tqdm-percent.webp" width="1030" height="574" loading="lazy" alt="A terminal with a tqdm progress bar reading 44%, 7/16, 00:23 elapsed, 00:31 remaining, 3.48 seconds per item. Above it, a finished run says: Sales value will move from 11,046 to 11,077."></a><figcaption><b>Alive, 44% done, 31 seconds to go.</b> <a class="ts" href="?t=14:32">14:32</a></figcaption></figure>
+  </div>
+  <p>What does an estimate buy? Not speed. <strong>Permission to leave.</strong> With 40 seconds to go, he said, you can switch windows, set a timer, step away. “I know when I need to come back, and that is very powerful.” <a class="ts" href="?t=14:24">14:24</a></p>
+  <p>For web apps he used a <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API">WebSocket</a>, a line that stays open so the server can speak whenever it has news. The only change to the forecasting code was to swap <code>print</code> for <code>write_message</code>.</p>
+</section>
+
+<section class="chap" id="promise" data-act="Update" data-title="The bar that was wrong on purpose">
+  <div class="act"><b>Update</b> <span>42%</span><span class="tq" aria-hidden="true"><i style="--p:41.7%"></i></span> <span>5/12</span> · <a class="ts" href="?t=19:50">19:50</a></div>
+  <h2>The bar that was <em>wrong on purpose</em></h2>
+  <p>So far, so sensible. Then he told a story about a budget app he had built for the Ministry of Finance. The data was large and the network was painfully slow. He expected it to load in ten or fifteen seconds, twenty at worst. The screen said something else.</p>
+  <figure class="wide">
+    <a href="slides/09b-budget-app.webp" data-lightbox data-caption="21:00. The budget app on a throttled connection. Its message reads: The first time this application runs, it can take up to 2 minutes to forecast the results. Please wait."><img src="slides/09b-budget-app.webp" width="1030" height="300" loading="lazy" alt="A web page headed Budget: Planning &amp; Cash management. Setting up forecasts (one-time). The first time this application runs, it can take up to 2 minutes to forecast the results. Please wait. A blue progress bar has only just begun."></a>
+    <figcaption>“It can take up to 2 minutes to forecast the results. Please wait.” A moment after this frame, with the bar barely an eighth full, the finished table appears. <a class="ts" href="?t=20:43">20:43</a></figcaption>
+  </figure>
+  <p>The bar was paced for two minutes too. It crept along, honest-looking and wrong. Then, early in its journey, it vanished and the results were there. <strong>Nobody complains about a bar that gives up because the work is done.</strong></p>
+  <blockquote class="said big-q">
+    <p>“This is a hack. … This is one of those cases where we are actually tricking the user. We don't want the application to actually be faster. That's a topic for a different talk.”</p>
+    <cite>Anand · <a class="ts" href="?t=20:57">20:57</a></cite>
+  </blockquote>
+  <div class="lab wide" id="plab">
+    <div class="lab-head"><h3>What should the bar promise?</h3><span class="band-label">Experiment 2 · the job takes 20 seconds</span></div>
+    <label for="p-range">You tell people it can take up to <output id="p-out" for="p-range">2 min 0 s</output></label>
+    <input type="range" id="p-range" min="5" max="180" step="5" value="120">
+    <div class="pbar" role="img" id="p-bar" aria-label="Progress bar"><i id="p-fill"></i><span id="p-txt"></span></div>
+    <div class="sim-run">
+      <button type="button" class="dbtn mode" id="p-run"><i class="bi bi-play-fill" aria-hidden="true"></i> <span>Watch it, 4× speed</span></button>
+      <button type="button" class="dbtn" id="p-short">Promise 10 s</button>
+      <button type="button" class="dbtn" id="p-exact">Promise 20 s</button>
+      <button type="button" class="dbtn" id="p-anand">Anand's 2 min</button>
+    </div>
+    <p class="sim-verdict" id="p-verdict" aria-live="polite"></p>
+    <p class="sim-note">The 20-second job and the 2-minute promise are from the talk. The comments on other settings are ours.</p>
+  </div>
+  <p style="margin-top:1.6rem">Researchers have tested relatives of this trick. In a <a href="https://www.chrisharrison.net/index.php/Research/ProgressBars">2007 study</a>, 22 people compared progress bars that all lasted exactly 5.5 seconds. <strong>Bars that sped up near the end felt faster; bars that paused near the end felt slower.</strong> In 1985, 86% of the 48 people in <a href="https://www.cs.cmu.edu/~bam/papers/percentdoneCHI85.pdf">Brad Myers's experiment</a> liked having progress indicators. And a 2011 paper on <a href="https://econpapers.repec.org/RePEc:inm:ormnsc:v:57:y:2011:i:9:p:1564-1579">the labor illusion</a> found that people can prefer a website that makes them wait, if it shows them the work it is doing.</p>
+  <div class="note"><b class="h">Where's the line?</b><p>“Up to 2 minutes” was true: on a bad day, it might have been. A bar that invents work to look busy is a different thing. Our rule of thumb: <strong>pad the promise, never the wait</strong>.</p></div>
+</section>
+
+<section class="chap" id="recover" data-act="Recover" data-title="Start from where you fell">
+  <div class="act"><b>Recover</b> <span>50%</span><span class="tq" aria-hidden="true"><i style="--p:50.0%"></i></span> <span>6/12</span> · <a class="ts" href="?t=21:57">21:57</a></div>
+  <h2>Start from <em>where you fell</em></h2>
+  <p>Every programmer knows the other long wait: forty seconds in, you hit Ctrl+C or the network drops, and you begin again from zero. The cure is to write each result down as you get it. Anand used <a href="https://github.com/piskvorky/sqlitedict"><code>sqlitedict</code></a>, which behaves like a Python dictionary but lives in a file. He stopped the program after a few currencies, restarted it, and it skipped straight past them.</p>
+  <p>Then a complication, and it came from Gopi: exchange-rate files get corrected in the middle of the day. So Anand saved the time of each file next to its result. <strong>If one currency's file changes, only that currency is worked out again.</strong> He opened the spreadsheet for the Brazilian real live, typed in a rate for 30 September, and re-ran it.</p>
+  <blockquote class="said">
+    <p>“Applications aren't really meant to run once. They are meant to be run multiple times.”</p>
+    <cite>Anand · <a class="ts" href="?t=29:33">29:33</a></cite>
+  </blockquote>
+  <p>No profiler would have found that. He had “no way of anticipating” it; he only knew because Gopi told him. <strong>One of the best speed-ups in the talk came from a conversation.</strong> <a class="ts" href="?t=29:45">29:45</a></p>
+</section>
+
+<section class="chap" id="precompute" data-act="Pre-compute" data-title="Ask what doesn't change">
+  <div class="act"><b>Pre-compute</b> <span>58%</span><span class="tq" aria-hidden="true"><i style="--p:58.3%"></i></span> <span>7/12</span> · <a class="ts" href="?t=30:38">30:38</a></div>
+  <h2>Ask what <em>doesn't change</em></h2>
+  <p>Gopi had one more question. For each currency, the program tried 13 models, each looking back a different number of days, and kept the best. Why, he asked, did it do that <em>every day</em>? If two weeks of history suits the Canadian dollar today, it will suit it tomorrow. So Anand saved the winner and, from the second run on, <strong>fitted one model per currency instead of 13</strong>.</p>
+  <div class="band night" id="fits-band"><div class="inner">
+    <div class="band-label"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i> Models fitted per run, counted from his code</div>
+    <div class="fits" id="fits">
+      <figure><div class="dots" data-n="208" role="img" aria-label="208 dots"></div><figcaption><b>208</b> First run. 16 currencies × 13 models.</figcaption></figure>
+      <figure><div class="dots" data-n="13" role="img" aria-label="13 of 208 dots filled"></div><figcaption><b>13</b> Re-run after one currency's file changes.</figcaption></figure>
+      <figure><div class="dots" data-n="16" role="img" aria-label="16 of 208 dots filled"></div><figcaption><b>16</b> Next day, new data, remembered models.</figcaption></figure>
+      <figure><div class="dots" data-n="0" role="img" aria-label="0 of 208 dots filled"></div><figcaption><b>0</b> Re-run with nothing changed.</figcaption></figure>
+    </div>
+  </div></div>
+  <p>He compared it to training a model once and re-using what it learned: “the learning that was valid yesterday is still valid today, and will be valid until we retrain it with new data.” <a class="ts" href="?t=32:36">32:36</a> The skill is to <strong>split a program into the parts that change often and the parts that don't</strong>.</p>
+</section>
+
+<section class="chap" id="prioritize" data-act="Prioritize" data-title="The answer was there all along">
+  <div class="act"><b>Prioritize</b> <span>67%</span><span class="tq" aria-hidden="true"><i style="--p:66.7%"></i></span> <span>8/12</span> · <a class="ts" href="?t=33:03">33:03</a></div>
+  <h2>The answer was there <em>all along</em></h2>
+  <p>Now the one he saved for last. The program worked through currencies in alphabetical order: Australian dollar, Brazilian real, Canadian dollar. Nobody had chosen that. It was simply how the spreadsheet was sorted. But Gopi was spending <strong>about $3.5 million in Chinese yuan and $1,000 in Danish krone</strong>.</p>
+  <p>So Anand added a line that sorts by spending, biggest first, and put a running total on the screen. The work is the same. The order is different. <strong>And now there is something worth looking at before the end.</strong></p>
+  <div class="pair wide">
+    <figure><a href="slides/14-app-first-tick.webp" data-lightbox data-caption="35:04. One currency done out of sixteen: the panda is worried, but there is already a number."><img src="slides/14-app-first-tick.webp" width="1030" height="574" loading="lazy" alt="A web page titled Forecast your raw material price. Last month's cost 11,046 K$, forecasted cost 11,053 K$, change +7 K$, bar at 6%. A cartoon panda looks anxious."></a><figcaption><b>One currency in.</b> The panda, drawn with <a href="https://github.com/gramener/comicgen">ComicGen</a>, is worried. There is already a number. <a class="ts" href="?t=35:03">35:03</a></figcaption></figure>
+    <figure><a href="slides/15-app-done.webp" data-lightbox data-caption="35:12. All sixteen done: +11 K$, and a happy panda."><img src="slides/15-app-done.webp" width="1030" height="574" loading="lazy" alt="The same page with the bar at 100%, forecasted cost 11,057 K$, change +11 K$. The panda is smiling."></a><figcaption><b>All sixteen.</b> The panda's smile is wired to the percentage. <a class="ts" href="?t=35:09">35:09</a></figcaption></figure>
+  </div>
+  <p>These are the actual numbers that streamed across his screen. <strong>Move the slider and decide when you'd stop waiting.</strong></p>
+  <div class="lab wide" id="slab">
+    <div class="lab-head"><h3>When would you walk away?</h3><span class="band-label">Experiment 3 · his data</span></div>
+    <div class="legend"><span><i class="k-first"></i>Biggest spend first</span><span><i class="k-alpha"></i>Alphabetical</span><span><i class="k-fin"></i>Within $1,000 of the final answer</span></div>
+    <svg id="s-chart" viewBox="0 0 720 320" role="img" aria-label="Line chart of the running forecast after each currency, in the two orders. Biggest first settles near plus 11 from the eleventh currency. Alphabetical is still swinging at the fourteenth."></svg>
+    <label for="s-range">Currencies done <output id="s-out" for="s-range">0 of 16</output></label>
+    <input type="range" id="s-range" min="0" max="16" value="0">
+    <div class="counts two">
+      <div class="count firstc"><span>Biggest first</span><b id="s-first">–</b><span id="s-first-note"></span></div>
+      <div class="count alphac"><span>Alphabetical</span><b id="s-alpha">–</b><span id="s-alpha-note"></span></div>
+    </div>
+    <div class="sim-run">
+      <button type="button" class="dbtn mode" id="s-run"><i class="bi bi-play-fill" aria-hidden="true"></i> <span>Play</span></button>
+      <button type="button" class="dbtn" id="s-stop"><i class="bi bi-hand-index-thumb" aria-hidden="true"></i> I'd stop here</button>
+    </div>
+    <p class="sim-verdict" id="s-verdict" aria-live="polite">Press Play, or drag the slider.</p>
+    <p class="sim-note">Change in next month's cost, in thousands of dollars. The biggest-first values are read from the recording; the alphabetical line re-orders the same 16 values.</p>
+  </div>
+  <p style="margin-top:1.6rem">By three-quarters of the way through, biggest-first has reached the final figure. That is the moment Anand gives to Gopi:</p>
+  <blockquote class="said big-q">
+    <p>“By the time you got to 75%, that's good. So, I don't really have to wait much longer. It's more or less stabilized.”</p>
+    <cite>Anand, voicing Gopi · <a class="ts" href="?t=34:35">34:35</a></cite>
+  </blockquote>
+  <p>Look closer, though, and there is a warning in his own data. At six currencies of sixteen, the running total says +23, <strong>double the real answer</strong>, and it looks every bit as confident. Biggest spend is a good guess at biggest effect, not a guarantee. If you show an answer early, show that it is still moving.</p>
+</section>
+
+<section class="chap" id="vote" data-act="Coda" data-title="The room voted for the bar">
+  <div class="act"><b>Coda</b> <span>75%</span><span class="tq" aria-hidden="true"><i style="--p:75.0%"></i></span> <span>9/12</span> · <a class="ts" href="?t=39:17">39:17</a></div>
+  <h2>The room voted <em>for the bar</em></h2>
+  <p>While he waited for questions, Anand asked one himself: which of the four will you use in your next app? Then he learned that keynotes didn't take questions. So he watched the votes land in a spreadsheet, live, a progress chart about progress.</p>
+  <figure class="wide poll" aria-label="Live poll result near the end of the keynote">
+    <div class="pr"><span>Update</span><i style="--w:100%"></i><b>180</b></div>
+    <div class="pr"><span>Recover</span><i style="--w:50.6%"></i><b>91</b></div>
+    <div class="pr"><span>Pre-compute</span><i style="--w:29.4%"></i><b>53</b></div>
+    <div class="pr hot"><span>Prioritize</span><i style="--w:27.2%"></i><b>49</b></div>
+    <figcaption>Approximate votes, measured from the bars in <a href="slides/18-poll-result.webp" data-lightbox data-caption="43:24. The live poll as it stood near the end of the keynote.">the last chart he showed</a>. <a class="ts" href="?t=43:22">43:22</a></figcaption>
+  </figure>
+  <p>What surprised him was pre-computing, near the bottom, “because one of the most effective ways I've seen in the past is precalculation.” <a class="ts" href="?t=41:59">41:59</a> But the vote had one more turn in it. By the last chart, pre-computing had edged up, and <strong>Prioritize, the trick that had just let Gopi stop waiting, was last</strong>.</p>
+  <p>It makes sense. A progress bar is one line of code. Putting the important thing first means knowing what is important, and you can't import that. You have to ask someone.</p>
+</section>
+
+<section class="chap" id="honest" data-act="Coda" data-title="Was that really not optimizing?">
+  <div class="act"><b>Coda</b> <span>83%</span><span class="tq" aria-hidden="true"><i style="--p:83.3%"></i></span> <span>10/12</span> · 2026 reading</div>
+  <h2>Was that really <em>not optimizing?</em></h2>
+  <p>Partly. Showing progress and setting expectations change nothing about the work. Sorting changes only the order. But saving results and remembering models <strong>do less work</strong>, and that is a real speed-up from the second run on.</p>
+  <p>And the finale has a secret. In the <a href="slides/16-shorter-lag-list.webp" data-lightbox data-caption="35:35. forecastapp.py on screen: the 13-model line is commented out, and a 5-model line runs instead.">code on his screen</a>, the line that tries 13 models is switched off, and one that tries five runs in its place. That demo finishes in about six seconds, not fifty. It also gives <strong>a different answer: +11, where the full program says +31</strong>.</p>
+  <p>We re-ran his code on his data with 2020 versions of the libraries, and both numbers come out as he showed them. Which makes an accidental fifth lesson, and perhaps the best argument for his title: <strong>cutting work changed the answer. Changing the order didn't.</strong></p>
+  <div class="note"><b class="h">Six years on</b><p>The talk predates today's AI assistants, but they lean on the same habits. A chatbot that streams its words is showing the result forming. A coding agent that lists its steps is saying something every three seconds. And the web now measures this formally: Google's <a href="https://web.dev/articles/optimize-lcp">Largest Contentful Paint</a> times when the main content appears, not when everything is done.</p></div>
+  <div class="note warn"><b class="h">Please don't reuse the forecast</b><p>The scripts are a lesson in waiting, not in forecasting. The spreadsheets list the newest day first and the code never re-sorts them, so “the next 30 days” actually runs <em>backwards</em>, before the oldest date in each file. Sorted oldest first, the five-model version says +45, not +11. <a href="#honest" data-pop="pop-bug">How we checked</a>. Nothing about the waiting changes.</p></div>
+</section>
+
+<section class="chap" id="takeaways" data-act="Coda" data-title="What to take with you">
+  <div class="act"><b>Coda</b> <span>92%</span><span class="tq" aria-hidden="true"><i style="--p:91.7%"></i></span> <span>11/12</span></div>
+  <h2>What to <em>take with you</em></h2>
+  <blockquote class="said">
+    <p>“One of the best ways of speeding up an application is optimization, but that is not enough. You've also got to make the application seem like it's optimized.”</p>
+    <cite>Anand · <a class="ts" href="?t=37:53">37:53</a></cite>
+  </blockquote>
+  <div class="band night"><div class="inner">
+    <div class="cards">
+      <div class="card"><span class="n">Prioritize</span><h4>Do the thing that matters first</h4><p>Then people can stop when they've seen enough. Ask your users what matters; the default order is nobody's choice.</p></div>
+      <div class="card"><span class="n">Update</span><h4>Never go silent for three seconds</h4><p>Say what's happening, then how far along, then how long is left. Promise a time you can beat.</p></div>
+      <div class="card"><span class="n">Recover</span><h4>Write it down as you go</h4><p>Save each result with the time of its input. A restart picks up where it stopped, and a change redoes only what changed.</p></div>
+      <div class="card"><span class="n">Pre-compute</span><h4>Find what doesn't change</h4><p>Work it out once and remember it. The person who knows what stays the same is usually not the programmer.</p></div>
+    </div>
+  </div></div>
+  <div class="reveal" id="reveal">
+    <div class="pbar big" role="img" id="r-bar" aria-label="Your reading time against the 20 minutes promised"><i id="r-fill"></i><span id="r-txt">of the 20 minutes we promised</span></div>
+    <p id="r-msg">At the top, this page told you it could take up to 20 minutes to read. It is closer to twelve. <strong>We learned that somewhere.</strong></p>
+  </div>
+</section>
+
+<section class="chap" id="ledger" data-act="Sources" data-title="How we know">
+  <div class="act"><b>Sources</b> <span>100%</span><span class="tq" aria-hidden="true"><i style="--p:100.0%"></i></span> <span>12/12</span></div>
+  <h2>How <em>we know</em></h2>
+  <p>Quotes were checked in two independent machine transcripts of the recording. Numbers come from frames of the video, from Anand's repository, or from re-running his code.</p>
+  <div class="ledger-wrap wide">
+    <table class="ledger">
+      <thead><tr><th>Claim</th><th>Evidence</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>2 October 2020, 12:15 IST</td><td>The <a href="https://in.pycon.org/share/PyConIndia2020ProgramGuide.pdf">programme guide</a>, the <a href="https://github.com/sanand0/pyconindia2020">repository README</a>, and “Fri Oct 02 12:27 PM” in his terminal at <a class="ts" href="?t=12:42">12:42</a>. YouTube upload: 2 December 2020</td><td><span class="st ok">Confirmed</span></td></tr>
+        <tr><td>The 2008 demo to Gopi, and Gopi's suggestions</td><td>Told by Anand at <a class="ts" href="?t=00:38">00:38</a>, <a class="ts" href="?t=29:55">29:55</a> and <a class="ts" href="?t=30:58">30:58</a></td><td><span class="st ctx">Speaker's account</span></td></tr>
+        <tr><td>About 52 seconds for the rebuilt program</td><td>48.7 s between the first and last log lines, plus about 3 s for the last currency</td><td><span class="st ok">On screen</span></td></tr>
+        <tr><td>The 16 running totals in experiment 3</td><td>Read from the app at <a class="ts" href="?t=35:03">35:03</a>. Our re-run matches all but the Brazilian real (+0.10 against +0.05), whose file he had edited minutes earlier</td><td><span class="st ok">On screen and re-run</span></td></tr>
+        <tr><td>The 2-minute bar for a job of 20 seconds at most</td><td>His slide and words at <a class="ts" href="?t=20:59">20:59</a>. He says the bar reached “about 20%”; in the frame it is nearer 12%</td><td><span class="st ctx">Speaker's account</span></td></tr>
+        <tr><td>Poll counts</td><td>Bar lengths against the axis in the 43:24 frame; good to a vote or two</td><td><span class="st ours">Our measurement</span></td></tr>
+        <tr><td>“A 4% increase” in the 2008 forecast</td><td>Said at <a class="ts" href="?t=03:51">03:51</a>. It describes 2008; the rebuilt data gives +0.3%</td><td><span class="st ctx">Not checkable</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<aside class="dock" id="dock" aria-label="Video player">
+  <div class="dock-head"><span id="dock-mode-label">Story focus</span><span><b>Keynote</b> 2 Oct 2020</span></div>
+  <div class="vwrap">
+    <div id="yt"></div>
+    <img class="poster" src="slides/04-purple-slide.webp" width="1280" height="720" alt="" aria-hidden="true">
+    <noscript><a class="nojs" href="https://youtu.be/T-t1k4uT5G0">Watch on YouTube ↗</a></noscript>
+  </div>
+  <div class="resume" id="resume"><button type="button" id="resume-btn"><i class="bi bi-play-fill" aria-hidden="true"></i> <span>Play</span></button></div>
+  <div class="now" aria-live="polite"><span class="t" id="now-t">00:00</span><span id="now-title">Press any ▶ time in the story</span><span class="in-story" id="now-story"></span></div>
+  <div class="dock-ctrls">
+    <button type="button" class="dbtn mode" id="mode-btn" aria-pressed="false"><i class="bi bi-arrows-angle-expand" aria-hidden="true"></i> <span>Focus video</span></button>
+    <a class="dbtn wide-only" href="transcript.md" data-transcript><i class="bi bi-file-text" aria-hidden="true"></i> Transcript</a>
+    <button type="button" class="dbtn wide-only" id="share-btn"><i class="bi bi-link-45deg" aria-hidden="true"></i> <span>Share moment</span></button>
+    <button type="button" class="dbtn dock-min" id="min-btn" aria-expanded="true" aria-label="Hide the mini video"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+  </div>
+  <details class="chapters" open><summary>Moments in the video</summary><ol id="chapters"></ol></details>
+</aside>
+</div>
+
+<footer class="site">
+  <div><strong>The Two-Minute Bar for a Twenty-Second Job</strong> · S Anand's keynote <em>Making apps seem faster without optimizing</em>, PyCon India 2020, 2 October 2020 (44 min).</div>
+  <div>Media: <a href="https://youtu.be/T-t1k4uT5G0">video (Python India on YouTube)</a> · <a href="https://github.com/sanand0/talks/releases/download/talks/2020-10-02-pycon-india-making-apps-seem-faster.opus">audio</a> · <a href="transcript.md" data-transcript>transcript</a> · <a href="https://github.com/sanand0/pyconindia2020/blob/master/pycon-india-2020-keynote.pptx">slides (PPTX)</a> · <a href="https://github.com/sanand0/pyconindia2020">code and data</a> · <a href="https://in.pycon.org/blog/2020/keynote-announcement-s-anand.html">PyCon India's announcement</a></div>
+  <div class="muted">Images are frames from the recording, except the comic. Quotes are verbatim, with cuts marked “…”. Keyboard: <kbd>V</kbd> switches story and video, <kbd>[</kbd> and <kbd>]</kbd> move between sections.</div>
+</footer>
+
+<div class="jump-backdrop" id="jump-backdrop"></div>
+<nav class="jump on-hero" aria-label="Jump to section">
+  <button id="jump-prev" type="button" aria-label="Previous section"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+  <button class="jump-cur" id="jump-cur" type="button" aria-expanded="false" aria-controls="jump-menu"><i class="bi bi-list-ul" aria-hidden="true"></i><span id="jump-cur-label">Jump to…</span></button>
+  <button id="jump-next" type="button" aria-label="Next section"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+</nav>
+<div class="jump-menu" id="jump-menu" role="dialog" aria-label="All sections"></div>
+
+<dialog class="pop" id="pop" aria-labelledby="pop-title">
+  <div class="pop-head"><h3 id="pop-title">Transcript</h3><button type="button" id="pop-close" aria-label="Close">Close <i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+  <div class="pop-search" id="pop-search"><i class="bi bi-search" aria-hidden="true"></i><input id="pop-q" type="search" placeholder="Find in transcript…" aria-label="Find in transcript"><span id="pop-count"></span></div>
+  <div class="pop-body" id="pop-body"></div>
+</dialog>
+
+<template id="pop-dix" data-title="What the textbook says">
+  <p>Dix, Finlay, Abowd and Beale group usability principles under three headings. As <a href="https://cmps-people.ok.ubc.ca/bowenhui/341/2020/lectures/3-3principles.html">course notes on the book</a> list them, robustness covers:</p>
+  <ul><li>Observability</li><li>Recoverability</li><li>Responsiveness</li><li>Task conformance</li></ul>
+  <p>Anand's Update and Recover sit close to observability and recoverability. Prioritize and Pre-compute are his own practical additions: he introduces the four as things “that I thought were really important”, not as the book's list. <a class="ts" href="?t=05:57">05:57</a></p>
+  <p>The cover on his slide is the third edition: <a href="https://www.hcibook.com/e3/">hcibook.com/e3</a>.</p>
+</template>
+<template id="pop-bug" data-title="How we checked the forecast">
+  <p>In December 2026 we ran the repository's code on its own spreadsheets with statsmodels 0.12.0 and pandas 1.1.2, both current in October 2020.</p>
+  <ul>
+    <li><strong>13 models per currency:</strong> 11,046 → 11,077 (+31), exactly what his terminal prints at <a class="ts" href="?t=14:32">14:32</a>.</li>
+    <li><strong>5 models per currency, as in the finale:</strong> 11,046 → 11,057 (+11), exactly what the app shows at <a class="ts" href="?t=35:09">35:09</a>.</li>
+    <li><strong>5 models, rows sorted oldest first:</strong> +45. This is what the code would have said if the dates ran forwards.</li>
+  </ul>
+  <p>The spreadsheets begin at 29 September 2020 and run back to between 1999 and 2009. The scripts pass them to <a href="https://www.statsmodels.org/stable/generated/statsmodels.tsa.ar_model.AutoReg.html">AutoReg</a> in that order, and the “forecast” continues past the last row. All figures are in thousands of dollars.</p>
+</template>
+
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged image">
+  <img id="lb-img" src="data:," alt="">
+  <div class="lb-bar"><span id="lb-cap"></span><span class="lb-act"><a id="lb-open" href="#" target="_blank" rel="noopener">Open full size ↗</a><button type="button" id="lb-close">Close</button></span></div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isNarrow = () => matchMedia("(max-width: 999px)").matches;
+  const cssVar = (n) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)) || 0;
+  const parseT = (s) => {
+    if (s == null || s === "") return null;
+    const p = String(s).split(":").map(Number);
+    return p.some(Number.isNaN) ? null : p.reduce((a, b) => a * 60 + b, 0);
+  };
+  const fmt = (t) => { t = Math.max(0, Math.floor(t)); return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ---------- theme ----------
+  $("#theme-btn").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("pycon-2020-speed-theme", root.dataset.theme); } catch (e) {}
+  });
+
+  // ---------- chapters (video moments → story sections) ----------
+  const CHAPTERS = [
+    ["00:07", "Kalyan's introduction", "gopi"], ["00:29", "2008: a client's question", "gopi"], ["01:38", "The program, rebuilt", "gopi"], ["04:11", "Run it, and wait", "gopi"], ["05:16", "“Seem faster without optimizing”", "gopi"],
+    ["05:48", "The textbook", "purple"], ["08:32", "Remember PURPLE", "purple"], ["09:32", "Update: print", "update"], ["11:31", "Logging", "update"], ["13:26", "tqdm: percent and time left", "update"],
+    ["15:22", "WebSockets", "update"], ["19:50", "Set expectations", "promise"], ["20:57", "“This is a hack”", "promise"], ["21:57", "Recover: save as you go", "recover"], ["26:26", "Files that change midday", "recover"],
+    ["29:33", "Programs run many times", "recover"], ["30:38", "Pre-compute", "precompute"], ["33:03", "Prioritize: biggest first", "prioritize"], ["34:55", "The panda app", "prioritize"], ["37:53", "The four, together", "takeaways"],
+    ["39:17", "The live poll", "vote"], ["41:59", "What surprised him", "vote"], ["43:27", "Thanks and close", "takeaways"],
+  ].map(([t, title, sec]) => ({ t: parseT(t), label: t, title, sec }));
+  $("#chapters").innerHTML = CHAPTERS.map((c, i) =>
+    `<li><a href="?t=${c.label}" data-chap="${i}" class="ts-chap"><span class="ct">${c.label}</span><span>${c.title}</span></a></li>`).join("");
+  const chapLinks = $$("#chapters a");
+  const chapFor = (t) => { let i = -1; CHAPTERS.forEach((c, k) => { if (c.t <= t + 0.5) i = k; }); return i; };
+  const sections = $$(".chap");
+  const secTitle = (id) => document.getElementById(id)?.dataset.title || "";
+
+  // ---------- URL state: ?t=mm:ss&view=video#section ----------
+  const urlState = () => {
+    const u = new URL(location.href);
+    return { t: parseT(u.searchParams.get("t")), view: u.searchParams.get("view") };
+  };
+  const buildUrl = ({ t, hash } = {}) => {
+    const u = new URL(location.href);
+    if (t != null) u.searchParams.set("t", fmt(t)); else if (t === null) u.searchParams.delete("t");
+    if (body.classList.contains("watch")) u.searchParams.set("view", "video"); else u.searchParams.delete("view");
+    if (hash !== undefined) u.hash = hash ? "#" + hash : "";
+    return u.pathname + u.search.replace(/%3A/gi, ":") + u.hash;
+  };
+  let urlT = urlState().t;
+
+  // ---------- one persistent YouTube player (IFrame Player API) ----------
+  // Created once inside .vwrap and never moved or re-created: story/video focus only changes CSS, so playback never resets.
+  const VID = "T-t1k4uT5G0";
+  let player = null, ready = false, pending = null, lastT = urlT || 0, poll = 0;
+  const resume = $("#resume"), resumeBtn = $("#resume-btn");
+  let resumeT = urlT || 0;
+  const state = () => (ready && player.getPlayerState ? player.getPlayerState() : -1);
+  const getT = () => (ready && player.getCurrentTime ? player.getCurrentTime() || lastT : lastT);
+  const showResume = (t) => { resumeT = t; resumeBtn.querySelector("span").textContent = `Play from ${fmt(t)}`; resume.classList.add("show"); };
+  const hideResume = () => resume.classList.remove("show");
+  window.onYouTubeIframeAPIReady = () => {
+    const vars = { playsinline: 1, rel: 0, modestbranding: 1 };
+    if (urlT) vars.start = Math.floor(urlT);
+    if (/^https?:/.test(location.protocol)) vars.origin = location.origin;
+    player = new YT.Player("yt", {
+      videoId: VID, width: "100%", height: "100%", playerVars: vars,
+      events: {
+        onReady: () => {
+          ready = true;
+          $(".vwrap .poster")?.remove();
+          player.getIframe().title = "Making apps seem faster without optimizing, S Anand, PyCon India, 2 October 2020 (YouTube)";
+          if (pending != null) { const t = pending; pending = null; startAt(t); }
+          else if (urlT) { onTime(); showResume(urlT); }
+        },
+        onStateChange: (e) => {
+          if (e.data === 1) {
+            hideResume();
+            if (body.classList.contains("dock-collapsed")) { body.classList.remove("dock-collapsed"); syncMin(); }
+            clearInterval(poll); poll = setInterval(() => { lastT = player.getCurrentTime(); onTime(); }, 300);
+          } else {
+            clearInterval(poll);
+            if (ready) { lastT = player.getCurrentTime() || lastT; onTime(); }
+          }
+        },
+      },
+    });
+  };
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+  const startAt = (t) => {
+    lastT = t;
+    const s = state();
+    if (s === 1 || s === 2 || s === 3) player.seekTo(t, true);
+    else player.loadVideoById({ videoId: VID, startSeconds: t });
+    player.playVideo();
+    onTime();
+    setTimeout(() => { const s2 = state(); if (s2 !== 1 && s2 !== 3) showResume(t); }, 1800);
+  };
+  const ensureDockVisible = () => {
+    if (isNarrow()) { body.classList.remove("dock-collapsed"); syncMin(); return; }
+    const r = $("#dock").getBoundingClientRect();
+    if (r.top > innerHeight - 80 || r.bottom < 60) $("#room").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  };
+  const playAt = (t, { push = false, el = null } = {}) => {
+    if (push) {
+      const sec = el && el.closest(".chap");
+      history.pushState({ t }, "", buildUrl({ t, hash: sec ? sec.id : undefined }));
+      urlT = t;
+    }
+    ensureDockVisible();
+    if (ready) startAt(t); else { pending = t; lastT = t; onTime(); }
+    if (el) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+  };
+  resumeBtn.addEventListener("click", () => {
+    if (!ready) return;
+    const s = state();
+    if (s === 2 || s === 1) player.playVideo(); else startAt(resumeT);
+    hideResume();
+  });
+  const enhanceTs = (root = document) => {
+    $$("a.ts", root).forEach((a) => {
+      if (a.dataset.t) return;
+      const t = parseT(new URL(a.href, location.href).searchParams.get("t"));
+      a.dataset.t = t;
+      a.insertAdjacentHTML("afterbegin", '<i class="bi bi-play-fill" aria-hidden="true"></i>');
+      a.setAttribute("aria-label", `Play the video from ${a.textContent.trim()}`);
+    });
+  };
+  enhanceTs();
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a.ts, a.ts-chap");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    const t = a.classList.contains("ts-chap") ? CHAPTERS[+a.dataset.chap].t : +a.dataset.t;
+    const dlg = a.closest("dialog");
+    if (dlg) dlg.close();
+    playAt(t, { push: true, el: a.classList.contains("ts") && !dlg ? a : null });
+  });
+
+  // now-playing sync
+  const nowT = $("#now-t"), nowTitle = $("#now-title"), nowStory = $("#now-story");
+  let curChap = -2;
+  const onTime = () => {
+    const t = getT();
+    nowT.textContent = fmt(t);
+    const i = chapFor(t);
+    if (i === curChap) return;
+    curChap = i;
+    chapLinks.forEach((a, k) => { a.classList.toggle("is-now", k === i); if (k === i) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    if (i < 0) return;
+    const c = CHAPTERS[i];
+    nowTitle.textContent = c.title;
+    nowStory.innerHTML = `In the story: <a href="#${c.sec}">${esc(secTitle(c.sec))} ↓</a>`;
+    sections.forEach((s) => s.classList.toggle("is-now", s.id === c.sec));
+    const link = chapLinks[i], box = link.closest(".chapters");
+    if (box && box.scrollHeight > box.clientHeight) {
+      const lr = link.getBoundingClientRect(), br = box.getBoundingClientRect();
+      if (lr.top < br.top || lr.bottom > br.bottom) box.scrollTop += lr.top - br.top - box.clientHeight / 3;
+    }
+  };
+  if (urlT) onTime();
+  // story → chapter hints: mark the moments whose timestamps are on screen
+  const tsSeen = new Set();
+  let hintRaf = 0;
+  const tsIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? tsSeen.add(e.target) : tsSeen.delete(e.target)));
+    hintRaf ||= requestAnimationFrame(() => {
+      hintRaf = 0;
+      const idx = new Set([...tsSeen].map((a) => chapFor(+a.dataset.t)));
+      chapLinks.forEach((a, k) => a.classList.toggle("in-view", idx.has(k)));
+    });
+  });
+  $$("a.ts").filter((a) => !a.closest("dialog, .dock")).forEach((a) => tsIO.observe(a));
+  const shareBtn = $("#share-btn");
+  shareBtn.addEventListener("click", async () => {
+    const t = Math.floor(getT());
+    const sec = curChap >= 0 ? CHAPTERS[curChap].sec : "";
+    const u = new URL(location.href);
+    u.search = "?t=" + fmt(t); u.hash = sec ? "#" + sec : "";
+    const label = shareBtn.querySelector("span");
+    try { await navigator.clipboard.writeText(u.href.replace(/%3A/gi, ":")); label.textContent = `Copied ${fmt(t)}`; }
+    catch (e) { history.replaceState(history.state, "", u.pathname + u.search.replace(/%3A/gi, ":") + u.hash); label.textContent = "Link in address bar"; }
+    setTimeout(() => (label.textContent = "Share moment"), 2200);
+  });
+
+  // ---------- story ⇄ video focus (same iframe, CSS only) ----------
+  const modeBtn = $("#mode-btn"), modeLabel = $("#dock-mode-label");
+  const pickAnchor = () => {
+    const top = 80 + (isNarrow() && body.classList.contains("watch") ? cssVar("--dock-h") : 0);
+    return $$(".story .chap > *").find((el) => el.getBoundingClientRect().bottom > top);
+  };
+  const setMode = (watch, { replace = true } = {}) => {
+    if (body.classList.contains("watch") === watch) return;
+    const anchor = pickAnchor();
+    const before = anchor ? anchor.getBoundingClientRect().top : 0;
+    const storyVisible = $("#room").getBoundingClientRect().top < innerHeight * 0.5;
+    body.classList.toggle("watch", watch);
+    if (watch) body.classList.remove("dock-collapsed");
+    syncMin();
+    modeBtn.setAttribute("aria-pressed", String(watch));
+    modeBtn.innerHTML = watch
+      ? '<i class="bi bi-book" aria-hidden="true"></i> <span>Focus story</span>'
+      : '<i class="bi bi-arrows-angle-expand" aria-hidden="true"></i> <span>Focus video</span>';
+    modeLabel.textContent = watch ? "Video focus" : "Story focus";
+    if (replace) history.replaceState(history.state, "", buildUrl());
+    updateDockH();
+    // keep the paragraph the reader was on in place while the column resizes
+    if (anchor && storyVisible) {
+      const start = performance.now();
+      const keep = () => {
+        const d = anchor.getBoundingClientRect().top - before;
+        if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: "instant" });
+        if (performance.now() - start < 700) requestAnimationFrame(keep);
+      };
+      requestAnimationFrame(keep);
+    }
+  };
+  modeBtn.addEventListener("click", () => setMode(!body.classList.contains("watch")));
+  $("#hero-watch").addEventListener("click", (e) => {
+    e.preventDefault();
+    setMode(true);
+    $("#room").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  });
+  const updateDockH = () => {
+    const h = isNarrow() && body.classList.contains("watch") ? $("#dock").offsetHeight : 0;
+    document.documentElement.style.setProperty("--dock-h", h + "px");
+  };
+  new ResizeObserver(updateDockH).observe($("#dock"));
+  addEventListener("resize", updateDockH);
+  const minBtn = $("#min-btn");
+  function syncMin() {
+    const c = body.classList.contains("dock-collapsed");
+    minBtn.setAttribute("aria-expanded", String(!c));
+    minBtn.setAttribute("aria-label", c ? "Show the mini video" : "Hide the mini video");
+    minBtn.innerHTML = `<i class="bi ${c ? "bi-chevron-up" : "bi-chevron-down"}" aria-hidden="true"></i>`;
+  }
+  minBtn.addEventListener("click", () => { body.classList.toggle("dock-collapsed"); syncMin(); });
+  if (isNarrow() && !urlT) { body.classList.add("dock-collapsed"); syncMin(); }
+  if (urlState().view === "video") setMode(true, { replace: false });
+  if (urlT) showResume(urlT);
+
+  // ---------- history ----------
+  addEventListener("popstate", () => {
+    const { t, view } = urlState();
+    setMode(view === "video", { replace: false });
+    if (t != null && t !== urlT) {
+      lastT = t;
+      if (ready) { const s = state(); if (s === 1 || s === 2 || s === 3) player.seekTo(t, true); else player.cueVideoById({ videoId: VID, startSeconds: t }); }
+      onTime();
+      if (state() !== 1) showResume(t);
+    }
+    urlT = t;
+  });
+
+  // ---------- section jump nav ----------
+  const menu = $("#jump-menu"), backdrop = $("#jump-backdrop"), curBtn = $("#jump-cur"), curLabel = $("#jump-cur-label");
+  const groups = [];
+  sections.forEach((s) => {
+    const g = s.dataset.act;
+    if (!groups.length || groups[groups.length - 1].name !== g) groups.push({ name: g, items: [] });
+    groups[groups.length - 1].items.push(s);
+  });
+  menu.innerHTML = groups.map((g) => `<div class="jm-group">${g.name}</div><div class="jump-grid">${g.items.map((s) => {
+    const h = (s.querySelector("h2, h3")?.textContent || "").trim();
+    const same = h.replace(/\W/g, "").toLowerCase() === s.dataset.title.replace(/\W/g, "").toLowerCase();
+    return `<a href="#${s.id}" data-sec="${s.id}">${esc(s.dataset.title)}${same ? "" : `<small>${esc(h)}</small>`}</a>`;
+  }).join("")}</div>`).join("");
+  const openMenu = (open) => {
+    menu.classList.toggle("open", open); backdrop.classList.toggle("open", open);
+    curBtn.setAttribute("aria-expanded", String(open));
+    if (open) (menu.querySelector("a.is-cur") || menu.querySelector("a")).focus();
+    else if (menu.contains(document.activeElement)) curBtn.focus();
+  };
+  curBtn.addEventListener("click", () => openMenu(!menu.classList.contains("open")));
+  backdrop.addEventListener("click", () => openMenu(false));
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) openMenu(false); });
+  menu.addEventListener("keydown", (e) => { if (e.key === "Escape") openMenu(false); });
+  let curIdx = 0;
+  const goSec = (i) => {
+    i = Math.max(0, Math.min(sections.length - 1, i));
+    sections[i].scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    history.pushState(history.state, "", buildUrl({ hash: sections[i].id }));
+  };
+  $("#jump-prev").addEventListener("click", () => goSec(curIdx - 1));
+  $("#jump-next").addEventListener("click", () => goSec(curIdx + 1));
+  const progress = $("#progress"), jumpNav = $(".jump");
+  const onScroll = () => {
+    const line = innerHeight * 0.3 + cssVar("--dock-h");
+    let i = 0;
+    sections.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (i !== curIdx || !curLabel.dataset.init) {
+      curIdx = i; curLabel.dataset.init = 1;
+      curLabel.textContent = sections[i].dataset.title;
+      $$("a", menu).forEach((a) => a.classList.toggle("is-cur", a.dataset.sec === sections[i].id));
+      $("#jump-prev").disabled = i === 0;
+      $("#jump-next").disabled = i === sections.length - 1;
+    }
+    jumpNav.classList.toggle("on-hero", $("#room").getBoundingClientRect().top > innerHeight * 0.75 && !menu.classList.contains("open"));
+    const h = document.documentElement.scrollHeight - innerHeight;
+    progress.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + "%";
+  };
+  let ticking = false;
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { onScroll(); ticking = false; }); } }, { passive: true });
+  onScroll();
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea, select, dialog, [contenteditable]")) return;
+    if (e.key === "v" || e.key === "V") setMode(!body.classList.contains("watch"));
+    else if (e.key === "[") goSec(curIdx - 1);
+    else if (e.key === "]") goSec(curIdx + 1);
+  });
+
+  // ---------- popups: transcript and citations ----------
+  const pop = $("#pop"), popBody = $("#pop-body"), popTitle = $("#pop-title"), popSearch = $("#pop-search"), popQ = $("#pop-q"), popCount = $("#pop-count");
+  let popReturn = null;
+  const openPop = (title, html, { search = false } = {}) => {
+    popReturn = document.activeElement;
+    popTitle.textContent = title; popBody.innerHTML = html; enhanceTs(popBody);
+    popSearch.classList.toggle("on", search); popQ.value = ""; popCount.textContent = "";
+    pop.showModal(); popBody.scrollTop = 0;
+    if (search) popQ.focus();
+  };
+  pop.addEventListener("close", () => popReturn?.focus?.());
+  $("#pop-close").addEventListener("click", () => pop.close());
+  pop.addEventListener("click", (e) => { if (e.target === pop) pop.close(); });
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  popQ.addEventListener("input", () => {
+    const q = popQ.value.trim();
+    const blocks = $$(":scope > p, :scope > ul, :scope > ol", popBody).filter((b) => !b.classList.contains("intro"));
+    $$("mark", popBody).forEach((m) => m.replaceWith(m.textContent));
+    popBody.normalize();
+    let n = 0;
+    blocks.forEach((b) => {
+      const hit = !q || b.textContent.toLowerCase().includes(q.toLowerCase());
+      b.classList.toggle("hide", !hit);
+      if (!hit || !q) return;
+      n++;
+      const re = new RegExp(escRe(q), "gi");
+      const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+      const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach((node) => {
+        if (!re.test(node.nodeValue)) return; re.lastIndex = 0;
+        const span = document.createElement("span");
+        span.innerHTML = esc(node.nodeValue).replace(re, (m) => `<mark>${m}</mark>`);
+        node.replaceWith(...span.childNodes);
+      });
+    });
+    popCount.textContent = q ? `${n} passage${n === 1 ? "" : "s"}` : "";
+  });
+  let transcriptHtml = null;
+  document.addEventListener("click", async (e) => {
+    const a = e.target.closest("a[data-transcript]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (!transcriptHtml) {
+      try {
+        const res = await fetch("transcript.md");
+        if (!res.ok) throw new Error(res.status);
+        let md = await res.text();
+        md = md.replace(/<!--[\s\S]*?-->/g, "").replace(/^# Transcript\s*/, "")
+          .replace(/\[(\d{1,2}):(\d{2})\]/g, (m, a1, b1) => `<a class="ts" href="?t=${a1}:${b1}">${a1}:${b1}</a>`);
+        transcriptHtml = window.marked ? marked.parse(md) : md.split(/\n\n+/).map((p) => `<p>${p}</p>`).join("");
+        transcriptHtml = '<p class="intro">A machine transcript of the 2020 recording, made in 2026 and lightly cleaned; it is not word-perfect (the quotes on this page were checked against a second transcript). Times match the YouTube video: tap one to play that moment. Bold phrases were added for scanning.</p>' + transcriptHtml;
+      } catch (err) { location.href = a.href; return; }
+    }
+    openPop("Transcript", transcriptHtml, { search: true });
+  });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-pop]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    const tpl = document.getElementById(a.dataset.pop);
+    openPop(tpl.dataset.title, tpl.innerHTML);
+  });
+
+  // ---------- lightbox ----------
+  const lb = $("#lightbox"), lbImg = $("#lb-img"), lbCap = $("#lb-cap"), lbOpen = $("#lb-open");
+  let lbReturn = null;
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-lightbox]");
+    if (!el || e.metaKey || e.ctrlKey || e.button !== 0) return;
+    e.preventDefault();
+    const src = el.getAttribute("href");
+    const img = el.querySelector("img");
+    lbImg.src = src; lbImg.alt = img ? img.alt : (el.dataset.caption || "");
+    lbCap.textContent = el.dataset.caption || "";
+    lbOpen.href = src;
+    lbReturn = document.activeElement;
+    lb.showModal();
+    $("#lb-close").focus();
+  });
+  $("#lb-close").addEventListener("click", () => lb.close());
+  lb.addEventListener("click", (e) => { if (e.target === lb || e.target === lbImg) lb.close(); });
+  lb.addEventListener("close", () => lbReturn?.focus?.());
+
+  // ---------- shared data ----------
+  // Biggest-first order. [currency, spend in $K, change in $K shown by the app at 35:03-35:21]
+  const SPEND = [["CNY", 3490, 6.65], ["MXN", 2388, -7.8], ["CAD", 1403, 5.09], ["INR", 940, -1.75], ["JPY", 550, 10.08], ["AUD", 459, 10.58], ["MYR", 458, -.48], ["GBP", 380, -2.74],
+    ["EUR", 331, -6.17], ["CHF", 274, -3.7], ["KRW", 240, 2.23], ["IDR", 93, -.65], ["HKD", 20, .01], ["BRL", 13, .05], ["CZK", 6, -.04], ["DKK", 1, -.02]];
+  const ALPHA = [...SPEND].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  const TOTAL = SPEND.reduce((s, r) => s + r[1], 0);
+  const cum = (rows) => rows.reduce((o, r) => [...o, o[o.length - 1] + r[2]], [0]);
+  const share = (rows, k) => Math[k < 16 ? "floor" : "round"](100 * rows.slice(0, k).reduce((s, r) => s + r[1], 0) / TOTAL);
+  const sign = (v) => (Math.round(v) < 0 ? "−" : "+") + Math.abs(Math.round(v));
+  // Seconds per currency, from the log timestamps on screen at 12:42 and 14:32. MYR's end isn't logged: the average is used.
+  const SECS = { AUD: 3.429, BRL: 2.57, CAD: 3.514, CHF: 3.488, CNY: 2.861, CZK: 3.508, DKK: 3.652, EUR: 3.612, GBP: 3.554, HKD: 3.837, IDR: 2.663, INR: 2.414, JPY: 3.675, KRW: 3.481, MXN: 2.487, MYR: 3.25 };
+  const LAGS = [3, 5, 7, 10, 14, 28, 60, 90, 120, 183, 365, 730, 1095];
+
+  // ---------- experiment 1: the wait ----------
+  const WAIT = 12, JOB = Object.values(SECS).reduce((a, b) => a + b, 0);
+  const wOut = $("#w-out"), wTerm = $("#w-term"), wRun = $("#w-run"), wStop = $("#w-stop"), wAsk = $("#w-ask"), wV = $("#w-verdict"), wFelt = $("#w-felt");
+  const NAMES = { blank: "Blank", print: "Print", pct: "Percent", first: "Answer first" };
+  let wMode = "blank", wRaf = 0, wTook = 0, wStopped = false;
+  const felt = new Map();
+  const wRadios = $$(".w-mode");
+  const setW = (m, focus) => {
+    if (wRaf) return;
+    wMode = m;
+    wRadios.forEach((b) => { const on = b.dataset.w === m; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+    wTerm.classList.add("top"); wOut.textContent = "$ python forecast.py"; wAsk.hidden = true; wRun.hidden = false;
+  };
+  wRadios.forEach((b, i) => {
+    b.addEventListener("click", () => setW(b.dataset.w));
+    b.addEventListener("keydown", (e) => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!d) return; e.preventDefault(); setW(wRadios[(i + d + 4) % 4].dataset.w, true);
+    });
+  });
+  const wFrame = (f) => { // f = fraction of the job done, 0..1
+    const rows = wMode === "first" ? SPEND : ALPHA;
+    let t = f * JOB, k = 0;
+    while (k < 16 && t >= SECS[rows[k][0]] - 1e-6) t -= SECS[rows[k++][0]];
+    if (wMode === "blank") return '$ python forecast.py\n<span class="cur"></span>';
+    if (wMode === "print") {
+      const lines = [];
+      for (let i = Math.max(0, k - 1); i <= Math.min(k, 15); i++) {
+        lines.push("Currency " + rows[i][0]);
+        const n = i < k ? 13 : 1 + Math.floor((t / SECS[rows[i][0]]) * 12.99);
+        LAGS.slice(0, n).forEach((l) => lines.push("    Lag " + l));
+      }
+      return lines.slice(-10).join("\n");
+    }
+    const w = wTerm.clientWidth < 420 ? 14 : 24, fill = Math.round((k / 16) * w), left = Math.ceil((1 - f) * WAIT);
+    const bar = `${String(Math.round((k / 16) * 100)).padStart(3)}%|${"█".repeat(fill)}${"·".repeat(w - fill)}| ${k}/16`;
+    if (wMode === "pct") return `$ python forecast.py\n${bar}\n<span class="dim">about ${left} s left</span>`;
+    const c = cum(SPEND)[k];
+    return `<span class="dim">Next month's cost will change by</span>\n<span class="big">${k ? sign(c) + " K$" : "…"}</span>\n${bar}\n<span class="dim">${k ? `${share(SPEND, k)}% of spending checked. Latest: ${rows[k - 1][0]}` : "Starting with the biggest: CNY"}</span>`;
+  };
+  const wEnd = (t, stopped) => {
+    cancelAnimationFrame(wRaf); wRaf = 0; wTook = t; wStopped = stopped;
+    wStop.hidden = true; wAsk.hidden = false; wRadios.forEach((b) => (b.disabled = false));
+    if (!stopped) wOut.innerHTML += wMode === "first" ? "\nDone." : `\nSales value will move from 11,046 to 11,057`;
+    wV.textContent = stopped ? "Stopped. How long did you wait?" : "Finished. Without counting back: how long did that feel?";
+    wFelt.value = 10; $("#w-felt-out").value = "10 seconds"; wFelt.focus({ preventScroll: true });
+  };
+  let wT0 = 0;
+  wRun.addEventListener("click", () => {
+    if (wRaf) return;
+    wT0 = performance.now(); wRun.hidden = true; wAsk.hidden = true;
+    wStop.hidden = wMode !== "first"; wRadios.forEach((b) => (b.disabled = true));
+    wTerm.classList.toggle("top", wMode !== "print"); wV.textContent = "Running…";
+    let last = "";
+    const loop = () => {
+      const t = (performance.now() - wT0) / 1000, html = wFrame(Math.min(1, t / WAIT));
+      if (html !== last) wOut.innerHTML = last = html;
+      if (t >= WAIT) return wEnd(WAIT, false);
+      wRaf = requestAnimationFrame(loop);
+    };
+    wRaf = requestAnimationFrame(loop);
+  });
+  wStop.addEventListener("click", () => wEnd((performance.now() - wT0) / 1000, true));
+  wFelt.addEventListener("input", () => ($("#w-felt-out").value = `${wFelt.value} second${wFelt.value === "1" ? "" : "s"}`));
+  $("#w-save").addEventListener("click", () => {
+    felt.set(wMode, { felt: +wFelt.value, took: wTook, stopped: wStopped });
+    wAsk.hidden = true; wRun.hidden = false;
+    const show = felt.size > 1, tb = $("#w-table");
+    tb.hidden = false;
+    tb.tBodies[0].innerHTML = [...felt].map(([m, r]) => `<tr><td>${NAMES[m]}</td><td>${r.felt} s</td><td>${show ? (r.stopped ? `${r.took.toFixed(1)} s, you stopped it` : `${r.took.toFixed(0)} s`) : "after your next run"}</td></tr>`).join("");
+    if (!show) { wV.textContent = "Recorded. Now try a different screen."; setW(wMode === "blank" ? "first" : "blank"); wRun.focus({ preventScroll: true }); return; }
+    const full = [...felt.values()].filter((r) => !r.stopped), stopped = [...felt.values()].some((r) => r.stopped);
+    const spread = full.length > 1 ? Math.max(...full.map((r) => r.felt)) - Math.min(...full.map((r) => r.felt)) : 0;
+    wV.textContent = (full.length > 1 ? `Every full run took exactly ${WAIT} seconds. ` + (spread ? `Your answers differ by ${spread}.` : "You judged them the same: a steady clock in your head.") : `Every screen runs for the same ${WAIT} seconds if you let it.`) +
+      (stopped ? " And you ended one early, because you already had what you came for." : "");
+    wRun.focus({ preventScroll: true });
+  });
+  setW("blank");
+
+  // ---------- experiment 2: the promise ----------
+  const pR = $("#p-range"), pFill = $("#p-fill"), pTxt = $("#p-txt"), pV = $("#p-verdict"), pBar = $("#p-bar");
+  const dur = (s) => (s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`);
+  let pRaf = 0;
+  const pPaint = (t, p) => { // t = seconds into the 20 s job
+    const pc = Math.min(100, (t / p) * 100), done = t >= 20;
+    pFill.style.width = pc + "%"; pBar.classList.toggle("done", done);
+    pTxt.textContent = done ? `Results at 20 s. The bar was at ${Math.round(pc)}%` : pc >= 100 ? `100%, and still waiting… ${Math.floor(t)} s` : `${Math.round(pc)}%`;
+    pBar.setAttribute("aria-label", done ? `The bar is at ${Math.round(pc)}% when the results arrive` : `Progress ${Math.round(pc)}%`);
+  };
+  const pWords = (p) => p < 20 ? `The bar fills after ${p} seconds, then sits at 100% for ${20 - p} more. People were told it would be over, and it isn't. This is the worst seat in the house.`
+    : p === 20 ? "Perfectly accurate, today. On a slower network the bar would fill and stall. Anand calls this taking “the risk of randomness”."
+    : p <= 60 ? `Done ${p - 20} seconds early. A small, pleasant surprise, and some slack for a bad day.`
+    : p <= 130 ? `Done ${dur(p - 20)} early. The bar is barely started when the results appear. “They're pleasantly surprised that it was running faster.”`
+    : `Done ${dur(p - 20)} early, if anyone is still there. Promise too long a wait and some people will leave before the surprise.`;
+  const pSet = () => { cancelAnimationFrame(pRaf); pRaf = 0; const p = +pR.value; $("#p-out").value = dur(p); pPaint(20, p); pV.textContent = pWords(p); };
+  pR.addEventListener("input", pSet);
+  [["#p-short", 10], ["#p-exact", 20], ["#p-anand", 120]].forEach(([s, v]) => $(s).addEventListener("click", () => { pR.value = v; pSet(); }));
+  $("#p-run").addEventListener("click", () => {
+    cancelAnimationFrame(pRaf);
+    const p = +pR.value, t0 = performance.now(); pV.textContent = "Loading…";
+    const loop = () => { const t = Math.min(20, ((performance.now() - t0) / 1000) * 4); pPaint(t, p); if (t >= 20) { pRaf = 0; pV.textContent = pWords(p); } else pRaf = requestAnimationFrame(loop); };
+    pRaf = requestAnimationFrame(loop);
+  });
+  pSet();
+
+  // ---------- experiment 3: when would you stop? ----------
+  const cF = cum(SPEND), cA = cum(ALPHA), FIN = cF[16];
+  const svg = $("#s-chart"), sR = $("#s-range"), sV = $("#s-verdict");
+  const X = (k) => 46 + (k / 16) * 560, Y = (v) => 270 - ((v + 4) / 30) * 240;
+  const path = (c, k) => c.slice(0, k + 1).map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join("");
+  svg.innerHTML = `<rect x="46" y="${Y(FIN + 1)}" width="560" height="${Y(FIN - 1) - Y(FIN + 1)}" fill="#2f5a45"/>` +
+    [0, 10, 20].map((v) => `<line x1="46" x2="606" y1="${Y(v)}" y2="${Y(v)}" stroke="#4a3a62" stroke-width="1"/><text x="38" y="${Y(v) + 5}" text-anchor="end">${v ? "+" + v : 0}</text>`).join("") +
+    [0, 4, 8, 12, 16].map((k) => `<text x="${X(k)}" y="296" text-anchor="middle">${k}</text>`).join("") + `<text x="326" y="316" text-anchor="middle">currencies done</text>` +
+    `<path class="gA" fill="none" stroke="#b79be0" stroke-width="1.5" opacity=".35" d="${path(cA, 16)}"/><path class="gF" fill="none" stroke="#ff9a3d" stroke-width="1.5" opacity=".35" d="${path(cF, 16)}"/>` +
+    `<path id="s-pa" fill="none" stroke="#b79be0" stroke-width="3.5" stroke-linejoin="round"/><path id="s-pf" fill="none" stroke="#ff9a3d" stroke-width="3.5" stroke-linejoin="round"/>` +
+    `<circle id="s-ca" r="6" fill="#b79be0"/><circle id="s-cf" r="6" fill="#ff9a3d"/><text x="614" y="${Y(FIN) + 5}" style="fill:#a5e0bf">final ${sign(FIN)}</text>`;
+  const sPaint = () => {
+    const k = +sR.value;
+    $("#s-out").value = `${k} of 16`;
+    $("#s-pf").setAttribute("d", path(cF, k)); $("#s-pa").setAttribute("d", path(cA, k));
+    [["#s-cf", cF], ["#s-ca", cA]].forEach(([id, c]) => { $(id).setAttribute("cx", X(k)); $(id).setAttribute("cy", Y(c[k])); });
+    [["first", SPEND, cF], ["alpha", ALPHA, cA]].forEach(([n, rows, c]) => {
+      $("#s-" + n).textContent = k ? sign(c[k]) + " K$" : "–";
+      $(`#s-${n}-note`).textContent = k ? `${share(rows, k)}% of spending seen. Last: ${rows[k - 1][0]}` : "Not started";
+    });
+  };
+  let sTimer = 0;
+  const sHalt = () => { clearInterval(sTimer); sTimer = 0; $("#s-run span").textContent = "Play"; };
+  sR.addEventListener("input", () => { sHalt(); sPaint(); });
+  $("#s-run").addEventListener("click", () => {
+    if (sTimer) return sHalt();
+    if (+sR.value === 16) sR.value = 0;
+    $("#s-run span").textContent = "Pause"; sV.textContent = "Press “I'd stop here” when you've seen enough."; sPaint();
+    sTimer = setInterval(() => { sR.value = +sR.value + 1; sPaint(); if (+sR.value === 16) { sHalt(); sV.textContent = "Both orders end at the same +11. Only one of them told you early."; } }, 700);
+  });
+  $("#s-stop").addEventListener("click", () => {
+    sHalt();
+    const k = +sR.value;
+    if (!k) { sV.textContent = "Nothing has been worked out yet. Give it a moment."; return; }
+    const off = (c) => Math.abs(c[k] - FIN), say = (d) => (d < .5 ? "spot on" : `off by about $${(Math.round(d * 10) / 10).toFixed(1)}K`);
+    const saved = Math.round((1 - k / 16) * 100), f = off(cF), a = off(cA);
+    sV.textContent = `You skipped ${saved}% of the wait. Biggest first: ${say(f)}. Alphabetical: ${say(a)}.` + (k < 16 && f >= 5 ? " Early, but the total was still swinging: that's the risk." : k < 16 && f < 1 && a >= 1 ? " One order let you leave. The other didn't." : "");
+  });
+  sPaint();
+
+  // ---------- model-fit dots ----------
+  $$(".dots").forEach((d) => { const n = +d.dataset.n; d.innerHTML = Array.from({ length: 208 }, (_, i) => `<i${i < n ? ' class="on"' : ""}></i>`).join(""); });
+
+  // ---------- the promise this page made ----------
+  let seen = 0, tick = performance.now();
+  setInterval(() => { const now = performance.now(); if (!document.hidden) seen += now - tick; tick = now; }, 1000);
+  document.addEventListener("visibilitychange", () => (tick = performance.now()));
+  new IntersectionObserver((es, io) => {
+    if (!es[0].isIntersecting) return;
+    io.disconnect();
+    const s = Math.round(seen / 1000), pc = Math.min(100, (s / 1200) * 100);
+    $("#r-fill").style.width = pc + "%";
+    $("#r-txt").textContent = `${Math.round(pc)}% of the 20 minutes we promised`;
+    const t = s < 60 ? `${s} seconds` : `${Math.floor(s / 60)} min ${s % 60} s`;
+    $("#r-msg").innerHTML = s < 1200
+      ? `At the top, this page said it could take up to 20 minutes. <strong>You got here in ${t}.</strong> We learned that somewhere.`
+      : `At the top, this page said it could take up to 20 minutes. You have been here for ${t}. <strong>We should have promised more.</strong>`;
+  }, { threshold: .6 }).observe($("#reveal"));
+})();
+</script>
+</body>
+</html>

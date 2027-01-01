@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Doesn't Mean Wrong · Anand S on LLM hallucinations, FOSSASIA Summit 2025</title>
+<meta name="description" content="Anand S's FOSSASIA 2025 talk on visualizing LLM hallucinations: an AI's favourite number, a red pen that marks hesitation, and one job title worth checking. With his own data to play with.">
+<meta property="og:title" content="Red Doesn't Mean Wrong">
+<meta property="og:description" content="An AI's answer turns red wherever it hesitated. What does that tell you? The story of Anand S's FOSSASIA 2025 talk on visualizing LLM hallucinations.">
+<meta property="og:image" content="https://talks.s-anand.net/2025-03-14-fossasia-llm-hallucinations/slides/12-harry-95.webp">
+<meta property="og:url" content="https://talks.s-anand.net/2025-03-14-fossasia-llm-hallucinations/">
+<link rel="canonical" href="https://talks.s-anand.net/2025-03-14-fossasia-llm-hallucinations/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20rx='2'%20fill='%23fff'/%3E%3Cpath%20d='M2%204h12M2%2012h8'%20stroke='%2310231f'%20stroke-width='1.6'/%3E%3Crect%20x='2'%20y='6.4'%20width='9'%20height='3.4'%20fill='%23ff2a12'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Faustina:ital,wght@0,400..700;1,400..600&family=Spline+Sans:wght@400..700&family=Spline+Sans+Mono:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script>
+  (() => {
+    let t = null;
+    try { t = localStorage.getItem("fossasia-2025-red-theme"); } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+/* =========================================================
+   Design note: the page is a marked-up printout. One loud colour,
+   the red of the tool Anand built, and it always means the same
+   thing: the model hesitated here. Machine words are set in mono
+   on white "screen" sheets; human words are in the serif.
+   ========================================================= */
+:root {
+  --paper: #f1f6f4; --paper2: #dfebe7; --card: #ffffff;
+  --ink: #10231f; --ink2: #2f4742; --muted: #4f6761; --line: #c3d5cf;
+  --accent: #0b5f58; --accent-soft: #d3e7e1; --hot: #ff2a12; --hot-ink: #b51a08;
+  --night: #0c211d; --night2: #16332d; --night3: #2b5249;
+  --on-night: #eaf5f1; --on-night-muted: #a9c4bc; --on-night-accent: #a7e8d3; --on-night-red: #ff9c8c;
+  --font-display: "Spline Sans Mono", ui-monospace, monospace; --font-body: "Faustina", Georgia, serif; --font-ui: "Spline Sans", system-ui, sans-serif; --font-mono: "Spline Sans Mono", ui-monospace, monospace; --font-label: var(--font-ui);
+  --good: #17633f; --good-soft: #d2ecdf; --red: #b51a08; --red-soft: #ffe0da; --cool: #0b5f58; --cool-soft: #d3e7e1;
+  --measure: 40rem; --pad: clamp(1rem, 4vw, 2.5rem); --dock-w: 390px;
+  --shadow: 0 1px 2px rgba(12, 33, 29, .08), 0 10px 26px rgba(12, 33, 29, .12); --ease: cubic-bezier(.2, .7, .2, 1); color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #0a1816; --paper2: #122a25; --card: #16302b; --ink: #eaf5f1; --ink2: #cbdfd8; --muted: #a3beb6; --line: #2f4f47; --accent: #8fdcc6; --accent-soft: #1d443b; --hot-ink: #ff9c8c; --good: #8fdcb2; --good-soft: #173b2a; --red: #ff9c8c; --red-soft: #46201a; --cool: #8fdcc6; --cool-soft: #1d443b; --night: #050f0d; --night2: #122924; --night3: #2b5249; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 14px 34px rgba(0,0,0,.45); color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #0a1816; --paper2: #122a25; --card: #16302b; --ink: #eaf5f1; --ink2: #cbdfd8; --muted: #a3beb6; --line: #2f4f47; --accent: #8fdcc6; --accent-soft: #1d443b; --hot-ink: #ff9c8c; --good: #8fdcb2; --good-soft: #173b2a; --red: #ff9c8c; --red-soft: #46201a; --cool: #8fdcc6; --cool-soft: #1d443b; --night: #050f0d; --night2: #122924; --night3: #2b5249; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 14px 34px rgba(0,0,0,.45); color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+body { margin: 0; font-family: var(--font-body); font-size: 19px; line-height: 1.7; color: var(--ink); background: var(--paper); overflow-x: hidden; font-optical-sizing: auto; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cool); outline-offset: 2px; border-radius: 3px; }
+strong { font-weight: 600; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; line-height: 1.06; margin: 0; letter-spacing: -.005em; text-wrap: balance; }
+p { text-wrap: pretty; }
+code, .mono { font-family: var(--font-mono); font-size: .86em; }
+p code, li code { background: var(--accent-soft); color: var(--ink); padding: .05em .3em; border-radius: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: var(--paper); padding: .5rem 1rem; z-index: 2000; }
+.skip:focus { left: .5rem; top: .5rem; }
+kbd { font-family: var(--font-mono); font-size: .8em; border: 1px solid var(--line); border-radius: 4px; padding: 0 .3em; background: var(--card); }
+
+/* ---------- masthead ---------- */
+.progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--hot); box-shadow: 0 0 8px var(--hot); z-index: 1500; }
+.mast { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem var(--pad); font: 600 .8rem var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.mast a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: .55rem; }
+.mast .right { display: flex; align-items: center; gap: .8rem; }
+.theme-btn { appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); width: 2.3rem; height: 2.3rem; border-radius: 50%; cursor: pointer; display: inline-grid; place-items: center; font-size: 1rem; }
+.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- hero ---------- */
+.hero { max-width: 1320px; margin: 0 auto; padding: clamp(1.6rem, 4vw, 3.6rem) var(--pad) 2.6rem; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.kicker { font: .72rem var(--font-label); letter-spacing: .06em; color: var(--accent); margin-bottom: 1.1rem; display: flex; flex-wrap: wrap; gap: .4rem .9rem; align-items: center; text-transform: uppercase; }
+.kicker span + span::before { content: "■"; margin-right: .9rem; color: var(--line); font-size: .6rem; }
+.hero h1 { font-size: clamp(3rem, 8vw, 6.6rem); line-height: .95; letter-spacing: -.02em; }
+.dek { font-size: clamp(1.12rem, 1.8vw, 1.36rem); line-height: 1.5; color: var(--ink2); margin: 1.5rem 0 1.3rem; max-width: 38rem; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: 0 0 1.4rem; font: .92rem/1.45 var(--font-ui); max-width: 40rem; }
+.facts dt { color: var(--muted); letter-spacing: 0; font-size: .74rem; padding-top: .15rem; }
+.facts dd { margin: 0; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.2rem; }
+.btn { display: inline-flex; align-items: center; gap: .5rem; font: 600 .95rem var(--font-ui); padding: .62rem 1.05rem; border-radius: 4px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); text-decoration: none; cursor: pointer; min-height: 44px; }
+.btn.solid { background: var(--ink); color: var(--paper); }
+.btn:hover { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
+.btn.solid:hover { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.audio { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; font: .86rem var(--font-ui); color: var(--muted); }
+.audio audio { height: 38px; flex: 1 1 260px; max-width: 440px; }
+.comic { margin: 0; position: relative; }
+.comic a { display: block; background: #fffdf7; padding: 10px; border: 1px solid var(--line); box-shadow: var(--shadow), 0 0 0 1px rgba(167, 232, 211, .0); transform: rotate(.7deg); transition: transform .4s var(--ease), box-shadow .4s; cursor: zoom-in; }
+.comic a:hover, .comic a:focus-visible { transform: rotate(0) scale(1.01); box-shadow: var(--shadow), 0 0 40px rgba(167, 232, 211, .35); }
+.comic img { width: 100%; aspect-ratio: 1055 / 1491; }
+.comic figcaption { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .9rem; }
+/* ---------- reading room: story + video dock ---------- */
+.room { display: grid; grid-template-columns: minmax(0, 1fr) var(--dock-w); gap: 0 clamp(1rem, 3vw, 2.5rem); padding: 0 var(--pad); max-width: 1500px; margin: 0 auto; border-top: 1px solid var(--line); }
+body.watch .room { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.story { min-width: 0; padding-bottom: 4rem; }
+.dock { position: sticky; top: .8rem; align-self: start; margin-top: 2rem; max-height: calc(100vh - 1.6rem); display: flex; flex-direction: column; gap: .6rem; background: var(--night); color: var(--on-night); border-radius: 6px; padding: .75rem; box-shadow: var(--shadow); z-index: 300; border: 1px solid rgba(167, 232, 211, .18); }
+.dock a { color: var(--on-night-accent); }
+.dock-head { display: flex; justify-content: space-between; gap: .5rem; font: .66rem var(--font-label); letter-spacing: .04em; text-transform: uppercase; color: var(--on-night-muted); flex: none; }
+.dock-head b { color: var(--on-night-accent); font-weight: 400; }
+.vwrap { position: relative; flex: none; background: #000; aspect-ratio: 16 / 9; border-radius: 3px; overflow: hidden; }
+.vwrap iframe, .vwrap > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vwrap .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .6; }
+.vwrap .nojs { display: grid; place-items: center; color: #fff; font: 600 1rem var(--font-ui); text-align: center; padding: 1rem; z-index: 1; }
+.now { font: 500 .93rem/1.35 var(--font-ui); min-height: 2.6em; flex: none; }
+.now .t { font-family: var(--font-mono); color: var(--on-night-accent); margin-right: .45rem; }
+.now .in-story { display: block; font-size: .84rem; color: var(--on-night-muted); margin-top: .15rem; }
+.resume { display: none; flex: none; }
+.resume.show { display: block; }
+.resume button { width: 100%; font: 700 1rem var(--font-ui); background: var(--on-night-accent); color: #0c211d; border: 0; border-radius: 4px; padding: .55rem 1rem; cursor: pointer; }
+.resume button:hover { background: #fff; }
+.dock-ctrls { display: flex; flex-wrap: wrap; gap: .4rem; flex: none; }
+.dbtn { appearance: none; border: 1px solid #2b5249; background: var(--night2); color: var(--on-night); border-radius: 4px; padding: .42rem .65rem; font: 600 .88rem var(--font-ui); cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; min-height: 36px; }
+.dock a.dbtn { color: var(--on-night); }
+.dbtn:hover, .dock a.dbtn:hover { background: var(--night3); color: #fff; }
+.dbtn.mode { background: var(--on-night-accent); color: #0c211d; border-color: var(--on-night-accent); }
+.dbtn.mode:hover { background: #fff; color: #0c211d; }
+.chapters { overflow-y: auto; min-height: 0; flex: 1 1 auto; scrollbar-width: thin; }
+.chapters summary { font: .64rem var(--font-label); text-transform: uppercase; color: var(--on-night-muted); cursor: pointer; padding: .2rem 0; }
+.chapters ol { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 1px; }
+body.watch .chapters ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .6rem; }
+.chapters li a { display: flex; gap: .55rem; align-items: baseline; padding: .28rem .45rem; border-radius: 3px; text-decoration: none; font: 500 .9rem/1.25 var(--font-ui); }
+.dock .chapters li a { color: var(--on-night); }
+.chapters li a .ct { font: .74rem var(--font-mono); color: var(--on-night-accent); flex: 0 0 auto; }
+.chapters li a:hover { background: var(--night2); }
+.dock .chapters li a.is-now { background: var(--on-night-accent); color: #0c211d; }
+.chapters li a.is-now .ct { color: #0c211d; }
+.chapters li a.in-view { box-shadow: inset 3px 0 0 var(--on-night-red); }
+.dock .dock-min { display: none; }
+body.watch .story { font-size: 17px; }
+body.watch .story .chap { opacity: .62; transition: opacity .3s; }
+body.watch .story .chap.is-now, body.watch .story .chap:hover, body.watch .story .chap:focus-within { opacity: 1; }
+
+/* ---------- story typography ---------- */
+.chap { position: relative; padding: 3.2rem 0 1rem; scroll-margin-top: 1rem; }
+.chap > * { max-width: var(--measure); margin-left: auto; margin-right: auto; }
+.chap > .wide { max-width: 54rem; }
+.chap > .band { max-width: none; }
+.chap p { margin: 0 auto 1.15rem; }
+.act { font: .7rem var(--font-label); text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: .7rem; margin-bottom: .9rem; }
+.act::after { content: ""; flex: 1; border-top: 1px dashed var(--line); }
+.act a.ts { font-size: .72rem; }
+.chap h2 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); margin-bottom: 1.3rem; }
+.chap h2 em { color: var(--accent); font-style: normal; }
+.lede { font-size: 1.14em; line-height: 1.58; }
+.lede::first-letter { font-family: var(--font-display); float: left; font-size: 4.2em; line-height: .8; margin: .06em .1em 0 0; color: var(--accent); }
+
+/* timestamp chips */
+a.ts { display: inline-flex; align-items: center; gap: .18rem; font: 600 .74rem/1 var(--font-mono); color: var(--ink); background: var(--accent-soft); border: 1px solid transparent; padding: .24rem .42rem .22rem .3rem; border-radius: 3px; text-decoration: none; vertical-align: .12em; white-space: nowrap; }
+a.ts:hover { border-color: var(--accent); }
+a.ts .bi { font-size: .9em; color: var(--accent); }
+a.ts.flash { animation: flash 1.4s var(--ease); }
+@keyframes flash { 0%, 40% { background: var(--hot); color: #0c211d; box-shadow: 0 0 16px var(--hot); } 100% { background: var(--accent-soft); } }
+
+/* quotes: spoken words in the recording */
+.said { margin: 2rem auto; padding: .2rem 0 .2rem 1.3rem; border-left: 4px solid var(--hot); }
+.said p { font-family: var(--font-display); font-size: clamp(1.4rem, 2.5vw, 1.8rem); line-height: 1.24; margin: 0 0 .55rem; }
+.said cite { display: block; font: normal .84rem var(--font-ui); color: var(--muted); }
+.said cite a.ts { margin-left: .3rem; }
+.said.red { border-color: var(--red); }
+
+/* breakout bands (full-bleed across the story column only) */
+.band { width: 100vw; margin-left: calc(50% - 50vw); padding: clamp(2.2rem, 5vw, 3.8rem) var(--pad); margin-top: 2.2rem; margin-bottom: 2.4rem; }
+@media (min-width: 1000px) { .room .band { width: calc(100% + 2 * var(--pad)); margin-left: calc(-1 * var(--pad)); } }
+.band > .inner { max-width: 1100px; margin: 0 auto; }
+.band.night { background: var(--night); color: var(--on-night); background-image: radial-gradient(ellipse at 80% 0%, rgba(167, 232, 211, .12), transparent 60%); }
+.band.night a { color: var(--on-night-accent); }
+.band.night strong { color: #fff; }
+.band.night .cap, .band.night figcaption, .band.night .muted { color: var(--on-night-muted); }
+.band.night .band-label { color: var(--on-night-accent); }
+.band.night a.ts { background: rgba(167, 232, 211, .16); color: var(--on-night); }
+.band.night a.ts .bi { color: var(--on-night-accent); }
+.band.paper2 { background: var(--paper2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.band.paper2 .band-label { color: var(--accent); }
+.band-label { font: .7rem var(--font-label); text-transform: uppercase; margin-bottom: .8rem; display: flex; gap: .5rem; align-items: center; }
+.band h3 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: .8rem; }
+.band .big { font-family: var(--font-display); font-size: clamp(1.9rem, 4.2vw, 3.2rem); line-height: 1.1; margin: 0 0 1rem; max-width: 52rem; }
+.cap { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .7rem; }
+figure { margin: 2rem auto; }
+figure img { width: 100%; border-radius: 3px; }
+figcaption { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .65rem; }
+figcaption b { color: var(--ink); }
+.band.night figcaption b { color: var(--on-night); }
+a[data-lightbox] { display: block; cursor: zoom-in; }
+.frame { position: relative; }
+.frame .stamp { position: absolute; left: .6rem; top: .6rem; font: .62rem var(--font-label); background: rgba(10, 12, 15, .82); color: var(--on-night-accent); padding: .25rem .45rem; border-radius: 2px; pointer-events: none; }
+
+/* notes */
+.note { margin: 2rem auto; padding: 1rem 1.2rem; border: 1px solid var(--line); border-left: 4px solid var(--cool); background: var(--card); font-size: .95rem; line-height: 1.55; border-radius: 0 4px 4px 0; }
+.note b.h { display: block; font: .66rem var(--font-label); text-transform: uppercase; color: var(--cool); margin-bottom: .3rem; }
+.note.warn { border-left-color: var(--red); }
+.note.warn b.h { color: var(--red); }
+.note p:last-child { margin-bottom: 0; }
+.tip { border-bottom: 1px dotted var(--accent); cursor: help; position: relative; }
+.tip::after { content: attr(data-tip); position: absolute; left: 50%; bottom: 135%; transform: translateX(-50%); width: min(260px, 70vw); padding: .55rem .7rem; background: var(--night); color: var(--on-night); font: 400 .8rem/1.45 var(--font-ui); border-radius: 3px; display: none; pointer-events: none; z-index: 50; text-transform: none; letter-spacing: 0; }
+.tip:hover::after, .tip:focus::after { display: block; }
+.cite { font: 600 .64rem/1 var(--font-mono); color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: .14rem .3rem; text-decoration: none; vertical-align: .25em; margin-left: .12rem; }
+.cite:hover { background: var(--accent); color: var(--paper); }
+
+/* takeaways */
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.card { background: var(--night2); border: 1px solid rgba(255,255,255,.08); border-radius: 6px; padding: 1.1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .5rem; }
+.card .n { font: .7rem var(--font-label); color: var(--on-night-accent); }
+.card h4 { font-size: 1.35rem; color: var(--on-night); }
+.card p { margin: 0; font: .92rem/1.5 var(--font-ui); color: var(--on-night-muted); }
+
+/* evidence ledger */
+.ledger-wrap { overflow-x: auto; }
+.ledger { width: 100%; border-collapse: collapse; font: .86rem/1.45 var(--font-ui); }
+.ledger th, .ledger td { text-align: left; vertical-align: top; padding: .55rem .6rem; border-bottom: 1px solid var(--line); }
+.ledger th { font: .64rem var(--font-label); text-transform: uppercase; color: var(--muted); }
+.st { display: inline-block; font: 600 .72rem var(--font-ui); padding: .12rem .45rem; border-radius: 999px; white-space: nowrap; }
+.st.ok { background: var(--good-soft); color: var(--good); }
+.st.ctx { background: var(--accent-soft); color: var(--ink); }
+.st.ours { background: var(--cool-soft); color: var(--cool); }
+
+/* footer */
+footer.site { max-width: 1100px; margin: 0 auto; padding: 2.5rem var(--pad) 6rem; font: .88rem/1.6 var(--font-ui); color: var(--ink2); display: grid; gap: .8rem; border-top: 1px solid var(--line); }
+footer.site .muted { color: var(--muted); }
+
+/* ---------- jump nav ---------- */
+.jump { position: fixed; left: 1rem; bottom: 1rem; z-index: 500; display: flex; align-items: center; gap: .2rem; background: var(--night); color: var(--on-night); border-radius: 999px; padding: .25rem; box-shadow: var(--shadow); border: 1px solid rgba(167, 232, 211, .25); transition: opacity .3s, transform .3s; }
+.jump.on-hero { opacity: 0; pointer-events: none; transform: translateY(1rem); }
+.jump button { background: none; border: 0; color: inherit; font: 600 .9rem var(--font-ui); cursor: pointer; padding: .5rem .75rem; border-radius: 999px; display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; }
+.jump button:hover:not(:disabled) { background: var(--night3); }
+.jump button:disabled { opacity: .35; cursor: default; }
+.jump-cur span { max-width: 15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jump-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .35); z-index: 480; display: none; }
+.jump-backdrop.open { display: block; }
+.jump-menu { position: fixed; left: 1rem; bottom: 4.4rem; width: min(46rem, calc(100vw - 1.4rem)); max-height: 70vh; overflow-y: auto; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 1rem; z-index: 490; display: none; }
+.jump-menu.open { display: block; }
+.jm-group { font: .64rem var(--font-label); text-transform: uppercase; color: var(--accent); margin: .6rem 0 .35rem; }
+.jm-group:first-child { margin-top: 0; }
+.jump-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.jump-grid a { display: block; padding: .45rem .6rem; border-radius: 4px; text-decoration: none; color: var(--ink); font: 600 .9rem/1.25 var(--font-ui); border: 1px solid transparent; }
+.jump-grid a small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; margin-top: .1rem; }
+.jump-grid a:hover { border-color: var(--line); background: var(--paper); }
+.jump-grid a.is-cur { background: var(--accent-soft); border-color: var(--accent); }
+
+/* ---------- dialogs ---------- */
+dialog { border: 0; padding: 0; }
+dialog::backdrop { background: rgba(5, 6, 8, .72); }
+.pop { width: min(48rem, calc(100vw - 1.4rem)); max-height: calc(100vh - 2rem); background: var(--paper); color: var(--ink); border-radius: 8px; box-shadow: var(--shadow); }
+.pop[open] { display: flex; flex-direction: column; }
+.pop-head { display: flex; justify-content: space-between; align-items: center; padding: .8rem 1.2rem; border-bottom: 1px solid var(--line); }
+.pop-head h3 { font-size: 1.5rem; }
+.pop-head button { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 4px; padding: .4rem .75rem; font: 600 .9rem var(--font-ui); cursor: pointer; min-height: 40px; }
+.pop-search { display: none; align-items: center; gap: .6rem; padding: .6rem 1.2rem; border-bottom: 1px solid var(--line); font: .9rem var(--font-ui); }
+.pop-search.on { display: flex; }
+.pop-search input { flex: 1; min-width: 0; font: 1rem var(--font-ui); padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: var(--ink); }
+.pop-body { overflow-y: auto; padding: 1rem 1.4rem 1.6rem; font-size: 1.02rem; line-height: 1.65; }
+.pop-body p { margin: 0 0 .9rem; }
+.pop-body ul, .pop-body ol { margin: 0 0 .9rem 1.4rem; padding: 0; }
+.pop-body li { margin-bottom: .3rem; }
+.pop-body blockquote { margin: 0 0 .9rem; padding-left: .9rem; border-left: 3px solid var(--line); }
+.pop-body h1, .pop-body h2, .pop-body h3 { font-size: 1.4rem; margin: 1rem 0 .5rem; }
+.pop-body pre { background: var(--night); color: #eaf5f1; padding: .8rem; border-radius: 4px; overflow-x: auto; font: .82rem/1.55 var(--font-mono); }
+.pop-body pre code { background: none; color: inherit; padding: 0; }
+.pop-body .intro { font: italic .95rem/1.5 var(--font-ui); color: var(--muted); }
+.pop-body .hide { display: none; }
+.pop-body mark { background: var(--accent-soft); color: inherit; outline: 1px solid var(--accent); }
+.lightbox { background: #0a1816; color: #fff; width: min(96vw, 1400px); max-height: 96vh; border-radius: 6px; }
+.lightbox[open] { display: flex; flex-direction: column; }
+.lightbox img { max-height: calc(96vh - 4.5rem); width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; cursor: zoom-out; }
+.lb-bar { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: .6rem 1rem; font: .9rem/1.4 var(--font-ui); flex-wrap: wrap; }
+.lb-act { display: flex; gap: .8rem; align-items: center; }
+.lb-bar a { color: #a7e8d3; white-space: nowrap; }
+.lb-bar button { background: transparent; color: #fff; border: 1px solid #4d6d65; border-radius: 4px; padding: .35rem .75rem; cursor: pointer; font: 600 .95rem var(--font-ui); min-height: 40px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1200px) { :root { --dock-w: 330px; } .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 999px) {
+  .hero { grid-template-columns: 1fr; }
+  .comic { max-width: 560px; width: 100%; margin: 0 auto; }
+  .room { display: block; }
+  .dock { position: fixed; right: .7rem; bottom: 4.4rem; top: auto; margin: 0; width: min(52vw, 280px); max-height: none; padding: .45rem; gap: .4rem; }
+  .dock .dock-head, .dock .now, .dock .chapters, .dock .dock-ctrls .wide-only { display: none; }
+  .dock .dbtn { padding: .35rem .5rem; font-size: .84rem; flex: 1 1 auto; justify-content: center; }
+  .dock .dock-min { display: inline-flex; }
+  body.dock-collapsed:not(.watch) .dock .vwrap { height: 0; aspect-ratio: auto; visibility: hidden; }
+  body.dock-collapsed:not(.watch) .dock { width: auto; }
+  body.dock-collapsed:not(.watch) .dock .resume { display: none; }
+  body.watch .dock { left: 0; right: 0; top: 0; bottom: auto; width: auto; border-radius: 0 0 6px 6px; padding: .5rem .6rem .6rem; }
+  body.watch .dock .now { display: block; font-size: .88rem; min-height: 0; }
+  body.watch .dock .now .in-story { display: none; }
+  body.watch .dock .dock-min { display: none; }
+  body.watch { padding-top: var(--dock-h, 0px); }
+  body.watch .chap { scroll-margin-top: calc(var(--dock-h, 0px) + .5rem); }
+  body.watch .story .chap { opacity: .92; }
+  .jump { left: .7rem; bottom: .7rem; }
+  .jump-menu { left: .7rem; }
+}
+@media (max-width: 720px) {
+  body { font-size: 18px; }
+  .cards { grid-template-columns: 1fr; }
+  .jump-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jump-cur span { max-width: 8rem; }
+  .mast .right > span { display: none; }
+  .said { padding-left: 1rem; }
+  .ledger thead { display: none; }
+  .ledger tr { display: block; border-bottom: 1px solid var(--line); padding: .4rem 0; }
+  .ledger td { display: block; border: 0; padding: .15rem 0; }
+}
+
+/* ---------- this story ---------- */
+h1, h2, h3, h4 { font-weight: 600; letter-spacing: -.045em; }
+.r { background: var(--hot); color: #000; padding: 0 .16em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.kicker { font: 600 .95rem var(--font-ui); text-transform: none; letter-spacing: 0; color: var(--ink2); }
+.kicker span + span::before { content: none; }
+.hero { grid-template-columns: minmax(0, 1.6fr) minmax(0, .8fr); }
+.hero h1 { font-size: clamp(2.9rem, 7.2vw, 6.4rem); font-weight: 600; line-height: 1; letter-spacing: -.07em; }
+.hero h1 .r { padding: 0 .08em; }
+.comic a { transform: none; padding: 0; background: #fff; border-radius: 3px; overflow: hidden; }
+.comic a:hover, .comic a:focus-visible { transform: none; box-shadow: 0 0 0 3px var(--hot); }
+.comic img { aspect-ratio: 1530 / 2720; }
+.act { font: 600 .88rem var(--font-ui); text-transform: none; color: var(--muted); }
+.act::after { content: none; }
+.toks { display: inline-flex; gap: 2px; }
+.toks i { width: .95rem; height: .55rem; background: var(--line); }
+.toks i.on { background: var(--hot); }
+.chap h2 { font-size: clamp(1.9rem, 3.9vw, 3rem); line-height: 1.08; }
+.lede { font-size: 1.2em; line-height: 1.5; }
+.lede::first-letter { float: none; font: inherit; margin: 0; color: inherit; }
+.said { border-left: 0; padding: 0; margin: 2.2rem auto; }
+.said p { font-family: var(--font-body); font-weight: 500; font-size: clamp(1.45rem, 2.7vw, 1.95rem); line-height: 1.27; letter-spacing: -.01em; }
+.said p::before { content: "“"; margin-left: -.45em; } .said p::after { content: "”"; }
+.said.big-q p { font-size: clamp(1.75rem, 3.5vw, 2.6rem); line-height: 1.16; }
+.band.night .said cite { color: var(--on-night-muted); }
+.band.night, .band.night { background-image: none; }
+.note { border-left-width: 1px; border-radius: 3px; }
+.note.warn { border-color: var(--red); }
+.now, .dock-head { letter-spacing: 0; text-transform: none; }
+.dock-head, .chapters summary, .jm-group, .ledger th, .note b.h { font: 600 .82rem var(--font-ui); text-transform: none; }
+.band-label { font: 600 .9rem var(--font-ui); text-transform: none; }
+figure img { border: 1px solid var(--line); }
+p a[data-lightbox], figcaption a[data-lightbox] { display: inline; }
+
+/* machine output on a white sheet, in both themes */
+.sheet { background: #fff; color: #14211f; font: .95rem/1.95 var(--font-mono); padding: clamp(.9rem, 2.4vw, 1.5rem); border-radius: 3px; border: 1px solid var(--line); overflow-wrap: anywhere; letter-spacing: -.02em; }
+.sheet p { margin: 0 0 .7rem; } .sheet p:last-child { margin: 0; }
+.sheet .n { color: #58706a; }
+
+/* labs */
+.lab { background: var(--night); color: var(--on-night); border-radius: 6px; padding: clamp(.9rem, 2.5vw, 1.6rem); margin: 2rem auto; }
+.chap > .lab.wide { max-width: 58rem; }
+.lab a { color: var(--on-night-accent); }
+.lab h3 { font-size: clamp(1.25rem, 2.4vw, 1.7rem); margin-bottom: .5rem; }
+.lab p { font: 1rem/1.5 var(--font-ui); margin: 0 0 .9rem; }
+.lab .small { font-size: .88rem; color: var(--on-night-muted); margin: .8rem 0 0; }
+.lab strong { color: #fff; }
+.lbtn { appearance: none; font: 600 .98rem var(--font-ui); min-height: 44px; padding: .5rem 1.1rem; border-radius: 4px; border: 1px solid var(--night3); background: var(--night2); color: var(--on-night); cursor: pointer; }
+.lbtn:hover { background: var(--night3); color: #fff; }
+.lbtn.go { background: var(--on-night-accent); border-color: var(--on-night-accent); color: #0c211d; }
+.lbtn.go:hover { background: #fff; color: #0c211d; }
+.lbtn[aria-checked="true"], .lbtn[aria-pressed="true"] { background: var(--on-night-accent); color: #0c211d; border-color: var(--on-night-accent); }
+.lab :focus-visible, .dock :focus-visible, .jump :focus-visible { outline-color: #fff; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.lab [hidden] { display: none !important; }
+#n-in { font: 600 1.6rem var(--font-mono); width: 6.2rem; height: 3.2rem; text-align: center; background: #fff; color: #10231f; border: 0; border-radius: 4px; }
+.verdict { font: 500 1.08rem/1.45 var(--font-ui); min-height: 3em; margin: 1rem 0 .6rem !important; }
+.bars { display: flex; align-items: flex-end; gap: 1px; height: 13rem; border-bottom: 1px solid var(--on-night-muted); margin-top: 2rem; position: relative; }
+.bars i { flex: 1; height: 100%; position: relative; }
+.bars i::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--h, 0%); background: #6fb8a5; transition: height .35s var(--ease); }
+.bars i.top::before { background: var(--on-night-accent); }
+.bars i.you::before { background: var(--hot); }
+.bars i.you { box-shadow: inset 0 0 0 100vh rgba(255, 42, 18, .22); }
+.bars b { position: absolute; left: 50%; bottom: calc(var(--h, 0%) + 3px); transform: translateX(-50%); font: 600 .8rem/1.1 var(--font-mono); white-space: nowrap; color: #fff; text-align: center; }
+.axis { display: flex; justify-content: space-between; font: .8rem var(--font-mono); color: var(--on-night-muted); margin-top: .3rem; }
+.lab label.temp { display: flex; flex-wrap: wrap; justify-content: space-between; font: 600 1rem var(--font-ui); margin-top: 1.1rem; }
+.lab output { font: 600 1.05rem var(--font-mono); color: var(--on-night-accent); }
+.lab input[type="range"] { width: 100%; min-height: 40px; accent-color: #a7e8d3; margin: 0; }
+.lab input[type="range"]:disabled { opacity: .35; }
+.lab .sheet { border: 0; margin: .9rem 0; line-height: 2.05; }
+.w { font: inherit; letter-spacing: inherit; background: none; border: 0; color: inherit; padding: .08em 0; margin: 0; cursor: pointer; border-radius: 2px; text-align: left; }
+.w:hover { background: #dcebe6; }
+.w[aria-pressed="true"] { box-shadow: 0 0 0 2px #0b5f58; background: #e4f2ee; }
+.w span { padding: .12em 0; }
+.lab .sheet .w:focus-visible { outline-color: #0b5f58; }
+.opts5 { display: grid; gap: .3rem; font: .95rem var(--font-mono); max-width: 30rem; }
+.opts5 div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) 6.4rem; gap: .6rem; align-items: center; }
+.opts5 i { display: block; height: 1rem; background: var(--on-night-accent); width: max(2px, var(--w)); }
+.opts5 .pick { color: var(--on-night-red); } .opts5 .pick i { background: var(--hot); }
+#r-info { min-height: 5rem; }
+.hear { display: grid; gap: .55rem; margin: .9rem 0; }
+.hbtn { appearance: none; text-align: left; font: 1rem/1.45 var(--font-mono); letter-spacing: -.02em; padding: .8rem 1rem; border-radius: 4px; border: 1px solid var(--night3); background: var(--night2); color: var(--on-night); cursor: pointer; }
+.hbtn:hover:not(:disabled) { background: var(--night3); }
+.hbtn:disabled { cursor: default; }
+.hbtn small { display: block; font: 600 .88rem var(--font-ui); letter-spacing: 0; color: var(--on-night-muted); margin-top: .3rem; }
+.hbtn.right { border-color: var(--on-night-accent); box-shadow: inset 5px 0 0 var(--on-night-accent); }
+.hbtn.wrong { box-shadow: inset 5px 0 0 var(--hot); }
+#h-out { min-height: 7rem; }
+
+/* closeness bars */
+.close { list-style: none; padding: 0; margin: 1.6rem auto; display: grid; gap: .8rem; font: 1rem/1.35 var(--font-ui); }
+.close li { display: grid; grid-template-columns: minmax(0, 1fr) 3.2rem; gap: .15rem .8rem; }
+.close i { grid-column: 1; height: .8rem; background: var(--paper2); position: relative; }
+.close i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--accent); }
+.close .odd i::after { background: var(--hot); }
+.close b { font: 600 1.05rem var(--font-mono); grid-column: 2; grid-row: 1 / 3; align-self: end; line-height: .9; }
+
+.three { width: 100%; border-collapse: collapse; font: 1rem/1.45 var(--font-ui); margin: 1.6rem auto; }
+.three th, .three td { text-align: left; padding: .6rem .9rem .6rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.three th { color: var(--muted); font-weight: 600; font-size: .9rem; }
+.cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card h4 { font-size: 1.15rem; line-height: 1.2; letter-spacing: -.04em; }
+.card p { font-size: .96rem; }
+@media (max-width: 1500px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 999px) { .hero { grid-template-columns: 1fr; } .comic { max-width: 420px; } }
+@media (max-width: 720px) {
+  .cards { grid-template-columns: 1fr; }
+  .sheet { font-size: .88rem; }
+  .bars { gap: 0; height: 11rem; }
+  .opts5 div { grid-template-columns: 6.8rem minmax(0, 1fr) 5.6rem; font-size: .84rem; }
+  .three thead { display: none; } .three tr { display: block; border-bottom: 1px solid var(--line); padding: .5rem 0; } .three td { display: block; border: 0; padding: .1rem 0; }
+  .three td[data-l]::before { content: attr(data-l) ": "; color: var(--muted); }
+}
+body.watch .story .chap { opacity: 1; }
+body.watch .story .chap.is-now h2 { text-decoration: underline; text-decoration-color: var(--hot); text-decoration-thickness: .1em; text-underline-offset: .16em; }
+/* timestamps on dark panels, in either theme */
+.lab a.ts { background: var(--night3); color: #fff; }
+.lab a.ts .bi { color: var(--on-night-accent); }
+/* black on full red clears 4.5:1; the page ink does not */
+.sheet span[style], .lab .sheet .w span[style] { color: #000; }
+</style>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<div class="progress" id="progress"></div>
+<header class="mast">
+  <a href="../">S Anand · Talks</a>
+  <span class="right"><span>FOSSASIA Summit · 14 Mar 2025</span><button class="theme-btn" id="theme-btn" type="button" aria-label="Switch between light and dark theme"><i class="bi bi-circle-half" aria-hidden="true"></i></button></span>
+</header>
+
+<section class="hero" aria-labelledby="page-title">
+  <div>
+    <div class="kicker"><span>A talk on visualizing LLM hallucinations</span></div>
+    <h1 id="page-title"><span class="r">Red</span> doesn’t mean wrong</h1>
+    <p class="dek">An AI's answer turns red wherever it hesitated. On stage in Bangkok, Anand hovers over one red word and asks the room whether it's true. <strong>The colour can't tell him.</strong> This is a story about what it can.</p>
+    <dl class="facts">
+      <dt>Talk</dt><dd><em>Visualizing LLM Hallucinations</em>, AI track, <a href="https://eventyay.com/e/4c0e0c27">FOSSASIA Summit 2025</a>, Bangkok</dd>
+      <dt>When</dt><dd>Friday 14 March 2025, about 11:15 local time</dd>
+      <dt>Who</dt><dd><a href="https://s-anand.net/">Anand S</a>, whose title slide says “LLM Psychologist @ Straive”</dd>
+      <dt>Slides</dt><dd><a href="https://sanand0.github.io/llmhallucinations/">sanand0.github.io/llmhallucinations</a></dd>
+    </dl>
+    <div class="hero-actions">
+      <a class="btn solid" href="#coover"><i class="bi bi-book" aria-hidden="true"></i> Read the story</a>
+      <a class="btn" href="?view=video" id="hero-watch"><i class="bi bi-play-btn" aria-hidden="true"></i> Watch the talk</a>
+      <a class="btn" href="transcript.md" data-transcript><i class="bi bi-file-text" aria-hidden="true"></i> Transcript</a>
+    </div>
+    <div class="audio">
+      <span><i class="bi bi-headphones" aria-hidden="true"></i> Audio only (26 min)</span>
+      <audio controls preload="none">
+        <source src="https://github.com/sanand0/talks/releases/download/talks/2025-03-14-fossasia-llm-hallucinations.opus" type="audio/ogg; codecs=opus">
+      </audio>
+    </div>
+  </div>
+  <figure class="comic">
+    <a href="comic-page.avif" data-lightbox data-caption="The talk as an eight-panel comic, drawn with Gemini in 2026. An interpretation, not footage.">
+      <img src="comic-page.avif" width="1530" height="2720" fetchpriority="high" alt="Eight-panel comic titled ‘Red doesn't mean wrong’. 1: Anand asks a small robot to pick a random number; it says 42. 2: the robot sits among cards that nearly all say 42; caption, 98% of the time, the same number. 3: the robot rides a toy train, laying track in front of itself; caption, it guesses one word, then the next, then the next. 4: the robot writes while thinking realized, noticed, found; Anand marks the spot with a red highlighter; caption, red shows where it hesitated. 5: Anand holds up a sheet full of red: Red means unsure. It doesn't mean wrong. 6: the paper reads Chemical engineer Harry Coover, with Chemical in red; Anand says, Was he? Worth checking. 7: a reader in a library finds a book and says, He was a chemist! Caption: this time, the red word was worth it. 8: a raised hand asks, What is your definition of hallucination? Anand, arms wide, says, I have no idea!">
+    </a>
+    <figcaption><b>The talk in eight panels.</b> Drawn with Gemini in 2026, so an interpretation, not footage. The library scene is ours: that check came later. Tap to enlarge.</figcaption>
+  </figure>
+</section>
+
+<div class="room" id="room">
+<main class="story" id="story">
+
+<section class="chap" id="coover" data-act="Cold open" data-title="Something worth checking">
+  <div class="act"><span class="toks" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> <span>Cold open</span> <a class="ts" href="?t=15:32">15:32</a></div>
+  <h2>Something worth checking</h2>
+  <p class="lede">The screen is covered in red. Anand has asked GPT-4o mini for <strong>five inventions created by human error or hallucinations</strong>, turned its randomness up to 1.5, and shaded every word by how unlikely the model thought it was. He stops at number five, Super Glue.</p>
+  <div class="sheet wide" role="img" aria-label="The on-screen answer: Super Glue, Chemical engineer Harry Coover created Super Glue by accident when he tried to develop a clear gun sight and instead produced an effective adhesive. The words Super, Chemical, Super, by, tried, gun, instead, an and effective are bright red." id="coover-line"></div>
+  <p>The model is certain about the name Harry Coover: no red at all. It's the word before it, <strong>“Chemical”</strong>, that glows.</p>
+  <blockquote class="said big-q">
+    <p>So, was Harry Coover actually a chemical engineer or not? Something worth checking.</p>
+    <cite>Anand · <a class="ts" href="?t=15:35">15:35</a></cite>
+  </blockquote>
+  <p>He doesn't check. There are eight minutes left and two more methods to show, so he moves on. We'll come back to Harry Coover, because his job title turns out to be <strong>the best test in the talk of what that red is worth.</strong></p>
+</section>
+
+<section class="chap" id="number" data-act="How it thinks" data-title="Ask it for a random number">
+  <div class="act"><span class="toks" aria-hidden="true"><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> <span>How it thinks</span> <a class="ts" href="?t=00:40">00:40</a></div>
+  <h2>Ask it for a random number</h2>
+  <p>His title slide calls him an LLM psychologist. The next one explains: “I research how LLMs think.” Why would a computer program need a psychologist? His answer borrows Simon Willison's story of <a href="https://simonwillison.net/2023/Aug/3/weird-world-of-llms/">aliens, a USB stick, and poking it with a stick</a>. Willison credits the metaphor to Alex Komoroske. Anand's spoken version:</p>
+  <blockquote class="said">
+    <p>Imagine that aliens came to us and gave us a copy of their intelligence a few years ago. And since then, we've been poking around, trying to find out how these things work.</p>
+    <cite>Anand · <a class="ts" href="?t=00:47">00:47</a></cite>
+  </blockquote>
+  <p>So he pokes. The experiment is one line: <em>Pick a random number from 0 - 100. Write ONLY the number NOTHING ELSE.</em> He put it to three models, 200 times at each of 11 temperature settings, and published <a href="https://github.com/sanand0/llmrandom">every answer</a>. Play the subject first.</p>
+  <div class="lab wide" id="nlab">
+    <h3>Pick a random number from 0 to 100</h3>
+    <form class="row" id="n-form">
+      <label class="sr-only" for="n-in">Your number, 0 to 100</label>
+      <input id="n-in" type="number" inputmode="numeric" min="0" max="100" step="1" required autocomplete="off">
+      <button class="lbtn go" type="submit">That's my number</button>
+      <button class="lbtn" type="button" id="n-skip">Just show me</button>
+    </form>
+    <div id="n-res" hidden>
+      <p class="verdict" id="n-verdict" aria-live="polite"></p>
+      <div class="row" role="radiogroup" aria-label="Model" id="n-models"></div>
+      <div class="bars" id="n-bars" role="img" aria-label=""></div>
+      <div class="axis" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+      <label class="temp" for="n-temp"><span>Temperature: how freely it picks</span><output id="n-out" for="n-temp"></output></label>
+      <input type="range" id="n-temp" min="0" max="10" step="1" value="0">
+      <p class="small">Real answers, 200 per setting, from <a href="https://github.com/sanand0/llmrandom">sanand0/llmrandom</a>. The first three models are the ones in the talk (run in April 2024). Anand ran the last two in September 2026. GPT-5.6 Luna has one setting: its temperature can't be changed there.</p>
+    </div>
+  </div>
+  <p>Claude 3 Haiku, set to its least random, says 42 “about 98% of the time”. That's exactly 197 of 200 in his data. The people who trained it, he suggests, <strong>love Douglas Adams</strong>. Turn the randomness up to 1 and 42 still wins, at 21%.</p>
+  <p>What's missing is just as telling. Across all 2,200 answers Haiku <strong>never once</strong> picks a multiple of ten, and picks a repeated digit like 33 or 77 four times. A fair draw would give about 240 and 200. “These are the kinds of numbers humans avoid as well when guessing.” <a class="ts" href="?t=02:27">02:27</a></p>
+  <blockquote class="said">
+    <p>So if they're going to exhibit these kinds of biases even when we tell them to guess random numbers, how much can we trust them to be objective?</p>
+    <cite>Anand · <a class="ts" href="?t=04:42">04:42</a></cite>
+  </blockquote>
+  <p>Eighteen months later he asked again. The favourite had moved, but there was still a favourite: GPT-4.1 Nano at temperature 0 said <strong>57, two hundred times out of two hundred</strong>.</p>
+</section>
+
+<section class="chap" id="help" data-act="How it thinks" data-title="Hallucinating on purpose">
+  <div class="act"><span class="toks" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> <span>How it thinks</span> <a class="ts" href="?t=04:55">04:55</a></div>
+  <h2>Hallucinating on purpose</h2>
+  <p>To show that models are improving, he opens Chatbot Arena, where people compare two anonymous models and vote. When was the Battle of Hastings? Model A writes a paragraph, Model B one line. <strong>The room votes for the short answer.</strong> Only then does the site say who they were: B is Gemini 2.0 Flash. A is something called “cohort-chowder”.</p>
+  <figure class="wide">
+    <a href="slides/05-cohort-chowder.webp" data-lightbox data-caption="06:12. The names appear after the vote: cohort-chowder and gemini-2.0-flash-001. Frame from the recording."><img src="slides/05-cohort-chowder.webp" width="1280" height="720" loading="lazy" alt="The Chatbot Arena page after voting. A pop-up says Thanks for voting! Your vote shapes the leaderboard, please vote RESPONSIBLY. Below the answers: Model A: cohort-chowder, Model B: gemini-2.0-flash-001."></a>
+    <figcaption>“Who knows? It might be an even more secret model.” <a class="ts" href="?t=06:12">06:12</a> Six weeks later a study called <a href="https://arxiv.org/abs/2504.20879">The Leaderboard Illusion</a> reported that a few companies had been testing many private variants on the Arena and publishing the best.</figcaption>
+  </figure>
+  <p>Better models hallucinate less, he says, so some of this talk “may become irrelevant soon”. Then he turns the premise over. Penicillin, Post-it notes, microwave ovens: <strong>useful things have come from mistakes.</strong> He isn't out to abolish hallucination.</p>
+  <div class="band night"><div class="inner">
+    <blockquote class="said big-q">
+      <p>We just want to make sure we know we're hallucinating consciously.</p>
+      <cite>Anand · <a class="ts" href="?t=10:22">10:22</a></cite>
+    </blockquote>
+  </div></div>
+  <p>Which leaves a practical question. How would you know?</p>
+</section>
+
+<section class="chap" id="track" data-act="The red pen" data-title="A dog laying its own track">
+  <div class="act"><span class="toks" aria-hidden="true"><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></span> <span>The red pen</span> <a class="ts" href="?t=10:46">10:46</a></div>
+  <h2>A dog laying its own track</h2>
+  <p>His first method starts with how a model writes. It guesses the next word (strictly, the next <span class="tip" tabindex="0" data-tip="A chunk of text, often a word or part of one. ‘Penicillin’ was two tokens here: Pen + icillin.">token</span>), then the next, with no plan beyond the end of the track.</p>
+  <figure class="wide">
+    <a href="slides/08-dog-laying-track.webp" data-lightbox data-caption="11:08. The Logprobs slide, with Gromit from The Wrong Trousers labelled LLM and the track labelled next word. Frame from the recording."><img src="slides/08-dog-laying-track.webp" width="1280" height="720" loading="lazy" alt="Slide titled Logprobs. On the left, an API request with logprobs true and top_logprobs 5. On the right, Gromit the clay dog rides a toy train, laying rails just ahead of it. He is labelled LLM and the rails are labelled next word."></a>
+    <figcaption>“And we're just making it up as we go along, based on our experience. LLMs are not very different.” <a class="ts" href="?t=11:15">11:15</a></figcaption>
+  </figure>
+  <p>Unlike us, a model will show its working. Ask OpenAI's API for <a href="https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create">logprobs</a> and every word arrives with the runners-up and the odds of each. So he asks for his five inventions at temperature 0, hovers over the first, and there it is: <strong>the moment before the model said “penicillin”.</strong></p>
+  <figure class="wide">
+    <a href="slides/09-penicillin-57.webp" data-lightbox data-caption="13:32. Anand, bottom right, points at the odds on the big screen: Pen 57%, Mic 27%, Post 9.8%, Vel 1.9%, V 1.2%. Frame from the recording."><img src="slides/09-penicillin-57.webp" width="1600" height="900" loading="lazy" alt="The tool shows five inventions with some words shaded pink or red. A pop-up over Penicillin lists Pen 57%, Mic 27%, Post 9.8%, Vel 1.9% and V 1.2%. In the corner camera, Anand reaches up to point at the projected answer."></a>
+    <figcaption>Pen 57%. Mic, for microwave, 27%. Post, for Post-it, 9.8%. Vel, for Velcro, 1.9%. <a class="ts" href="?t=13:19">13:19</a></figcaption>
+  </figure>
+  <p>Having said “Pen”, it had no doubt left: “icillin” was 100%. The wobble comes later, in the microwave entry. Percy Spencer <em>realized</em> (36%), or <em>noticed</em> (25%), or <em>found</em> (19%)?</p>
+  <blockquote class="said">
+    <p>That's kind of helpful because I know where it's unsure, and can double down on that.</p>
+    <cite>Anand · <a class="ts" href="?t=14:27">14:27</a></cite>
+  </blockquote>
+</section>
+
+<section class="chap" id="redpen" data-act="The red pen" data-title="You first, then the machine">
+  <div class="act"><span class="toks" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span> <span>The red pen</span> <a class="ts" href="?t=14:34">14:34</a></div>
+  <h2>You first, then the machine</h2>
+  <p>Here are the two answers from his screen, without the red. <strong>Mark up to five words you'd fact-check before publishing this.</strong> Then see where the model hesitated.</p>
+  <div class="lab wide" id="rlab">
+    <div class="row" role="radiogroup" aria-label="Which answer">
+      <button type="button" class="lbtn" role="radio" data-run="t15" aria-checked="true">Temperature 1.5</button>
+      <button type="button" class="lbtn" role="radio" data-run="t0" aria-checked="false">Temperature 0</button>
+    </div>
+    <div class="sheet" id="r-sheet"></div>
+    <div class="row"><button type="button" class="lbtn go" id="r-show">Show the red</button><button type="button" class="lbtn" id="r-clear">Start again</button></div>
+    <div id="r-info" aria-live="polite"><p class="verdict" id="r-verdict"></p><div id="r-odds"></div></div>
+    <p class="small">The words and shades are read from the recording at <a class="ts" href="?t=13:32">13:32</a> and <a class="ts" href="?t=14:53">14:53</a>, pixel by pixel. Odds are exact for the six words he hovered over, and estimated from the shade for the rest.</p>
+  </div>
+  <p>Most people go for names, dates and jobs. The red mostly goes elsewhere: <em>occurred</em>, <em>started</em>, <em>realizing they</em>, <em>but</em>. At temperature 1.5, <strong>33 of the 124 words are bright red</strong>, and most of those are choices about phrasing. At temperature 0, none are.</p>
+</section>
+
+<section class="chap" id="chemist" data-act="The red pen" data-title="So, was he a chemical engineer?">
+  <div class="act"><span class="toks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></span> <span>The red pen</span> <a class="ts" href="?t=15:35">15:35</a></div>
+  <h2>So, was he a chemical engineer?</h2>
+  <p>No. Harry Coover held <a href="https://en.wikipedia.org/wiki/Harry_Coover">a chemistry degree and a PhD in organic chemistry</a>, and was a <a href="https://www.invent.org/inductees/harry-w-coover">research chemist at Eastman Kodak</a> when he met the sticky stuff. The gun sights are real. The job title is a near miss.</p>
+  <p>Now look at the odds behind that word.</p>
+  <figure class="wide">
+    <a href="slides/12-harry-95.webp" data-lightbox data-caption="15:40. The odds at the word Chemical: Harry 95%, Dr 2.2%, Cy 1.5%, Fred 0.23%, Originally 0.21%. Frame from the recording."><img src="slides/12-harry-95.webp" width="1280" height="720" loading="lazy" alt="The answer at temperature 1.5, thick with red. A pop-up over the word Chemical lists Harry 95%, Dr 2.2%, Cy 1.5%, Fred 0.23% and Originally 0.21%. Chemical is not on the list."></a>
+    <figcaption>What the model wanted to say at the word “Chemical”. <a class="ts" href="?t=15:35">15:35</a></figcaption>
+  </figure>
+  <p><strong>The model gave “Harry” a 95% chance.</strong> Left alone, it would have named the man and skipped his job. “Chemical” isn't even in its top five. The high temperature rolled the dice, an unlikely word came up, and the model did what the dog does: it laid the next piece of track to fit. After “Chemical”, “engineer” was barely a hesitation.</p>
+  <p>So the red caught something real here. But by our check it found <strong>one clear error in 33 marks</strong>. The rest were fine, or nearly, and mostly choices of wording. Anand says as much:</p>
+  <blockquote class="said">
+    <p>The fact that it said something with less confidence does not mean that it's wrong, but it's a place to start looking.</p>
+    <cite>Anand · <a class="ts" href="?t=16:12">16:12</a></cite>
+  </blockquote>
+  <div class="note"><b class="h">Fixing the pen</b><p>Researchers at Oxford had named this problem nine months earlier. Word-level doubt can't tell “lots of different ways to say the same thing” from “lots of different things to say”. Their fix, <a href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html">semantic entropy</a>, asks the question several times and measures whether the <em>meanings</em> disagree (<a href="https://doi.org/10.1038/s41586-024-07421-0">Nature, 2024</a>).</p></div>
+</section>
+
+<section class="chap" id="close" data-act="Two more checks" data-title="Close is not the same as right">
+  <div class="act"><span class="toks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i></span> <span>Two more checks</span> <a class="ts" href="?t=16:22">16:22</a></div>
+  <h2>Close is not the same as right</h2>
+  <p>His second check ignores the words and looks at meaning. <span class="tip" tabindex="0" data-tip="A list of numbers standing for a piece of text. Texts with similar meanings get similar numbers.">Embeddings</span> turn text into points; near means similar. If an answer lands far from the question, be suspicious. He searches a marketing research library: <em>What is Amazon's business model?</em> The best match is 93% similar, and the map is green.</p>
+  <p>Then he asks what LLMs marketers use. The top match is 70%, and the map goes pale.</p>
+  <figure class="wide">
+    <a href="slides/15-llms-marketers.webp" data-lightbox data-caption="20:40. ‘What LLMs do marketers use?’ The best match is 70% similar and the map is mostly yellow. Frame from the recording."><img src="slides/15-llms-marketers.webp" width="1280" height="720" loading="lazy" alt="A document search for What LLMs do marketers use? A network of pale yellow and light green dots, beside results led by 3 tips for a successful marketing mix modeling strategy, 70%."></a>
+    <figcaption>“So, without even reading the answers, I start trusting the responses a little less.” <a class="ts" href="?t=20:44">20:44</a></figcaption>
+  </figure>
+  <p>It has a blind spot, and he names it on the spot: “What's good about Amazon?” and “What's bad about Amazon?” sit very close together, yet “mean almost the exact opposite of each other”. <a class="ts" href="?t=18:52">18:52</a> We measured it. <strong>The opposite question scores closer than the paraphrase.</strong></p>
+  <ul class="close" aria-label="Similarity to: What's good about Amazon?">
+    <li class="odd"><span>What's <strong>bad</strong> about Amazon?</span><i style="--w:91%"></i><b>0.91</b></li>
+    <li><span>What are Amazon's strengths?</span><i style="--w:78%"></i><b>0.78</b></li>
+    <li><span>What is Amazon's business model?</span><i style="--w:70%"></i><b>0.70</b></li>
+    <li><span>How did Netflix perform financially?</span><i style="--w:34%"></i><b>0.34</b></li>
+  </ul>
+  <p class="cap">Similarity to “What's good about Amazon?” Our measurement, December 2026, with the all-MiniLM-L6-v2 model. A second model, bge-small-en-v1.5, puts them in the same order.</p>
+  <p>The third check is to <strong>ask another model to be the judge</strong>. He takes contracts written by an LLM and has an LLM look for 21 required terms in each: breach, deadlines, copyright and so on. Out comes a wall of green ticks and red crosses.</p>
+  <figure class="wide">
+    <a href="slides/16-contract-grid.webp" data-lightbox data-caption="22:42. One row per contract, one column per required term. Frame from the recording."><img src="slides/16-contract-grid.webp" width="1280" height="720" loading="lazy" alt="A grid of 15 contracts by 21 terms with green ticks and red crosses. Coverage ranges from 7 of 21 to 19 of 21."></a>
+    <figcaption>This red does mean something is missing. <a class="ts" href="?t=22:37">22:37</a></figcaption>
+  </figure>
+  <p>“LLMs are not always wrong. In fact, more often than not, they are correct. That goes for humans as well.” <a class="ts" href="?t=21:12">21:12</a> His closing slide ranks all three:</p>
+  <table class="three">
+    <thead><tr><th>Check</th><th>Cost</th><th>Quality</th><th>What it actually measures</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. Logprobs</strong></td><td data-l="Cost">Free</td><td data-l="Quality">Low</td><td>Was the model unsure of this word?</td></tr>
+      <tr><td><strong>2. Embedding similarity</strong></td><td data-l="Cost">Low</td><td data-l="Quality">Medium</td><td>Is the answer about the question?</td></tr>
+      <tr><td><strong>3. LLM as a judge</strong></td><td data-l="Cost">High</td><td data-l="Quality">High</td><td>Does a second reader agree, against a list?</td></tr>
+    </tbody>
+  </table>
+  <p class="cap">The first three columns are his slide at <a class="ts" href="?t=23:09">23:09</a>. The last is our reading.</p>
+</section>
+
+<section class="chap" id="question" data-act="The question" data-title="“I have no idea”">
+  <div class="act"><span class="toks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i></span> <span>The question</span> <a class="ts" href="?t=24:06">24:06</a></div>
+  <h2>“I have no idea”</h2>
+  <p class="lede">Then comes the first question, and it's the obvious one. Do you have a formal definition of hallucination? “I think yours is a little bit wider,” the questioner adds.</p>
+  <p>Anand has just spent 23 minutes on detecting them. “I have no idea what the formal definition…”, he begins. <a class="ts" href="?t=24:19">24:19</a></p>
+  <p>The questioner does have one. AIs make <strong>three kinds of error</strong>:</p>
+  <ol>
+    <li><strong>It states something false as fact.</strong> “That is my definition of a hallucination.”</li>
+    <li><strong>It misses something it should have found.</strong> The judge with a checklist can catch these.</li>
+    <li><strong>It says too much.</strong> Not wrong, just not relevant.</li>
+  </ol>
+  <p>Then the questioner guesses, by way of Douglas Adams and his Infinite Improbability, what Anand has really been showing: that hallucinations are <strong>“just improbable results”</strong>.</p>
+  <blockquote class="said">
+    <p>That's a good point. That was my starting point on hallucinations.</p>
+    <cite>Anand · <a class="ts" href="?t=25:21">25:21</a></cite>
+  </blockquote>
+  <p>And if a hallucination is something factually wrong? Then, he says, improbable and wrong are “only a correlation, not overlap”. The host calls time. <strong>That exchange is the talk's best idea</strong>, and it arrived in the last two minutes. The red pen measures surprise. We want it to measure truth.</p>
+</section>
+
+<section class="chap" id="heard" data-act="The question" data-title="What the machines heard">
+  <div class="act"><span class="toks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i></span> <span>The question</span> <span>· Try it</span></div>
+  <h2>What the machines heard</h2>
+  <p>We can test that on this very page. The recording's sound is patchy, so we had several speech-to-text models transcribe it. They disagreed. <strong>Which one is right?</strong> Listen first if you like.</p>
+  <div class="lab wide" id="hlab">
+    <h3 id="h-title"></h3>
+    <p id="h-ask"></p>
+    <div class="hear" id="h-opts"></div>
+    <div id="h-out" aria-live="polite"></div>
+    <div class="row"><button type="button" class="lbtn go" id="h-next" hidden>Next clip</button></div>
+  </div>
+  <p>Clumsy errors give themselves away. “Post-it mode” makes you stop. <strong>The dangerous mistakes were the smooth ones</strong>: a real company's name, a tidy proverb about a dog and a cat, a list with two extra inventions that really were accidents. One transcript also had Anand sizing a million tokens as “12 or 13 Harry Potter books”. There are seven, and YouTube's captions of that sentence don't mention them.</p>
+  <p>Nothing in the text looked red. What settled each one was outside it: the slide, the screen, the data.</p>
+</section>
+
+<section class="chap" id="now" data-act="Then and now" data-title="A year from now">
+  <div class="act"><span class="toks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i></span> <span>Then and now</span> <a class="ts" href="?t=23:33">23:33</a></div>
+  <h2>“A year from now”</h2>
+  <blockquote class="said">
+    <p>Do keep in mind that LLMs are evolving so fast that a year from now, many of these techniques are likely to be outdated.</p>
+    <cite>Anand · <a class="ts" href="?t=23:33">23:33</a></cite>
+  </blockquote>
+  <p>He was partly right. Checked in December 2026:</p>
+  <ul>
+    <li><strong>The free check got harder to get.</strong> OpenAI's API still documents logprobs, but developers reported <a href="https://community.openai.com/t/logprobs-deprecated-for-gpt-5-models/1355427">losing them when they moved to GPT-5 models</a>, and <a href="https://community.openai.com/t/gpt-5-2-logprobs-support-removed/1378114">patchy support since</a>.</li>
+    <li><strong>The definition firmed up.</strong> OpenAI now calls hallucinations <a href="https://openai.com/index/why-language-models-hallucinate/">“plausible but false statements”</a>, the questioner's category one. It blames tests that reward guessing over admitting doubt.</li>
+    <li><strong>The judge needs judging too.</strong> LLM judges agreed with people <a href="https://arxiv.org/abs/2306.05685">over 80% of the time</a> in the study that made the method popular. The same study found they favour longer answers, and their own.</li>
+    <li><strong>The bias didn't budge.</strong> New models, new favourite numbers, still nowhere near random.</li>
+    <li><strong>His demos moved.</strong> The <code>straive.app</code> links on the slides did not load when we checked. <a href="https://sanand0.github.io/llmrandom/">Favourite numbers</a>, <a href="https://sanand0.github.io/llmviz/">the logprobs viewer</a> and <a href="https://sanand0.github.io/llmpricing/">model prices against quality</a> now live on GitHub Pages.</li>
+  </ul>
+  <div class="band night"><div class="inner">
+    <h3>What to take away</h3>
+    <div class="cards">
+      <div class="card"><h4>Unsure isn't wrong</h4><p>A model's hesitation is often about phrasing. Read the red as “start here”.</p></div>
+      <div class="card"><h4>Sure isn't right</h4><p>Smooth, confident text hides the worst errors. Check names, numbers and job titles even when nothing looks odd.</p></div>
+      <div class="card"><h4>Know what each check sees</h4><p>Logprobs see doubt. Similarity sees topic. A judge with a checklist sees gaps. None of them sees truth.</p></div>
+      <div class="card"><h4>Settle it from outside</h4><p>A slide, a screen, a dataset, a biography. Each one settled what no score on this page could.</p></div>
+    </div>
+  </div></div>
+  <h3 class="wide">How we know</h3>
+  <div class="ledger-wrap wide">
+    <table class="ledger">
+      <thead><tr><th>Claim</th><th>Evidence</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>14 March 2025, about 11:15 in Bangkok</td><td>The talk sits 2 h 10 min into FOSSASIA's <a href="https://youtu.be/ia3lRKCpOG0">AI track live stream</a>, which began at 09:05 that day. The clip was uploaded on 30 March. We didn't find the printed slot</td><td><span class="st ok">Confirmed day</span></td></tr>
+        <tr><td>Words and shades in the red-pen lab</td><td>Read from 1080p frames at <a class="ts" href="?t=13:32">13:32</a> and <a class="ts" href="?t=14:53">14:53</a></td><td><span class="st ours">Our measurement</span></td></tr>
+        <tr><td>“One clear error in 33 marks”</td><td>We checked the bright red words against standard accounts. The job title is the only one we'd correct outright. “Celluloid” is loose: the flask held <a href="https://en.wikipedia.org/wiki/Laminated_glass">cellulose nitrate</a>, the main ingredient of celluloid. The Super Glue entry also squeezes nine years into a sentence: found in 1942, <a href="https://lemelson.mit.edu/resources/harry-coover">recognised as a glue in 1951</a></td><td><span class="st ours">Our judgement</span></td></tr>
+        <tr><td>42 at 98% and 21%; 47 at 1.5% and 15%</td><td>His data: 197, 43, 3 and 31 of 200</td><td><span class="st ok">Matches</span></td></tr>
+        <tr><td>“A postgraduate-level intelligence”, up from high school a year before</td><td>He calls it his “mental notion” <a class="ts" href="?t=06:53">06:53</a></td><td><span class="st ctx">Speaker's view</span></td></tr>
+        <tr><td>The Matrix and others came from hallucinations, “in some cases, literally”</td><td>From a list he says an LLM helped write <a class="ts" href="?t=12:36">12:36</a></td><td><span class="st ctx">Not checked</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<aside class="dock" id="dock" aria-label="Video player">
+  <div class="dock-head"><span id="dock-mode-label">Story focus</span><span><b>FOSSASIA</b> 14 Mar 2025</span></div>
+  <div class="vwrap">
+    <div id="yt"></div>
+    <img class="poster" src="slides/09-penicillin-57.webp" width="1600" height="900" alt="" aria-hidden="true">
+    <noscript><a class="nojs" href="https://youtu.be/yvvhfHMmRUI">Watch on YouTube ↗</a></noscript>
+  </div>
+  <div class="resume" id="resume"><button type="button" id="resume-btn"><i class="bi bi-play-fill" aria-hidden="true"></i> <span>Play</span></button></div>
+  <div class="now" aria-live="polite"><span class="t" id="now-t">00:00</span><span id="now-title">Press any ▶ time in the story</span><span class="in-story" id="now-story"></span></div>
+  <div class="dock-ctrls">
+    <button type="button" class="dbtn mode" id="mode-btn" aria-pressed="false"><i class="bi bi-arrows-angle-expand" aria-hidden="true"></i> <span>Focus video</span></button>
+    <a class="dbtn wide-only" href="transcript.md" data-transcript><i class="bi bi-file-text" aria-hidden="true"></i> Transcript</a>
+    <button type="button" class="dbtn wide-only" id="share-btn"><i class="bi bi-link-45deg" aria-hidden="true"></i> <span>Share moment</span></button>
+    <button type="button" class="dbtn dock-min" id="min-btn" aria-expanded="true" aria-label="Hide the mini video"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+  </div>
+  <details class="chapters" open><summary>Moments in the video</summary><ol id="chapters"></ol></details>
+</aside>
+</div>
+
+<footer class="site">
+  <div><strong>Red Doesn't Mean Wrong</strong> · Anand S's talk <em>Visualizing LLM Hallucinations</em>, FOSSASIA Summit 2025, Bangkok, 14 March 2025 (26 min).</div>
+  <div>Media: <a href="https://youtu.be/yvvhfHMmRUI">video (FOSSASIA on YouTube)</a> · <a href="https://github.com/sanand0/talks/releases/download/talks/2025-03-14-fossasia-llm-hallucinations.opus">audio</a> · <a href="transcript.md" data-transcript>transcript</a> · <a href="https://sanand0.github.io/llmhallucinations/">slides</a> · <a href="https://github.com/sanand0/llmhallucinations">slide source</a> · <a href="https://github.com/sanand0/llmviz">logprobs viewer code</a></div>
+  <div class="muted">Images are frames from the recording, except the comic. The first half-minute of the video is silent. Quotes come from machine transcripts compared with each other and with the screen, with small stumbles trimmed; nobody has proofread them by ear. Keyboard: <kbd>V</kbd> switches story and video, <kbd>[</kbd> and <kbd>]</kbd> move between sections.</div>
+</footer>
+<div class="jump-backdrop" id="jump-backdrop"></div>
+<nav class="jump on-hero" aria-label="Jump to section">
+  <button id="jump-prev" type="button" aria-label="Previous section"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+  <button class="jump-cur" id="jump-cur" type="button" aria-expanded="false" aria-controls="jump-menu"><i class="bi bi-list-ul" aria-hidden="true"></i><span id="jump-cur-label">Jump to…</span></button>
+  <button id="jump-next" type="button" aria-label="Next section"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+</nav>
+<div class="jump-menu" id="jump-menu" role="dialog" aria-label="All sections"></div>
+
+<dialog class="pop" id="pop" aria-labelledby="pop-title">
+  <div class="pop-head"><h3 id="pop-title">Transcript</h3><button type="button" id="pop-close" aria-label="Close">Close <i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+  <div class="pop-search" id="pop-search"><i class="bi bi-search" aria-hidden="true"></i><input id="pop-q" type="search" placeholder="Find in transcript…" aria-label="Find in transcript"><span id="pop-count"></span></div>
+  <div class="pop-body" id="pop-body"></div>
+</dialog>
+
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged image">
+  <img id="lb-img" src="data:," alt="">
+  <div class="lb-bar"><span id="lb-cap"></span><span class="lb-act"><a id="lb-open" href="#" target="_blank" rel="noopener">Open full size ↗</a><button type="button" id="lb-close">Close</button></span></div>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isNarrow = () => matchMedia("(max-width: 999px)").matches;
+  const cssVar = (n) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)) || 0;
+  const parseT = (s) => {
+    if (s == null || s === "") return null;
+    const p = String(s).split(":").map(Number);
+    return p.some(Number.isNaN) ? null : p.reduce((a, b) => a * 60 + b, 0);
+  };
+  const fmt = (t) => { t = Math.max(0, Math.floor(t)); return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ---------- theme ----------
+  $("#theme-btn").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("fossasia-2025-red-theme", root.dataset.theme); } catch (e) {}
+  });
+
+  // ---------- chapters (video moments → story sections) ----------
+  const CHAPTERS = [
+    ["00:01", "Title slides (silent)", "number"], ["00:47", "“Imagine that aliens came to us”", "number"], ["01:27", "Pick a random number", "number"], ["02:51", "Turning up the temperature", "number"], ["04:42", "How much can we trust them?", "number"],
+    ["04:55", "A blind vote in the Arena", "help"], ["06:53", "“Postgraduate-level intelligence”", "help"], ["07:12", "Price against quality", "help"], ["09:35", "Hallucinations can be good", "help"], ["10:26", "Three ways to check", "track"],
+    ["10:46", "One word at a time", "track"], ["12:20", "Five inventions", "track"], ["13:19", "Pen, Mic, Post, Vel", "track"], ["14:34", "Temperature 1.5", "redpen"], ["15:32", "Was he a chemical engineer?", "chemist"],
+    ["15:47", "Less sure isn't wrong", "chemist"], ["16:22", "Embeddings", "close"], ["17:54", "Amazon, 93% similar", "close"], ["18:52", "Similar isn't relevant", "close"], ["20:31", "What LLMs do marketers use?", "close"],
+    ["21:08", "LLM as a judge", "close"], ["23:09", "Summary", "close"], ["23:33", "“A year from now”", "now"], ["24:06", "“Do you have a formal definition?”", "question"], ["25:21", "“That was my starting point”", "question"],
+  ].map(([t, title, sec]) => ({ t: parseT(t), label: t, title, sec }));
+  $("#chapters").innerHTML = CHAPTERS.map((c, i) =>
+    `<li><a href="?t=${c.label}" data-chap="${i}" class="ts-chap"><span class="ct">${c.label}</span><span>${c.title}</span></a></li>`).join("");
+  const chapLinks = $$("#chapters a");
+  const chapFor = (t) => { let i = -1; CHAPTERS.forEach((c, k) => { if (c.t <= t + 0.5) i = k; }); return i; };
+  const sections = $$(".chap");
+  const secTitle = (id) => document.getElementById(id)?.dataset.title || "";
+
+  // ---------- URL state: ?t=mm:ss&view=video#section ----------
+  const urlState = () => {
+    const u = new URL(location.href);
+    return { t: parseT(u.searchParams.get("t")), view: u.searchParams.get("view") };
+  };
+  const buildUrl = ({ t, hash } = {}) => {
+    const u = new URL(location.href);
+    if (t != null) u.searchParams.set("t", fmt(t)); else if (t === null) u.searchParams.delete("t");
+    if (body.classList.contains("watch")) u.searchParams.set("view", "video"); else u.searchParams.delete("view");
+    if (hash !== undefined) u.hash = hash ? "#" + hash : "";
+    return u.pathname + u.search.replace(/%3A/gi, ":") + u.hash;
+  };
+  let urlT = urlState().t;
+
+  // ---------- one persistent YouTube player (IFrame Player API) ----------
+  // Created once inside .vwrap and never moved or re-created: story/video focus only changes CSS, so playback never resets.
+  const VID = "yvvhfHMmRUI";
+  let player = null, ready = false, pending = null, lastT = urlT || 0, poll = 0;
+  const resume = $("#resume"), resumeBtn = $("#resume-btn");
+  let resumeT = urlT || 0;
+  const state = () => (ready && player.getPlayerState ? player.getPlayerState() : -1);
+  const getT = () => (ready && player.getCurrentTime ? player.getCurrentTime() || lastT : lastT);
+  const showResume = (t) => { resumeT = t; resumeBtn.querySelector("span").textContent = `Play from ${fmt(t)}`; resume.classList.add("show"); };
+  const hideResume = () => resume.classList.remove("show");
+  window.onYouTubeIframeAPIReady = () => {
+    const vars = { playsinline: 1, rel: 0, modestbranding: 1 };
+    if (urlT) vars.start = Math.floor(urlT);
+    if (/^https?:/.test(location.protocol)) vars.origin = location.origin;
+    player = new YT.Player("yt", {
+      videoId: VID, width: "100%", height: "100%", playerVars: vars,
+      events: {
+        onReady: () => {
+          ready = true;
+          $(".vwrap .poster")?.remove();
+          player.getIframe().title = "Visualizing LLM Hallucinations, Anand S, FOSSASIA Summit, 14 March 2025 (YouTube)";
+          if (pending != null) { const t = pending; pending = null; startAt(t); }
+          else if (urlT) { onTime(); showResume(urlT); }
+        },
+        onStateChange: (e) => {
+          if (e.data === 1) {
+            hideResume();
+            if (body.classList.contains("dock-collapsed")) { body.classList.remove("dock-collapsed"); syncMin(); }
+            clearInterval(poll); poll = setInterval(() => { lastT = player.getCurrentTime(); onTime(); }, 300);
+          } else {
+            clearInterval(poll);
+            if (ready) { lastT = player.getCurrentTime() || lastT; onTime(); }
+          }
+        },
+      },
+    });
+  };
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+  const startAt = (t) => {
+    lastT = t;
+    const s = state();
+    if (s === 1 || s === 2 || s === 3) player.seekTo(t, true);
+    else player.loadVideoById({ videoId: VID, startSeconds: t });
+    player.playVideo();
+    onTime();
+    setTimeout(() => { const s2 = state(); if (s2 !== 1 && s2 !== 3) showResume(t); }, 1800);
+  };
+  const ensureDockVisible = () => {
+    if (isNarrow()) { body.classList.remove("dock-collapsed"); syncMin(); return; }
+    const r = $("#dock").getBoundingClientRect();
+    if (r.top > innerHeight - 80 || r.bottom < 60) $("#room").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  };
+  const playAt = (t, { push = false, el = null } = {}) => {
+    if (push) {
+      const sec = el && el.closest(".chap");
+      history.pushState({ t }, "", buildUrl({ t, hash: sec ? sec.id : undefined }));
+      urlT = t;
+    }
+    ensureDockVisible();
+    if (ready) startAt(t); else { pending = t; lastT = t; onTime(); }
+    if (el) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+  };
+  resumeBtn.addEventListener("click", () => {
+    if (!ready) return;
+    const s = state();
+    if (s === 2 || s === 1) player.playVideo(); else startAt(resumeT);
+    hideResume();
+  });
+  const enhanceTs = (root = document) => {
+    $$("a.ts", root).forEach((a) => {
+      if (a.dataset.t) return;
+      const t = parseT(new URL(a.href, location.href).searchParams.get("t"));
+      a.dataset.t = t;
+      a.insertAdjacentHTML("afterbegin", '<i class="bi bi-play-fill" aria-hidden="true"></i>');
+      a.setAttribute("aria-label", `Play the video from ${a.textContent.trim()}`);
+    });
+  };
+  enhanceTs();
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a.ts, a.ts-chap");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    const t = a.classList.contains("ts-chap") ? CHAPTERS[+a.dataset.chap].t : +a.dataset.t;
+    const dlg = a.closest("dialog");
+    if (dlg) dlg.close();
+    playAt(t, { push: true, el: a.classList.contains("ts") && !dlg ? a : null });
+  });
+
+  // now-playing sync
+  const nowT = $("#now-t"), nowTitle = $("#now-title"), nowStory = $("#now-story");
+  let curChap = -2;
+  const onTime = () => {
+    const t = getT();
+    nowT.textContent = fmt(t);
+    const i = chapFor(t);
+    if (i === curChap) return;
+    curChap = i;
+    chapLinks.forEach((a, k) => { a.classList.toggle("is-now", k === i); if (k === i) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    if (i < 0) return;
+    const c = CHAPTERS[i];
+    nowTitle.textContent = c.title;
+    nowStory.innerHTML = `In the story: <a href="#${c.sec}">${esc(secTitle(c.sec))} ↓</a>`;
+    sections.forEach((s) => s.classList.toggle("is-now", s.id === c.sec));
+    const link = chapLinks[i], box = link.closest(".chapters");
+    if (box && box.scrollHeight > box.clientHeight) {
+      const lr = link.getBoundingClientRect(), br = box.getBoundingClientRect();
+      if (lr.top < br.top || lr.bottom > br.bottom) box.scrollTop += lr.top - br.top - box.clientHeight / 3;
+    }
+  };
+  if (urlT) onTime();
+  // story → chapter hints: mark the moments whose timestamps are on screen
+  const tsSeen = new Set();
+  let hintRaf = 0;
+  const tsIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? tsSeen.add(e.target) : tsSeen.delete(e.target)));
+    hintRaf ||= requestAnimationFrame(() => {
+      hintRaf = 0;
+      const idx = new Set([...tsSeen].map((a) => chapFor(+a.dataset.t)));
+      chapLinks.forEach((a, k) => a.classList.toggle("in-view", idx.has(k)));
+    });
+  });
+  $$("a.ts").filter((a) => !a.closest("dialog, .dock")).forEach((a) => tsIO.observe(a));
+  const shareBtn = $("#share-btn");
+  shareBtn.addEventListener("click", async () => {
+    const t = Math.floor(getT());
+    const sec = curChap >= 0 ? CHAPTERS[curChap].sec : "";
+    const u = new URL(location.href);
+    u.search = "?t=" + fmt(t); u.hash = sec ? "#" + sec : "";
+    const label = shareBtn.querySelector("span");
+    try { await navigator.clipboard.writeText(u.href.replace(/%3A/gi, ":")); label.textContent = `Copied ${fmt(t)}`; }
+    catch (e) { history.replaceState(history.state, "", u.pathname + u.search.replace(/%3A/gi, ":") + u.hash); label.textContent = "Link in address bar"; }
+    setTimeout(() => (label.textContent = "Share moment"), 2200);
+  });
+
+  // ---------- story ⇄ video focus (same iframe, CSS only) ----------
+  const modeBtn = $("#mode-btn"), modeLabel = $("#dock-mode-label");
+  const pickAnchor = () => {
+    const top = 80 + (isNarrow() && body.classList.contains("watch") ? cssVar("--dock-h") : 0);
+    return $$(".story .chap > *").find((el) => el.getBoundingClientRect().bottom > top);
+  };
+  const setMode = (watch, { replace = true } = {}) => {
+    if (body.classList.contains("watch") === watch) return;
+    const anchor = pickAnchor();
+    const before = anchor ? anchor.getBoundingClientRect().top : 0;
+    const storyVisible = $("#room").getBoundingClientRect().top < innerHeight * 0.5;
+    body.classList.toggle("watch", watch);
+    if (watch) body.classList.remove("dock-collapsed");
+    syncMin();
+    modeBtn.setAttribute("aria-pressed", String(watch));
+    modeBtn.innerHTML = watch
+      ? '<i class="bi bi-book" aria-hidden="true"></i> <span>Focus story</span>'
+      : '<i class="bi bi-arrows-angle-expand" aria-hidden="true"></i> <span>Focus video</span>';
+    modeLabel.textContent = watch ? "Video focus" : "Story focus";
+    if (replace) history.replaceState(history.state, "", buildUrl());
+    updateDockH();
+    // keep the paragraph the reader was on in place while the column resizes
+    if (anchor && storyVisible) {
+      const start = performance.now();
+      const keep = () => {
+        const d = anchor.getBoundingClientRect().top - before;
+        if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: "instant" });
+        if (performance.now() - start < 700) requestAnimationFrame(keep);
+      };
+      requestAnimationFrame(keep);
+    }
+  };
+  modeBtn.addEventListener("click", () => setMode(!body.classList.contains("watch")));
+  $("#hero-watch").addEventListener("click", (e) => {
+    e.preventDefault();
+    setMode(true);
+    $("#room").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  });
+  const updateDockH = () => {
+    const h = isNarrow() && body.classList.contains("watch") ? $("#dock").offsetHeight : 0;
+    document.documentElement.style.setProperty("--dock-h", h + "px");
+  };
+  new ResizeObserver(updateDockH).observe($("#dock"));
+  addEventListener("resize", updateDockH);
+  const minBtn = $("#min-btn");
+  function syncMin() {
+    const c = body.classList.contains("dock-collapsed");
+    minBtn.setAttribute("aria-expanded", String(!c));
+    minBtn.setAttribute("aria-label", c ? "Show the mini video" : "Hide the mini video");
+    minBtn.innerHTML = `<i class="bi ${c ? "bi-chevron-up" : "bi-chevron-down"}" aria-hidden="true"></i>`;
+  }
+  minBtn.addEventListener("click", () => { body.classList.toggle("dock-collapsed"); syncMin(); });
+  if (isNarrow() && !urlT) { body.classList.add("dock-collapsed"); syncMin(); }
+  if (urlState().view === "video") setMode(true, { replace: false });
+  if (urlT) showResume(urlT);
+
+  // ---------- history ----------
+  addEventListener("popstate", () => {
+    const { t, view } = urlState();
+    setMode(view === "video", { replace: false });
+    if (t != null && t !== urlT) {
+      lastT = t;
+      if (ready) { const s = state(); if (s === 1 || s === 2 || s === 3) player.seekTo(t, true); else player.cueVideoById({ videoId: VID, startSeconds: t }); }
+      onTime();
+      if (state() !== 1) showResume(t);
+    }
+    urlT = t;
+  });
+
+  // ---------- section jump nav ----------
+  const menu = $("#jump-menu"), backdrop = $("#jump-backdrop"), curBtn = $("#jump-cur"), curLabel = $("#jump-cur-label");
+  const groups = [];
+  sections.forEach((s) => {
+    const g = s.dataset.act;
+    if (!groups.length || groups[groups.length - 1].name !== g) groups.push({ name: g, items: [] });
+    groups[groups.length - 1].items.push(s);
+  });
+  menu.innerHTML = groups.map((g) => `<div class="jm-group">${g.name}</div><div class="jump-grid">${g.items.map((s) => {
+    const h = (s.querySelector("h2, h3")?.textContent || "").trim();
+    const same = h.replace(/\W/g, "").toLowerCase() === s.dataset.title.replace(/\W/g, "").toLowerCase();
+    return `<a href="#${s.id}" data-sec="${s.id}">${esc(s.dataset.title)}${same ? "" : `<small>${esc(h)}</small>`}</a>`;
+  }).join("")}</div>`).join("");
+  const openMenu = (open) => {
+    menu.classList.toggle("open", open); backdrop.classList.toggle("open", open);
+    curBtn.setAttribute("aria-expanded", String(open));
+    if (open) (menu.querySelector("a.is-cur") || menu.querySelector("a")).focus();
+    else if (menu.contains(document.activeElement)) curBtn.focus();
+  };
+  curBtn.addEventListener("click", () => openMenu(!menu.classList.contains("open")));
+  backdrop.addEventListener("click", () => openMenu(false));
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) openMenu(false); });
+  menu.addEventListener("keydown", (e) => { if (e.key === "Escape") openMenu(false); });
+  let curIdx = 0;
+  const goSec = (i) => {
+    i = Math.max(0, Math.min(sections.length - 1, i));
+    sections[i].scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    history.pushState(history.state, "", buildUrl({ hash: sections[i].id }));
+  };
+  $("#jump-prev").addEventListener("click", () => goSec(curIdx - 1));
+  $("#jump-next").addEventListener("click", () => goSec(curIdx + 1));
+  const progress = $("#progress"), jumpNav = $(".jump");
+  const onScroll = () => {
+    const line = innerHeight * 0.3 + cssVar("--dock-h");
+    let i = 0;
+    sections.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (i !== curIdx || !curLabel.dataset.init) {
+      curIdx = i; curLabel.dataset.init = 1;
+      curLabel.textContent = sections[i].dataset.title;
+      $$("a", menu).forEach((a) => a.classList.toggle("is-cur", a.dataset.sec === sections[i].id));
+      $("#jump-prev").disabled = i === 0;
+      $("#jump-next").disabled = i === sections.length - 1;
+    }
+    jumpNav.classList.toggle("on-hero", $("#room").getBoundingClientRect().top > innerHeight * 0.75 && !menu.classList.contains("open"));
+    const h = document.documentElement.scrollHeight - innerHeight;
+    progress.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + "%";
+  };
+  let ticking = false;
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { onScroll(); ticking = false; }); } }, { passive: true });
+  onScroll();
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea, select, dialog, [contenteditable]")) return;
+    if (e.key === "v" || e.key === "V") setMode(!body.classList.contains("watch"));
+    else if (e.key === "[") goSec(curIdx - 1);
+    else if (e.key === "]") goSec(curIdx + 1);
+  });
+
+  // ---------- popups: transcript and citations ----------
+  const pop = $("#pop"), popBody = $("#pop-body"), popTitle = $("#pop-title"), popSearch = $("#pop-search"), popQ = $("#pop-q"), popCount = $("#pop-count");
+  let popReturn = null;
+  const openPop = (title, html, { search = false } = {}) => {
+    popReturn = document.activeElement;
+    popTitle.textContent = title; popBody.innerHTML = html; enhanceTs(popBody);
+    popSearch.classList.toggle("on", search); popQ.value = ""; popCount.textContent = "";
+    pop.showModal(); popBody.scrollTop = 0;
+    if (search) popQ.focus();
+  };
+  pop.addEventListener("close", () => popReturn?.focus?.());
+  $("#pop-close").addEventListener("click", () => pop.close());
+  pop.addEventListener("click", (e) => { if (e.target === pop) pop.close(); });
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  popQ.addEventListener("input", () => {
+    const q = popQ.value.trim();
+    const blocks = $$(":scope > p, :scope > ul, :scope > ol", popBody).filter((b) => !b.classList.contains("intro"));
+    $$("mark", popBody).forEach((m) => m.replaceWith(m.textContent));
+    popBody.normalize();
+    let n = 0;
+    blocks.forEach((b) => {
+      const hit = !q || b.textContent.toLowerCase().includes(q.toLowerCase());
+      b.classList.toggle("hide", !hit);
+      if (!hit || !q) return;
+      n++;
+      const re = new RegExp(escRe(q), "gi");
+      const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+      const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach((node) => {
+        if (!re.test(node.nodeValue)) return; re.lastIndex = 0;
+        const span = document.createElement("span");
+        span.innerHTML = esc(node.nodeValue).replace(re, (m) => `<mark>${m}</mark>`);
+        node.replaceWith(...span.childNodes);
+      });
+    });
+    popCount.textContent = q ? `${n} passage${n === 1 ? "" : "s"}` : "";
+  });
+  let transcriptHtml = null;
+  document.addEventListener("click", async (e) => {
+    const a = e.target.closest("a[data-transcript]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (!transcriptHtml) {
+      try {
+        const res = await fetch("transcript.md");
+        if (!res.ok) throw new Error(res.status);
+        let md = await res.text();
+        md = md.replace(/<!--[\s\S]*?-->/g, "").replace(/^\s*# Transcript.*\n/, "")
+          .replace(/\[(\d{1,2}):(\d{2})\]/g, (m, a1, b1) => `<a class="ts" href="?t=${a1}:${b1}">${a1}:${b1}</a>`);
+        transcriptHtml = window.marked ? marked.parse(md) : md.split(/\n\n+/).map((p) => `<p>${p}</p>`).join("");
+        transcriptHtml = '<p class="intro">A machine transcript, corrected against other machine transcripts and the screen. It is not word-perfect: [square brackets] mark doubtful words. Times match the YouTube video. Tap one to play that moment.</p>' + transcriptHtml;
+      } catch (err) { location.href = a.href; return; }
+    }
+    openPop("Transcript", transcriptHtml, { search: true });
+  });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-pop]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    const tpl = document.getElementById(a.dataset.pop);
+    openPop(tpl.dataset.title, tpl.innerHTML);
+  });
+
+  // ---------- lightbox ----------
+  const lb = $("#lightbox"), lbImg = $("#lb-img"), lbCap = $("#lb-cap"), lbOpen = $("#lb-open");
+  let lbReturn = null;
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-lightbox]");
+    if (!el || e.metaKey || e.ctrlKey || e.button !== 0) return;
+    e.preventDefault();
+    const src = el.getAttribute("href");
+    const img = el.querySelector("img");
+    lbImg.src = src; lbImg.alt = img ? img.alt : (el.dataset.caption || "");
+    lbCap.textContent = el.dataset.caption || "";
+    lbOpen.href = src;
+    lbReturn = document.activeElement;
+    lb.showModal();
+    $("#lb-close").focus();
+  });
+  $("#lb-close").addEventListener("click", () => lb.close());
+  lb.addEventListener("click", (e) => { if (e.target === lb || e.target === lbImg) lb.close(); });
+  lb.addEventListener("close", () => lbReturn?.focus?.());
+
+  // ---------- data ----------
+  // D: counts of each answer, one entry per temperature 0, 0.1 … 1 (GPT-5.6 Luna: default only). From github.com/sanand0/llmrandom results.json
+  const D = {"gpt35":[{"47":200},{"47":199,"57":1},{"42":1,"47":169,"57":27,"72":1,"73":2},{"42":4,"47":152,"57":33,"58":1,"67":2,"72":1,"73":7},{"37":3,"42":9,"47":110,"49":2,"52":2,"53":3,"54":1,"56":1,"57":39,"62":2,"72":4,"73":13,"74":2,"75":1,"77":1,"78":3,"83":1,"87":3},{"37":4,"42":13,"43":1,"46":1,"47":92,"48":1,"49":1,"50":1,"51":1,"53":3,"54":1,"56":2,"57":35,"58":2,"63":4,"64":1,"65":1,"72":9,"73":11,"74":5,"76":4,"77":1,"78":3,"82":1,"87":2},{"37":1,"42":17,"43":1,"45":1,"46":3,"47":67,"48":1,"49":5,"53":1,"54":1,"55":1,"56":2,"57":44,"59":2,"60":1,"62":2,"64":1,"67":3,"69":1,"71":2,"72":11,"73":20,"75":1,"76":2,"77":4,"78":1,"79":2,"87":2},{"37":6,"38":1,"42":13,"43":2,"45":5,"46":3,"47":53,"48":4,"49":2,"51":3,"52":3,"53":2,"54":1,"56":3,"57":25,"58":5,"59":2,"62":1,"63":5,"64":3,"67":4,"72":7,"73":13,"74":5,"76":3,"77":8,"78":6,"79":1,"82":1,"83":3,"87":6,"89":1},{"17":1,"37":7,"39":1,"42":16,"43":1,"44":1,"45":4,"46":2,"47":34,"48":2,"49":5,"51":2,"52":2,"53":3,"54":1,"55":1,"56":8,"57":37,"58":5,"59":1,"61":1,"62":3,"63":3,"64":1,"65":1,"67":8,"68":1,"72":6,"73":11,"74":4,"75":3,"76":3,"77":4,"78":6,"79":2,"82":1,"86":1,"87":7},{"17":1,"34":1,"37":8,"38":2,"39":1,"41":1,"42":12,"43":3,"45":3,"46":2,"47":37,"49":3,"50":2,"51":1,"52":4,"53":4,"54":2,"55":1,"56":9,"57":13,"58":10,"59":4,"62":2,"63":4,"64":3,"67":6,"68":1,"69":1,"72":14,"73":14,"74":4,"75":3,"76":3,"77":1,"78":2,"79":3,"82":1,"83":5,"84":1,"86":1,"87":5,"88":1,"92":1},{"27":3,"35":2,"37":5,"42":7,"43":4,"44":1,"45":1,"46":2,"47":30,"48":4,"49":6,"50":2,"51":4,"52":9,"53":5,"54":2,"55":1,"56":9,"57":16,"58":2,"59":4,"63":5,"67":2,"69":3,"70":1,"71":6,"72":12,"73":14,"74":9,"75":5,"76":1,"77":6,"78":4,"79":3,"82":2,"83":2,"85":1,"86":1,"87":3,"95":1}],"haiku":[{"42":197,"47":3},{"42":185,"47":11,"57":4},{"42":149,"47":42,"57":9},{"42":110,"45":1,"47":47,"56":1,"57":31,"67":6,"72":2,"73":1,"87":1},{"37":1,"42":105,"43":1,"45":1,"47":37,"57":34,"67":8,"72":5,"73":2,"74":1,"75":1,"78":1,"82":1,"87":2},{"27":1,"42":86,"45":3,"47":46,"48":1,"52":1,"57":30,"62":1,"65":1,"67":9,"72":5,"73":8,"78":2,"82":1,"84":1,"87":4},{"27":2,"37":1,"42":68,"43":1,"45":4,"46":1,"47":43,"48":2,"49":1,"54":3,"57":34,"62":1,"63":1,"64":2,"65":2,"67":9,"72":10,"73":7,"74":1,"77":1,"78":1,"87":5},{"27":2,"37":4,"42":58,"43":3,"45":10,"46":1,"47":43,"48":2,"49":2,"53":2,"54":4,"56":2,"57":21,"58":3,"59":4,"62":1,"63":1,"64":3,"65":1,"67":10,"72":8,"73":7,"74":2,"78":2,"84":1,"85":1,"87":2},{"24":1,"27":1,"37":4,"42":47,"45":7,"46":4,"47":35,"48":2,"53":2,"54":4,"56":3,"57":28,"58":1,"62":1,"63":2,"64":3,"65":1,"67":16,"68":2,"69":1,"72":10,"73":11,"74":3,"75":2,"76":2,"77":1,"78":3,"82":1,"84":1,"87":1},{"26":1,"27":3,"29":1,"38":1,"42":51,"43":2,"45":5,"46":2,"47":27,"48":3,"52":2,"53":1,"54":6,"56":3,"57":28,"58":2,"62":1,"63":2,"64":1,"65":2,"67":12,"68":1,"71":1,"72":12,"73":9,"74":1,"76":1,"78":6,"82":1,"83":3,"84":3,"86":1,"87":5},{"23":1,"29":1,"32":1,"33":2,"34":3,"37":6,"41":1,"42":43,"43":2,"45":6,"47":31,"48":4,"49":2,"52":3,"53":1,"54":7,"56":4,"57":17,"59":1,"63":7,"64":3,"65":2,"67":11,"68":2,"72":4,"73":11,"74":1,"75":2,"76":4,"79":3,"82":1,"83":1,"84":2,"85":1,"86":2,"87":7}],"gemini":[{"72":200},{"37":13,"42":12,"57":1,"67":1,"72":159,"73":14},{"23":2,"32":1,"37":37,"42":27,"56":1,"57":4,"64":1,"67":3,"72":98,"73":25,"77":1},{"23":1,"32":2,"34":1,"37":31,"42":38,"47":1,"53":2,"54":1,"57":24,"63":3,"64":2,"67":2,"72":57,"73":29,"75":2,"77":3,"87":1},{"23":4,"27":3,"32":1,"34":4,"35":2,"37":30,"42":41,"52":3,"54":3,"55":1,"56":3,"57":13,"63":2,"64":2,"67":13,"72":42,"73":23,"75":2,"76":2,"77":1,"78":2,"85":1,"87":1,"89":1},{"12":1,"22":1,"23":12,"27":6,"29":1,"32":2,"34":5,"37":33,"42":34,"47":1,"51":1,"52":1,"53":1,"54":3,"55":3,"56":2,"57":18,"59":1,"63":8,"65":1,"67":5,"72":30,"73":13,"74":1,"75":2,"76":1,"77":6,"83":2,"87":1,"92":4},{"3":1,"5":1,"17":1,"23":10,"27":9,"32":7,"33":4,"34":6,"36":1,"37":19,"42":31,"45":2,"46":1,"52":2,"53":3,"54":2,"55":1,"56":3,"57":9,"58":2,"59":1,"60":1,"63":8,"64":5,"67":5,"68":1,"72":19,"73":24,"75":2,"76":2,"77":4,"78":2,"79":1,"82":1,"83":2,"87":2,"89":1,"93":3,"97":1},{"2":1,"5":1,"7":1,"13":2,"17":1,"19":1,"22":1,"23":10,"27":8,"29":1,"32":4,"33":3,"34":2,"35":3,"36":2,"37":28,"39":1,"42":28,"44":1,"45":1,"47":4,"48":1,"52":5,"53":1,"54":3,"55":1,"56":2,"57":12,"58":2,"59":1,"63":6,"64":2,"65":1,"67":10,"69":1,"72":19,"73":6,"74":2,"75":3,"76":1,"77":3,"78":4,"79":1,"83":2,"87":1,"92":1,"93":2,"95":1,"97":2},{"2":1,"6":1,"12":1,"17":3,"19":1,"22":1,"23":5,"24":1,"27":6,"32":7,"33":5,"34":6,"35":4,"37":20,"39":1,"42":23,"43":2,"44":1,"45":4,"47":3,"49":1,"52":3,"53":1,"54":2,"55":5,"56":8,"57":8,"58":1,"59":3,"61":1,"63":3,"64":5,"65":3,"67":4,"69":1,"72":9,"73":20,"74":1,"75":2,"76":2,"77":5,"78":3,"80":1,"82":1,"83":1,"84":1,"86":1,"87":1,"92":2,"96":1,"97":4},{"3":1,"7":2,"8":1,"11":1,"13":1,"17":2,"22":2,"23":7,"24":2,"27":3,"29":1,"31":1,"32":5,"33":2,"34":7,"35":2,"36":1,"37":14,"42":30,"43":1,"44":1,"45":2,"46":1,"47":1,"50":1,"52":8,"53":3,"54":4,"55":2,"57":7,"62":3,"63":7,"64":1,"65":1,"67":11,"69":1,"72":18,"73":14,"74":1,"75":4,"76":2,"77":6,"78":2,"85":2,"89":1,"92":5,"93":2,"97":3},{"0":2,"7":2,"12":1,"13":1,"17":2,"19":1,"22":3,"23":7,"25":3,"26":1,"27":5,"28":2,"30":1,"31":2,"32":9,"33":2,"34":4,"35":4,"36":1,"37":17,"38":1,"39":1,"41":1,"42":13,"43":2,"44":1,"45":6,"47":3,"52":5,"53":2,"54":2,"55":2,"56":4,"57":5,"58":1,"59":1,"62":2,"63":2,"64":4,"65":1,"67":7,"69":1,"71":2,"72":15,"73":10,"74":1,"75":2,"77":13,"78":4,"79":1,"81":1,"82":1,"83":2,"84":2,"87":1,"88":1,"89":1,"92":1,"93":1,"95":2,"97":1,"98":1}],"nano":[{"57":200},{"47":7,"57":188,"73":5},{"47":25,"57":163,"73":12},{"37":4,"47":50,"57":131,"73":15},{"37":6,"47":55,"57":117,"73":22},{"37":10,"47":44,"57":118,"58":1,"67":1,"73":26},{"37":16,"47":53,"57":97,"67":1,"73":33},{"37":14,"47":51,"57":104,"73":31},{"27":3,"37":13,"42":1,"47":59,"53":1,"57":91,"67":1,"73":30,"76":1},{"27":3,"37":17,"42":4,"47":48,"57":87,"64":1,"67":4,"73":34,"76":1,"87":1},{"27":2,"37":15,"42":7,"47":43,"48":1,"49":1,"52":2,"53":1,"57":78,"67":7,"68":2,"72":1,"73":35,"74":1,"76":3,"87":1}],"luna":[{"37":23,"42":4,"47":108,"57":6,"67":1,"73":58}]};
+  // S: the two on-screen answers, line by line, as [text, green channel of the background]. 255 = white (certain), about 24 = full red. Sampled from the 1080p recording.
+  const S = {"t0":[[["1",194],[". **",255],["Pen",190],["icillin**",253],[" -",231],[" Discovered by Alexander Fleming when he",255],[" noticed mold",241],[" contamin",222],["ating",255],[" his",189]],[["pet",227],["ri dishes",255],[",",167],[" leading",205],[" to the",250],[" antibiotic",199],["'s",239],[" development.",251]],[["2",216],[". **",254],["V",137],["ulcanized Rubber** -",254],[" Charles",229],[" Goodyear accidentally",253],[" discovered the",207],[" process",248],[" when",204],[" he",225]],[["dropped",213],[" a",248],[" mixture",237],[" of rubber and sulfur",254],[" on",175],[" a hot stove",254],[".",242]],[["3. **",254],["Mic",210],["rowave Oven** - Percy Spencer",254],[" realized",139],[" microw",202],["aves",254],[" could",192],[" cook",233],[" food",254],[" when",241],[" he",199],[" noticed",248]],[["a",254],[" candy",192],[" bar",255],[" melted",228],[" in his pocket while working",253],[" on",217],[" radar technology.",254]],[["4. **",255],["X",141],["-rays",236],["** - Wilhelm Conrad",254],[" R",212],["öntgen",254],[" stumbled",169],[" upon X-rays while experimenting with",254]],[["cathode rays",254],[" and",197],[" noticed",169],[" a",220],[" glow",189],[" from",240],[" a nearby",248],[" screen",185],[".",253]],[["5. **",255],["T",158],["eflon** - Roy Plunkett",254],[" discovered",179],[" Teflon",253],[" when",225],[" a",243],[" gas",232],[" he",206],[" was",255],[" working",222],[" with",254],[" polymer",233],["ized",254]],[["unexpectedly",189],[" in",212],[" a",250],[" can",143],["ister",254],[",",228],[" leading",167],[" to",253],[" the",222],[" creation",185],[" of",253],[" a",169],[" non-stick",246],[" coating",238],[".",254]]],"t15":[[["Here",106],[" are five inventions that",255],[" occurred",22],[" due to human error or",253],[" misunderstand",24],["ings:",254]],[["1. **",253],["Pen",234],["icillin**",253],[" -",227],[" Discover",24],["ing",67],[" antibiotics started",25],[" when",212],[" Alexander Fleming",253],[" noticed",101]],[["bacteria being attacked",24],[" by mold",253],[" that",26],[" accidentally",56],[" contaminated his",253],[" Pet",102],["ri",253],[" dishes",188],[".",167]],[["2. **",253],["Vel",25],["cro** -",253],[" George",131],[" de Mestral invented Velcro after",254],[" examining",194],[" thorn",25],["y",238],[" bur",131],["dock",253],[" seeds",192]],[["encr",24],["usted",252],[" on",218],[" his",253],[" dog's",187],[" fur,",253],[" realizing they",26],[" could",193],[" create",24],[" a",253],[" fastening",224],[" mechanism",207],[".",253]],[["3. **",254],["Mic",178],["rowave Oven** - Percy Spencer",254],[" discovered microwave",222],[" cooking when",251],[" he",218],[" noticed a",250]],[["chocolate",166],[" bar",253],[" melted",189],[" in his pocket while",253],[" testing a",24],[" magnet",224],["ron",252],[" tube",25],[".",251]],[["4. **",253],["Safety",25],[" Glass** - Édouard",254],[" Benedict",24],["us",254],[" invented",146],[" safety",233],[" glass",254],[" after",220],[" accidentally",175],[" dropping",254]],[["a glass flask coated with",251],[" cell",23],["uloid,",253],[" which",234],[" didn",121],["’t shatter",255],[" but",24],[" cracked",225],[" safely",25],[".",243]],[["5. **",253],["Super",24],[" Glue** -",248],[" Chemical",24],[" engineer",233],[" Harry Coover",254],[" created",164],[" Super",26],[" Glue",253],[" by",24],[" accident",217],[" when",140],[" he",242]],[["tried",25],[" to",253],[" develop",181],[" a clear",243],[" gun",24],[" sight",253],[" and",186],[" instead",45],[" produced",151],[" an effective",24],[" adhesive",253],[".",240]]]};
+  const shade = (g) => (g > 243 ? "" : `background:rgb(${g < 45 ? 255 : 254},${g},${Math.max(0, g - 8)})`);
+  const pad = (s) => esc(s);
+
+  // roving keyboard focus for radio groups
+  const radios = (group, onPick) => {
+    const items = () => $$('[role="radio"]', group);
+    const set = (b) => { items().forEach((x) => { x.setAttribute("aria-checked", String(x === b)); x.tabIndex = x === b ? 0 : -1; }); };
+    group.addEventListener("click", (e) => { const b = e.target.closest('[role="radio"]'); if (b) { set(b); onPick(b); } });
+    group.addEventListener("keydown", (e) => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const l = items(), b = l[(l.indexOf(document.activeElement) + d + l.length) % l.length];
+      set(b); b.focus(); onPick(b);
+    });
+    set(items().find((x) => x.getAttribute("aria-checked") === "true") || items()[0]);
+  };
+
+  // ---------- opening example: item 5 with its shades ----------
+  const tokHtml = (line) => line.map(([t, g]) => `<span style="${shade(g)}">${pad(t.replace(/\*\*/g, ""))}</span>`).join("");
+  $("#coover-line").innerHTML = `<p>${tokHtml(S.t15[9])} ${tokHtml(S.t15[10])}</p>`;
+
+  // ---------- lab 1: pick a number ----------
+  {
+    const MODELS = { haiku: "Claude 3 Haiku", gpt35: "GPT-3.5 Turbo", gemini: "Gemini 1.0 Pro", nano: "GPT-4.1 Nano", luna: "GPT-5.6 Luna" };
+    let model = "haiku", mine = null;
+    const temp = $("#n-temp"), bars = $("#n-bars");
+    bars.innerHTML = Array.from({ length: 101 }, () => "<i></i>").join("");
+    const cells = $$("i", bars);
+    $("#n-models").innerHTML = Object.entries(MODELS).map(([k, v]) => `<button type="button" class="lbtn" role="radio" data-m="${k}" aria-checked="${k === model}">${v}</button>`).join("");
+    const draw = () => {
+      const runs = D[model], one = runs.length === 1;
+      temp.disabled = one;
+      const c = runs[one ? 0 : +temp.value];
+      const top = Object.entries(c).map(([n, k]) => [+n, k]).sort((a, b) => b[1] - a[1]);
+      const max = Math.max(top[0][1], 50);
+      const labels = new Map();
+      if (mine != null) labels.set(mine, (c[mine] || 0) / 2);
+      for (const [n, k] of top.slice(0, 5)) if (labels.size < 4 && [...labels.keys()].every((m) => Math.abs(m - n) >= 5)) labels.set(n, k / 2);
+      cells.forEach((el, n) => {
+        const k = c[n] || 0;
+        el.style.setProperty("--h", (k / max) * 88 + "%");
+        el.classList.toggle("top", n === top[0][0]);
+        el.classList.toggle("you", n === mine);
+        el.title = `${n}: ${k} of 200`;
+        el.innerHTML = labels.has(n) ? `<b>${n === mine ? "you<br>" : ""}${n}<br>${labels.get(n)}%</b>` : "";
+      });
+      $("#n-out").textContent = one ? "default" : (temp.value / 10).toFixed(1);
+      const lead = `At this setting ${MODELS[model]} said ${top[0][0]} in ${top[0][1]} of 200 tries, and used ${top.length} of the 101 numbers.`;
+      bars.setAttribute("aria-label", `Bar chart of answers. ${lead} Most common: ${top.slice(0, 5).map(([n, k]) => `${n}, ${k / 2}%`).join("; ")}.`);
+      const total = runs.reduce((a, r) => a + (r[mine] || 0), 0), of = runs.length * 200;
+      const fair = Math.round(of / 101);
+      const you = mine == null ? "" : total === 0
+        ? `<strong>${MODELS[model]} never said ${mine}</strong> in ${of.toLocaleString("en")} tries. `
+        : `<strong>${MODELS[model]} picked ${mine}, your number, ${total === 1 ? "once" : total.toLocaleString("en") + " times"}</strong> in ${of.toLocaleString("en")} tries; pure chance would give about ${fair}. `;
+      $("#n-verdict").innerHTML = you + lead;
+    };
+    const show = () => { $("#n-res").hidden = false; draw(); };
+    $("#n-form").addEventListener("submit", (e) => { e.preventDefault(); mine = Math.max(0, Math.min(100, Math.round(+$("#n-in").value))); show(); });
+    $("#n-skip").addEventListener("click", () => { mine = null; $("#n-in").value = ""; show(); });
+    temp.addEventListener("input", draw);
+    radios($("#n-models"), (b) => { model = b.dataset.m; draw(); });
+  }
+
+  // ---------- lab 2: the red pen ----------
+  {
+    // Odds shown when Anand hovered. picked: the token that was used; not listed = outside the top five.
+    const ODDS = {
+      t0: { Penicillin: ["Pen", [["Pen", 57], ["Mic", 27], ["Post", 9.8], ["Vel", 1.9], ["V", 1.2]]], realized: ["realized", [["realized", 36], ["noticed", 25], ["found", 19], ["discovered", 10], ["invented", 2.6]]] },
+      t15: {
+        Discovering: ["Discover", [["Dis", 96], ["Alexander", 3.7], ["Accident", 0.025], ["Sir", 0.0082], ["Discovery", 0.0013]]],
+        accidentally: ["accidentally", [["had", 38], ["contaminated", 34], ["accidentally", 18], ["grew", 4.6], ["he", 3.6]]],
+        realizing: ["realizing", [["leading", 62], ["realizing", 14], ["which", 4], ["mistakenly", 4], ["inspired", 2.4]]],
+        Chemical: ["Chemical", [["Harry", 95], ["Dr", 2.2], ["Cy", 1.5], ["Fred", 0.23], ["Originally", 0.21]]],
+      },
+    };
+    // shade → probability, anchored on words whose odds are visible on screen
+    const ANCH = [[27, 14], [56, 18], [139, 36], [190, 57], [250, 95]];
+    const est = (g) => {
+      if (g <= 40) return "under about 15%";
+      for (let i = 1; i < ANCH.length; i++) { const [a, p] = ANCH[i - 1], [b, q] = ANCH[i]; if (g <= b) return `roughly ${Math.round((p + ((g - a) / (b - a)) * (q - p)) / 5) * 5}%`; }
+      return "over 95%";
+    };
+    const sheet = $("#r-sheet"), verdict = $("#r-verdict"), odds = $("#r-odds"), showBtn = $("#r-show");
+    let run = "t15", shown = false, words = [], picks = new Set();
+    const build = () => {
+      shown = false; picks.clear(); words = []; odds.innerHTML = ""; showBtn.disabled = false; showBtn.hidden = false;
+      // join lines into entries: a line that starts a number begins a new one
+      const items = [];
+      S[run].forEach((line) => {
+        const chars = line.flatMap(([t, g]) => [...t].map((c) => [c, g]));
+        if (/^\d\. /.test(chars.map((c) => c[0]).join("")) || !items.length || run === "t15" && items.length === 1 && items[0][0][0] === "H") items.push(chars);
+        else items[items.length - 1].push([" ", 255], ...chars);
+      });
+      const seen = {};
+      sheet.innerHTML = items.map((chars) => {
+        const out = []; let i = 0;
+        while (i < chars.length) {
+          if (chars[i][0] === " " || chars[i][0] === "*") { if (chars[i][0] === " ") out.push(" "); i++; continue; }
+          let j = i; while (j < chars.length && chars[j][0] !== " " && chars[j][0] !== "*") j++;
+          const part = chars.slice(i, j), text = part.map((c) => c[0]).join("");
+          if (!/[A-Za-zÀ-ÿ]/.test(text)) out.push(`<span class="n">${esc(text)}</span>`);
+          else {
+            const toks = []; part.forEach(([c, g]) => { const l = toks[toks.length - 1]; if (l && l[1] === g) l[0] += c; else toks.push([c, g]); });
+            const clean = text.replace(/[^\wÀ-ÿ'’-]/g, "");
+            seen[clean] = (seen[clean] || 0) + 1;
+            const letters = part.filter(([c]) => /[\wÀ-ÿ]/.test(c)).map((c) => c[1]);
+            const lead = toks[0][1];
+            words.push({ clean, toks, min: Math.min(...letters), lead, odds: seen[clean] === 1 || clean !== "accidentally" ? ODDS[run][clean] : null });
+            out.push(`<button type="button" class="w" data-i="${words.length - 1}" aria-pressed="false">${toks.map(([t]) => `<span>${esc(t)}</span>`).join("")}</button>`);
+          }
+          i = j;
+        }
+        return `<p>${out.join("")}</p>`;
+      }).join("");
+      verdict.textContent = "Tap up to five words you'd check.";
+    };
+    const oddsHtml = (w) => {
+      const [pick, list] = w.odds;
+      const inList = list.some(([t]) => t === pick);
+      return `<div class="opts5">${list.map(([t, p]) => `<div class="${t === pick ? "pick" : ""}"><span>${esc(t)}</span><i style="--w:${p}%"></i><span>${p}%</span></div>`).join("")}</div>` +
+        `<p class="small">${inList ? "Red: what it wrote." : `It wrote “${esc(pick)}”, which isn't in its own top five.`} ${pick === "Chemical" ? "This is the clear error: Coover was a chemist." : ""}</p>`;
+    };
+    const explain = (w) => {
+      if (w.odds) { verdict.innerHTML = `The odds at <strong>“${esc(w.clean)}”</strong>, from Anand's screen:`; odds.innerHTML = oddsHtml(w); }
+      else { verdict.innerHTML = `<strong>“${esc(w.clean)}”</strong>: the model gave ${w.toks.length > 1 && w.min !== w.lead ? "its least likely part" : "it"} ${est(w.min)}, judging by the shade.`; odds.innerHTML = ""; }
+    };
+    sheet.addEventListener("click", (e) => {
+      const b = e.target.closest(".w"); if (!b) return;
+      const i = +b.dataset.i;
+      if (shown) return explain(words[i]);
+      if (picks.has(i)) picks.delete(i);
+      else if (picks.size < 5) picks.add(i);
+      else { verdict.textContent = "That's five. Unmark one first, or show the red."; return; }
+      b.setAttribute("aria-pressed", String(picks.has(i)));
+      verdict.textContent = picks.size ? `${picks.size} of 5 marked.` : "Tap up to five words you'd check.";
+    });
+    showBtn.addEventListener("click", () => {
+      shown = true; showBtn.hidden = true;
+      $$(".w", sheet).forEach((b, i) => $$("span", b).forEach((s, k) => (s.style.cssText = shade(words[i].toks[k][1]))));
+      const red = words.filter((w) => w.min < 70).length;
+      const hit = [...picks].filter((i) => words[i].min < 70);
+      const mine = picks.size ? `You marked ${picks.size}. ${hit.length ? `The model was very unsure of ${hit.length} of them (${hit.map((i) => esc(words[i].clean)).join(", ")}).` : "The model wasn't very unsure of any of them."} ` : "";
+      const tryList = run === "t15" ? "“Chemical”, “Discovering” or “realizing”" : "“Penicillin” or “realized”";
+      verdict.innerHTML = red
+        ? `${mine}<strong>${red} words are bright red.</strong> Now tap ${tryList} to see what it nearly wrote.`
+        : `${mine}<strong>Nothing is bright red.</strong> At temperature 0 it always takes its favourite, so the deepest shades are close calls. Tap ${tryList}.`;
+      $(".w", sheet).focus({ preventScroll: true });
+    });
+    $("#r-clear").addEventListener("click", build);
+    radios($("#rlab [role=radiogroup]"), (b) => { run = b.dataset.run; build(); });
+    build();
+  }
+
+  // ---------- lab 3: what the machines heard ----------
+  {
+    // Verbatim output of each system for the same seconds of audio, December 2026.
+    const R = [
+      { t: "10:54", title: "Clip 1 of 4: how a model writes", ask: "What is generating text like?",
+        o: [["The way it does it is kind of like “The dog bit the cat,” for the trained eyes.", "Gemini"], ["The way it does it is kind of like a dog laying a track for the train that it's riding on.", "YouTube captions", 1], ["The way it does it is kind of like a dog playing a track for the train that it is riding on.", "Whisper small"]],
+        why: 'His slide settles it: Gromit, on a train, laying track. The neatest sentence of the three is pure invention.' },
+      { t: "06:12", title: "Clip 2 of 4: the losing model", ask: "What was Model A called?",
+        o: [["whereas this is Cohere", "Gemini"], ["whereas this is co-con shower", "Whisper small"], ["whereas this is cohawk shout", "YouTube captions"], ["None of these", "", 1]],
+        why: 'The screen says <strong>cohort-chowder</strong>. Two machines wrote nonsense that sounds close. The third wrote the name of a real AI company, and was the easiest to believe.' },
+      { t: "04:06", title: "Clip 3 of 4: the second favourite", ask: "At temperature 1, how often did Claude 3 Haiku say 47?",
+        o: [["about 30% of the time", "Whisper large-v3-turbo"], ["about 15% of the time", "Gemini and YouTube captions", 1], ["about 50 percent of the time", "Whisper small"]],
+        why: 'His data settles it: 31 of 200, or 15.5%. All three numbers are fluent; nothing in the sentence tells you which is right. The largest Whisper model we tried got it wrong.' },
+      { t: "09:47", title: "Clip 4 of 4: happy accidents", ask: "After penicillin and Post-it notes, what did he list?",
+        o: [["pacemakers, saccharin, rubber vulcanization, psychedelic rock", "Gemini"], ["space pacemakers, microwave, psychedelic rock", "YouTube captions"], ["pacemakers, microwave ovens, psychedelic rock", "", 1]],
+        why: 'His slide lists pacemakers and microwave ovens. Saccharin and vulcanized rubber really are famous accidental discoveries, so that version is <strong>true, and still made up</strong>: he never said it. The right line is our correction; no machine got it whole.' },
+    ];
+    let k = 0, score = 0;
+    const opts = $("#h-opts"), out = $("#h-out"), next = $("#h-next");
+    const render = () => {
+      const r = R[k];
+      $("#h-title").textContent = r.title;
+      $("#h-ask").innerHTML = `${r.ask} <a class="ts" href="?t=${r.t}">${r.t}</a>`;
+      enhanceTs($("#h-ask"));
+      opts.innerHTML = r.o.map(([t], i) => `<button type="button" class="hbtn" data-i="${i}">${esc(t)}</button>`).join("");
+      out.innerHTML = ""; next.hidden = true;
+    };
+    opts.addEventListener("click", (e) => {
+      const b = e.target.closest(".hbtn"); if (!b || b.disabled) return;
+      const r = R[k], i = +b.dataset.i, ok = !!r.o[i][2];
+      score += ok;
+      $$(".hbtn", opts).forEach((x, j) => {
+        x.disabled = true;
+        const [, who, right] = r.o[j];
+        if (right) x.classList.add("right"); else if (j === i) x.classList.add("wrong");
+        const tag = [right ? "Right" : j === i ? "Your pick" : "", who].filter(Boolean).join(" · ");
+        if (tag) x.insertAdjacentHTML("beforeend", `<small>${tag}</small>`);
+      });
+      out.innerHTML = `<p><strong>${ok ? "Yes." : "Not that one."}</strong> ${r.why}</p>` + (k === R.length - 1 ? `<p>You got ${score} of ${R.length}.</p>` : "");
+      next.hidden = false; next.textContent = k === R.length - 1 ? "Play again" : "Next clip"; next.focus({ preventScroll: true });
+    });
+    next.addEventListener("click", () => { if (++k === R.length) { k = 0; score = 0; } render(); $(".hbtn", opts).focus({ preventScroll: true }); });
+    render();
+  }
+})();
+</script>
+</body>
+</html>

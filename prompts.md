@@ -1,5 +1,35 @@
 # Prompts
 
+## Backfill talks, 31 Dec 2026
+
+<!--
+cd ~/code/talks
+claude --model opus --effort high
+-->
+
+There are several talks in the "Videos from past talks" that I'd like to backfill.
+Using the same structure recent video stories.
+Pick the most impactful ones, prioritized. Create a queue.
+Set things up so this can run on plutonium (`ssh plutonium`) unattended since this machine - graphene - will be offline in half an hour or so.
+It should progress talk after talk, downloading, transcribing, writing the story, etc.
+By default, Claude Code is set up so it'll pause when it runs out of usage limit and continue afterwards. Leverage that.
+
+---
+
+How can I see the status of the task via my phone?
+
+---
+
+Check the status. Bring the material back to this machine and let me review it. Let me know what to review.
+
+---
+
+Merge the duplicate talks. I'm happy with the rest - there's no issue.
+Clean up unnecessary files, config, code, etc on plutonium as well as graphene (I won't need anything other than the final committed output).
+Commit (including prompts.md) and push. Make sure plutonium's ~/code/talks/ is synced.
+
+<!-- claude --resume 7cb21537-cfb6-4dcd-ae53-61825bb90fbf -->
+
 ## .gitignore .opus, 16 Oct 2026
 
 <!--

@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Count the roofs · Anand S on maps and dengue, PyCon Indonesia 2020</title>
+<meta name="description" content="To stop dengue you release more mosquitoes, and the hard part is knowing where people live. Anand S worked it out from rooftops, in a notebook that briefly put 12.8 billion people in Kampala.">
+<meta property="og:title" content="Count the roofs">
+<meta property="og:description" content="To stop dengue you release more mosquitoes, and the hard part is knowing where people live. Anand S worked it out from rooftops, in a notebook that briefly put 12.8 billion people in Kampala.">
+<meta property="og:image" content="https://talks.s-anand.net/2020-11-15-pycon-indonesia-geospatial-dengue/slides/10-roofs.webp">
+<meta property="og:url" content="https://talks.s-anand.net/2020-11-15-pycon-indonesia-geospatial-dengue/">
+<link rel="canonical" href="https://talks.s-anand.net/2020-11-15-pycon-indonesia-geospatial-dengue/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20rx='2'%20fill='%2317304a'/%3E%3Crect%20x='3'%20y='4'%20width='6'%20height='4'%20fill='%23e0633a'/%3E%3Crect%20x='8'%20y='10'%20width='5'%20height='3'%20fill='%23ffd569'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=DM+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script>
+  (() => {
+    let t = null;
+    try { t = localStorage.getItem("pycon-id-2020-theme"); } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+/* Design note: a mosquito net over a city at dusk. The net is the grid, the rust-red shapes are roofs, the lamp yellow is people. Each section says how far the view has zoomed in. */
+:root {
+  --paper: #eff3f7; --paper2: #dfe7ee; --card: #fafcfe; --ink: #142433; --ink2: #2f4354; --muted: #50616f; --line: #bccad6; --accent: #a83417; --accent-soft: #f3d9cf; --good: #17603f; --good-soft: #cfe9dc; --red: #a83417; --red-soft: #f3d9cf; --cool: #1f5c86; --cool-soft: #d3e4f0; --hot: #d9531e;
+  --night: #17304a; --night2: #0f2236; --night3: #2f5375; --on-night: #eef4f9; --on-night-muted: #bfd0de; --on-night-accent: #ffd569; --on-night-red: #ffb394;
+  --roof: #e0633a; --roof2: #f0a07c; --lamp: #ffd569;
+  --font-display: "Bricolage Grotesque", "Arial Narrow", sans-serif; --font-body: "STIX Two Text", Georgia, serif; --font-ui: "Bricolage Grotesque", system-ui, sans-serif; --font-mono: "DM Mono", ui-monospace, monospace; --font-label: var(--font-ui);
+  --measure: 39rem; --pad: clamp(1rem, 4vw, 2.5rem); --dock-w: 390px;
+  --shadow: 0 1px 2px rgba(15, 34, 54, .12), 0 8px 22px rgba(15, 34, 54, .16); --ease: cubic-bezier(.2, .7, .2, 1); color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #0e1a25; --paper2: #182838; --card: #152433; --ink: #ecf2f7; --ink2: #cbd7e1; --muted: #a1b2c0; --line: #314558; --accent: #ff9d78; --accent-soft: #4c2a1f; --good: #8adcb0; --good-soft: #17392a; --red: #ff9d78; --red-soft: #4c2a1f; --cool: #8cc6ec; --cool-soft: #1c3a50; --hot: #ff8a5c; --night: #1a3650; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #0e1a25; --paper2: #182838; --card: #152433; --ink: #ecf2f7; --ink2: #cbd7e1; --muted: #a1b2c0; --line: #314558; --accent: #ff9d78; --accent-soft: #4c2a1f; --good: #8adcb0; --good-soft: #17392a; --red: #ff9d78; --red-soft: #4c2a1f; --cool: #8cc6ec; --cool-soft: #1c3a50; --hot: #ff8a5c; --night: #1a3650; color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+body { margin: 0; font-family: var(--font-body); font-size: 19px; line-height: 1.7; color: var(--ink); background: var(--paper); overflow-x: hidden; font-optical-sizing: auto; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cool); outline-offset: 2px; border-radius: 3px; }
+strong { font-weight: 600; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; line-height: 1.06; margin: 0; letter-spacing: -.005em; text-wrap: balance; }
+p { text-wrap: pretty; }
+code, .mono { font-family: var(--font-mono); font-size: .86em; }
+p code, li code { background: var(--accent-soft); color: var(--ink); padding: .05em .3em; border-radius: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: var(--paper); padding: .5rem 1rem; z-index: 2000; }
+.skip:focus { left: .5rem; top: .5rem; }
+kbd { font-family: var(--font-mono); font-size: .8em; border: 1px solid var(--line); border-radius: 4px; padding: 0 .3em; background: var(--card); }
+
+/* ---------- masthead ---------- */
+.progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--hot); box-shadow: 0 0 8px var(--hot); z-index: 1500; }
+.mast { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem var(--pad); font: 600 .8rem var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.mast a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: .55rem; }
+.mast .right { display: flex; align-items: center; gap: .8rem; }
+.theme-btn { appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); width: 2.3rem; height: 2.3rem; border-radius: 50%; cursor: pointer; display: inline-grid; place-items: center; font-size: 1rem; }
+.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- hero ---------- */
+.hero { max-width: 1320px; margin: 0 auto; padding: clamp(1.6rem, 4vw, 3.6rem) var(--pad) 2.6rem; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.kicker { font: .72rem var(--font-label); letter-spacing: .06em; color: var(--accent); margin-bottom: 1.1rem; display: flex; flex-wrap: wrap; gap: .4rem .9rem; align-items: center; text-transform: uppercase; }
+.kicker span + span::before { content: "■"; margin-right: .9rem; color: var(--line); font-size: .6rem; }
+.hero h1 { font-size: clamp(3rem, 8vw, 6.6rem); line-height: .95; letter-spacing: -.02em; }
+.dek { font-size: clamp(1.12rem, 1.8vw, 1.36rem); line-height: 1.5; color: var(--ink2); margin: 1.5rem 0 1.3rem; max-width: 38rem; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: 0 0 1.4rem; font: .92rem/1.45 var(--font-ui); max-width: 40rem; }
+.facts dt { color: var(--muted); letter-spacing: 0; font-size: .74rem; padding-top: .15rem; }
+.facts dd { margin: 0; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.2rem; }
+.btn { display: inline-flex; align-items: center; gap: .5rem; font: 600 .95rem var(--font-ui); padding: .62rem 1.05rem; border-radius: 4px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); text-decoration: none; cursor: pointer; min-height: 44px; }
+.btn.solid { background: var(--ink); color: var(--paper); }
+.btn:hover { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
+.btn.solid:hover { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.audio { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; font: .86rem var(--font-ui); color: var(--muted); }
+.audio audio { height: 38px; flex: 1 1 260px; max-width: 440px; }
+.comic { margin: 0; position: relative; }
+.comic a { display: block; background: #fffdf7; padding: 10px; border: 1px solid var(--line); box-shadow: var(--shadow), 0 0 0 1px rgba(255, 255, 255, .0); transform: rotate(.7deg); transition: transform .4s var(--ease), box-shadow .4s; cursor: zoom-in; }
+.comic a:hover, .comic a:focus-visible { transform: rotate(0) scale(1.01); box-shadow: var(--shadow), 0 0 40px rgba(255, 255, 255, .35); }
+.comic img { width: 100%; aspect-ratio: 1055 / 1491; }
+.comic figcaption { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .9rem; }
+/* ---------- reading room: story + video dock ---------- */
+.room { display: grid; grid-template-columns: minmax(0, 1fr) var(--dock-w); gap: 0 clamp(1rem, 3vw, 2.5rem); padding: 0 var(--pad); max-width: 1500px; margin: 0 auto; border-top: 1px solid var(--line); }
+body.watch .room { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.story { min-width: 0; padding-bottom: 4rem; }
+.dock { position: sticky; top: .8rem; align-self: start; margin-top: 2rem; max-height: calc(100vh - 1.6rem); display: flex; flex-direction: column; gap: .6rem; background: var(--night); color: var(--on-night); border-radius: 6px; padding: .75rem; box-shadow: var(--shadow); z-index: 300; border: 1px solid rgba(255, 255, 255, .18); }
+.dock a { color: var(--on-night-accent); }
+.dock-head { display: flex; justify-content: space-between; gap: .5rem; font: .66rem var(--font-label); letter-spacing: .04em; text-transform: uppercase; color: var(--on-night-muted); flex: none; }
+.dock-head b { color: var(--on-night-accent); font-weight: 400; }
+.vwrap { position: relative; flex: none; background: #000; aspect-ratio: 16 / 9; border-radius: 3px; overflow: hidden; }
+.vwrap iframe, .vwrap > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vwrap .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .6; }
+.vwrap .nojs { display: grid; place-items: center; color: #fff; font: 600 1rem var(--font-ui); text-align: center; padding: 1rem; z-index: 1; }
+.now { font: 500 .93rem/1.35 var(--font-ui); min-height: 2.6em; flex: none; }
+.now .t { font-family: var(--font-mono); color: var(--on-night-accent); margin-right: .45rem; }
+.now .in-story { display: block; font-size: .84rem; color: var(--on-night-muted); margin-top: .15rem; }
+.resume { display: none; flex: none; }
+.resume.show { display: block; }
+.resume button { width: 100%; font: 700 1rem var(--font-ui); background: var(--on-night-accent); color: #14171a; border: 0; border-radius: 4px; padding: .55rem 1rem; cursor: pointer; }
+.resume button:hover { background: #fff; }
+.dock-ctrls { display: flex; flex-wrap: wrap; gap: .4rem; flex: none; }
+.dbtn { appearance: none; border: 1px solid #3a4248; background: var(--night2); color: var(--on-night); border-radius: 4px; padding: .42rem .65rem; font: 600 .88rem var(--font-ui); cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; min-height: 36px; }
+.dock a.dbtn { color: var(--on-night); }
+.dbtn:hover, .dock a.dbtn:hover { background: var(--night3); color: #fff; }
+.dbtn.mode { background: var(--on-night-accent); color: #14171a; border-color: var(--on-night-accent); }
+.dbtn.mode:hover { background: #fff; color: #14171a; }
+.chapters { overflow-y: auto; min-height: 0; flex: 1 1 auto; scrollbar-width: thin; }
+.chapters summary { font: .64rem var(--font-label); text-transform: uppercase; color: var(--on-night-muted); cursor: pointer; padding: .2rem 0; }
+.chapters ol { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 1px; }
+body.watch .chapters ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .6rem; }
+.chapters li a { display: flex; gap: .55rem; align-items: baseline; padding: .28rem .45rem; border-radius: 3px; text-decoration: none; font: 500 .9rem/1.25 var(--font-ui); }
+.dock .chapters li a { color: var(--on-night); }
+.chapters li a .ct { font: .74rem var(--font-mono); color: var(--on-night-accent); flex: 0 0 auto; }
+.chapters li a:hover { background: var(--night2); }
+.dock .chapters li a.is-now { background: var(--on-night-accent); color: #14171a; }
+.chapters li a.is-now .ct { color: #14171a; }
+.chapters li a.in-view { box-shadow: inset 3px 0 0 var(--on-night-red); }
+.dock .dock-min { display: none; }
+body.watch .story { font-size: 17px; }
+body.watch .story .chap { opacity: .62; transition: opacity .3s; }
+body.watch .story .chap.is-now, body.watch .story .chap:hover, body.watch .story .chap:focus-within { opacity: 1; }
+
+/* ---------- story typography ---------- */
+.chap { position: relative; padding: 3.2rem 0 1rem; scroll-margin-top: 1rem; }
+.chap > * { max-width: var(--measure); margin-left: auto; margin-right: auto; }
+.chap > .wide { max-width: 54rem; }
+.chap > .band { max-width: none; }
+.chap p { margin: 0 auto 1.15rem; }
+.act { font: .7rem var(--font-label); text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: .7rem; margin-bottom: .9rem; }
+.act::after { content: ""; flex: 1; border-top: 1px dashed var(--line); }
+.act a.ts { font-size: .72rem; }
+.chap h2 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); margin-bottom: 1.3rem; }
+.chap h2 em { color: var(--accent); font-style: normal; }
+.lede { font-size: 1.14em; line-height: 1.58; }
+.lede::first-letter { font-family: var(--font-display); float: left; font-size: 4.2em; line-height: .8; margin: .06em .1em 0 0; color: var(--accent); }
+
+/* timestamp chips */
+a.ts { display: inline-flex; align-items: center; gap: .18rem; font: 600 .74rem/1 var(--font-mono); color: var(--ink); background: var(--accent-soft); border: 1px solid transparent; padding: .24rem .42rem .22rem .3rem; border-radius: 3px; text-decoration: none; vertical-align: .12em; white-space: nowrap; }
+a.ts:hover { border-color: var(--accent); }
+a.ts .bi { font-size: .9em; color: var(--accent); }
+a.ts.flash { animation: flash 1.4s var(--ease); }
+@keyframes flash { 0%, 40% { background: var(--hot); color: #14171a; box-shadow: 0 0 16px var(--hot); } 100% { background: var(--accent-soft); } }
+
+/* quotes: spoken words in the recording */
+.said { margin: 2rem auto; padding: .2rem 0 .2rem 1.3rem; border-left: 4px solid var(--hot); }
+.said p { font-family: var(--font-display); font-size: clamp(1.4rem, 2.5vw, 1.8rem); line-height: 1.24; margin: 0 0 .55rem; }
+.said cite { display: block; font: normal .84rem var(--font-ui); color: var(--muted); }
+.said cite a.ts { margin-left: .3rem; }
+.said.red { border-color: var(--red); }
+
+/* breakout bands (full-bleed across the story column only) */
+.band { width: 100vw; margin-left: calc(50% - 50vw); padding: clamp(2.2rem, 5vw, 3.8rem) var(--pad); margin-top: 2.2rem; margin-bottom: 2.4rem; }
+@media (min-width: 1000px) { .room .band { width: calc(100% + 2 * var(--pad)); margin-left: calc(-1 * var(--pad)); } }
+.band > .inner { max-width: 1100px; margin: 0 auto; }
+.band.night { background: var(--night); color: var(--on-night); background-image: radial-gradient(ellipse at 80% 0%, rgba(255, 255, 255, .12), transparent 60%); }
+.band.night a { color: var(--on-night-accent); }
+.band.night strong { color: #fff; }
+.band.night .cap, .band.night figcaption, .band.night .muted { color: var(--on-night-muted); }
+.band.night .band-label { color: var(--on-night-accent); }
+.band.night a.ts { background: rgba(255, 255, 255, .16); color: var(--on-night); }
+.band.night a.ts .bi { color: var(--on-night-accent); }
+.band.paper2 { background: var(--paper2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.band.paper2 .band-label { color: var(--accent); }
+.band-label { font: .7rem var(--font-label); text-transform: uppercase; margin-bottom: .8rem; display: flex; gap: .5rem; align-items: center; }
+.band h3 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: .8rem; }
+.band .big { font-family: var(--font-display); font-size: clamp(1.9rem, 4.2vw, 3.2rem); line-height: 1.1; margin: 0 0 1rem; max-width: 52rem; }
+.cap { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .7rem; }
+figure { margin: 2rem auto; }
+figure img { width: 100%; border-radius: 3px; }
+figcaption { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .65rem; }
+figcaption b { color: var(--ink); }
+.band.night figcaption b { color: var(--on-night); }
+a[data-lightbox] { display: block; cursor: zoom-in; }
+.frame { position: relative; }
+.frame .stamp { position: absolute; left: .6rem; top: .6rem; font: .62rem var(--font-label); background: rgba(10, 12, 15, .82); color: var(--on-night-accent); padding: .25rem .45rem; border-radius: 2px; pointer-events: none; }
+
+/* notes */
+.note { margin: 2rem auto; padding: 1rem 1.2rem; border: 1px solid var(--line); border-left: 4px solid var(--cool); background: var(--card); font-size: .95rem; line-height: 1.55; border-radius: 0 4px 4px 0; }
+.note b.h { display: block; font: .66rem var(--font-label); text-transform: uppercase; color: var(--cool); margin-bottom: .3rem; }
+.note.warn { border-left-color: var(--red); }
+.note.warn b.h { color: var(--red); }
+.note p:last-child { margin-bottom: 0; }
+.tip { border-bottom: 1px dotted var(--accent); cursor: help; position: relative; }
+.tip::after { content: attr(data-tip); position: absolute; left: 50%; bottom: 135%; transform: translateX(-50%); width: min(260px, 70vw); padding: .55rem .7rem; background: var(--night); color: var(--on-night); font: 400 .8rem/1.45 var(--font-ui); border-radius: 3px; display: none; pointer-events: none; z-index: 50; text-transform: none; letter-spacing: 0; }
+.tip:hover::after, .tip:focus::after { display: block; }
+.cite { font: 600 .64rem/1 var(--font-mono); color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: .14rem .3rem; text-decoration: none; vertical-align: .25em; margin-left: .12rem; }
+.cite:hover { background: var(--accent); color: var(--paper); }
+
+/* takeaways */
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.card { background: var(--night2); border: 1px solid rgba(255,255,255,.08); border-radius: 6px; padding: 1.1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .5rem; }
+.card .n { font: .7rem var(--font-label); color: var(--on-night-accent); }
+.card h4 { font-size: 1.35rem; color: var(--on-night); }
+.card p { margin: 0; font: .92rem/1.5 var(--font-ui); color: var(--on-night-muted); }
+
+/* evidence ledger */
+.ledger-wrap { overflow-x: auto; }
+.ledger { width: 100%; border-collapse: collapse; font: .86rem/1.45 var(--font-ui); }
+.ledger th, .ledger td { text-align: left; vertical-align: top; padding: .55rem .6rem; border-bottom: 1px solid var(--line); }
+.ledger th { font: .64rem var(--font-label); text-transform: uppercase; color: var(--muted); }
+.st { display: inline-block; font: 600 .72rem var(--font-ui); padding: .12rem .45rem; border-radius: 999px; white-space: nowrap; }
+.st.ok { background: var(--good-soft); color: var(--good); }
+.st.ctx { background: var(--accent-soft); color: var(--ink); }
+.st.ours { background: var(--cool-soft); color: var(--cool); }
+
+/* footer */
+footer.site { max-width: 1100px; margin: 0 auto; padding: 2.5rem var(--pad) 6rem; font: .88rem/1.6 var(--font-ui); color: var(--ink2); display: grid; gap: .8rem; border-top: 1px solid var(--line); }
+footer.site .muted { color: var(--muted); }
+
+/* ---------- jump nav ---------- */
+.jump { position: fixed; left: 1rem; bottom: 1rem; z-index: 500; display: flex; align-items: center; gap: .2rem; background: var(--night); color: var(--on-night); border-radius: 999px; padding: .25rem; box-shadow: var(--shadow); border: 1px solid rgba(255, 255, 255, .25); transition: opacity .3s, transform .3s; }
+.jump.on-hero { opacity: 0; pointer-events: none; transform: translateY(1rem); }
+.jump button { background: none; border: 0; color: inherit; font: 600 .9rem var(--font-ui); cursor: pointer; padding: .5rem .75rem; border-radius: 999px; display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; }
+.jump button:hover:not(:disabled) { background: var(--night3); }
+.jump button:disabled { opacity: .35; cursor: default; }
+.jump-cur span { max-width: 15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jump-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .35); z-index: 480; display: none; }
+.jump-backdrop.open { display: block; }
+.jump-menu { position: fixed; left: 1rem; bottom: 4.4rem; width: min(46rem, calc(100vw - 1.4rem)); max-height: 70vh; overflow-y: auto; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 1rem; z-index: 490; display: none; }
+.jump-menu.open { display: block; }
+.jm-group { font: .64rem var(--font-label); text-transform: uppercase; color: var(--accent); margin: .6rem 0 .35rem; }
+.jm-group:first-child { margin-top: 0; }
+.jump-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.jump-grid a { display: block; padding: .45rem .6rem; border-radius: 4px; text-decoration: none; color: var(--ink); font: 600 .9rem/1.25 var(--font-ui); border: 1px solid transparent; }
+.jump-grid a small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; margin-top: .1rem; }
+.jump-grid a:hover { border-color: var(--line); background: var(--paper); }
+.jump-grid a.is-cur { background: var(--accent-soft); border-color: var(--accent); }
+
+/* ---------- dialogs ---------- */
+dialog { border: 0; padding: 0; }
+dialog::backdrop { background: rgba(5, 6, 8, .72); }
+.pop { width: min(48rem, calc(100vw - 1.4rem)); max-height: calc(100vh - 2rem); background: var(--paper); color: var(--ink); border-radius: 8px; box-shadow: var(--shadow); }
+.pop[open] { display: flex; flex-direction: column; }
+.pop-head { display: flex; justify-content: space-between; align-items: center; padding: .8rem 1.2rem; border-bottom: 1px solid var(--line); }
+.pop-head h3 { font-size: 1.5rem; }
+.pop-head button { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 4px; padding: .4rem .75rem; font: 600 .9rem var(--font-ui); cursor: pointer; min-height: 40px; }
+.pop-search { display: none; align-items: center; gap: .6rem; padding: .6rem 1.2rem; border-bottom: 1px solid var(--line); font: .9rem var(--font-ui); }
+.pop-search.on { display: flex; }
+.pop-search input { flex: 1; min-width: 0; font: 1rem var(--font-ui); padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: var(--ink); }
+.pop-body { overflow-y: auto; padding: 1rem 1.4rem 1.6rem; font-size: 1.02rem; line-height: 1.65; }
+.pop-body p { margin: 0 0 .9rem; }
+.pop-body ul, .pop-body ol { margin: 0 0 .9rem 1.4rem; padding: 0; }
+.pop-body li { margin-bottom: .3rem; }
+.pop-body blockquote { margin: 0 0 .9rem; padding-left: .9rem; border-left: 3px solid var(--line); }
+.pop-body h1, .pop-body h2, .pop-body h3 { font-size: 1.4rem; margin: 1rem 0 .5rem; }
+.pop-body pre { background: var(--night); color: #f6f7f5; padding: .8rem; border-radius: 4px; overflow-x: auto; font: .82rem/1.55 var(--font-mono); }
+.pop-body pre code { background: none; color: inherit; padding: 0; }
+.pop-body .intro { font: italic .95rem/1.5 var(--font-ui); color: var(--muted); }
+.pop-body .hide { display: none; }
+.pop-body mark { background: var(--accent-soft); color: inherit; outline: 1px solid var(--accent); }
+.lightbox { background: #14171a; color: #fff; width: min(96vw, 1400px); max-height: 96vh; border-radius: 6px; }
+.lightbox[open] { display: flex; flex-direction: column; }
+.lightbox img { max-height: calc(96vh - 4.5rem); width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; cursor: zoom-out; }
+.lb-bar { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: .6rem 1rem; font: .9rem/1.4 var(--font-ui); flex-wrap: wrap; }
+.lb-act { display: flex; gap: .8rem; align-items: center; }
+.lb-bar a { color: #ffe04a; white-space: nowrap; }
+.lb-bar button { background: transparent; color: #fff; border: 1px solid #8b979d; border-radius: 4px; padding: .35rem .75rem; cursor: pointer; font: 600 .95rem var(--font-ui); min-height: 40px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1200px) { :root { --dock-w: 330px; } .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 999px) {
+  .hero { grid-template-columns: 1fr; }
+  .comic { max-width: 560px; width: 100%; margin: 0 auto; }
+  .room { display: block; }
+  .dock { position: fixed; right: .7rem; bottom: 4.4rem; top: auto; margin: 0; width: min(52vw, 280px); max-height: none; padding: .45rem; gap: .4rem; }
+  .dock .dock-head, .dock .now, .dock .chapters, .dock .dock-ctrls .wide-only { display: none; }
+  .dock .dbtn { padding: .35rem .5rem; font-size: .84rem; flex: 1 1 auto; justify-content: center; }
+  .dock .dock-min { display: inline-flex; }
+  body.dock-collapsed:not(.watch) .dock .vwrap { height: 0; aspect-ratio: auto; visibility: hidden; }
+  body.dock-collapsed:not(.watch) .dock { width: auto; }
+  body.dock-collapsed:not(.watch) .dock .resume { display: none; }
+  body.watch .dock { left: 0; right: 0; top: 0; bottom: auto; width: auto; border-radius: 0 0 6px 6px; padding: .5rem .6rem .6rem; }
+  body.watch .dock .now { display: block; font-size: .88rem; min-height: 0; }
+  body.watch .dock .now .in-story { display: none; }
+  body.watch .dock .dock-min { display: none; }
+  body.watch { padding-top: var(--dock-h, 0px); }
+  body.watch .chap { scroll-margin-top: calc(var(--dock-h, 0px) + .5rem); }
+  body.watch .story .chap { opacity: .92; }
+  .jump { left: .7rem; bottom: .7rem; }
+  .jump-menu { left: .7rem; }
+}
+@media (max-width: 720px) {
+  body { font-size: 18px; }
+  .cards { grid-template-columns: 1fr; }
+  .jump-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jump-cur span { max-width: 8rem; }
+  .mast .right > span { display: none; }
+  .said { padding-left: 1rem; }
+  .ledger thead { display: none; }
+  .ledger tr { display: block; border-bottom: 1px solid var(--line); padding: .4rem 0; }
+  .ledger td { display: block; border: 0; padding: .15rem 0; }
+}
+/* ---------- this story: a mosquito net over a city at dusk ---------- */
+h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.015em; font-stretch: 88%; }
+.nb { white-space: nowrap; }
+.mast { font: 600 .98rem var(--font-ui); letter-spacing: 0; text-transform: none; border-bottom: 0; background: var(--night2); color: var(--on-night-muted); }
+.mast a { color: var(--on-night); }
+.theme-btn { background: transparent; color: var(--on-night); border-color: var(--night3); } .theme-btn:hover { color: #fff; border-color: #fff; }
+.dusk { position: relative; background: linear-gradient(var(--night2), var(--night) 55%, #3b3f5c); color: var(--on-night); overflow: hidden; }
+.dusk::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.075) 0 1px, transparent 1px 26px), repeating-linear-gradient(90deg, rgba(255,255,255,.075) 0 1px, transparent 1px 26px); }
+.skyroofs { position: absolute; left: 0; bottom: 0; width: 100%; height: 250px; opacity: .85; }
+.r0, .r1 { fill: var(--roof); } .r2 { fill: var(--roof2); }
+.hero { position: relative; z-index: 1; grid-template-columns: minmax(0, 1.65fr) minmax(0, .72fr); padding-top: clamp(1.4rem, 3.5vw, 3.2rem); padding-bottom: 6rem; }
+.hero h1 { font-size: clamp(4rem, 11.4vw, 10.6rem); line-height: .9; font-weight: 800; font-stretch: 75%; letter-spacing: -.008em; color: #fff; }
+.hero a { color: var(--on-night-accent); }
+.dek { color: var(--on-night); font-size: clamp(1.25rem, 1.8vw, 1.5rem); line-height: 1.45; margin-top: 2rem; max-width: 40rem; } .dek strong { color: var(--lamp); font-weight: 600; }
+.facts { font-size: 1.02rem; } .facts dt { color: var(--on-night-muted); font-size: 1.02rem; padding-top: 0; }
+.btn { border-color: #9fb6c9; border-radius: 999px; padding: .62rem 1.2rem; } .hero a.btn { color: var(--on-night); background: var(--night2); }
+.hero a.btn.solid { background: var(--lamp); color: #14202c; border-color: var(--lamp); }
+.btn:hover, .hero a.btn:hover, .hero a.btn.solid:hover { background: #fff; border-color: #fff; color: #14202c; }
+.audio { color: var(--on-night-muted); font-size: .98rem; }
+.comic a { transform: none; padding: 0; background: #fff; border: 0; overflow: hidden; border-radius: 4px; }
+.comic a:hover, .comic a:focus-visible { transform: none; box-shadow: 0 0 0 4px var(--lamp); }
+.comic img { aspect-ratio: 1530 / 2720; }
+.comic figcaption { color: var(--on-night); font-size: .95rem; background: var(--night2); padding: .6rem .75rem; border-radius: 4px; }
+.room { border-top: 0; }
+.dock-head, .chapters summary, .jm-group { font: 600 .95rem var(--font-ui); text-transform: none; letter-spacing: 0; } .dock-head b { font-weight: 600; }
+.act { font: 600 1rem var(--font-ui); text-transform: none; color: var(--muted); gap: .9rem; } .act::after { content: none; }
+.zoom { display: inline-flex; align-items: center; gap: .6rem; }
+.zoom::before { content: ""; height: .6rem; border: 2px solid var(--accent); border-top: 0; width: var(--z); }
+.z1 { --z: 8.5rem; } .z2 { --z: 6rem; } .z3 { --z: 3.8rem; } .zc { --z: 5rem; } .z4 { --z: 1.9rem; } .z5 { --z: .75rem; }
+.chap h2 { font-size: clamp(2.6rem, 5.4vw, 4.3rem); line-height: .94; font-weight: 800; font-stretch: 78%; letter-spacing: -.012em; }
+.chap h3.sub { font-size: clamp(1.5rem, 2.4vw, 1.9rem); margin-top: 2.6rem; margin-bottom: .8rem; }
+.lede { font-size: 1.2em; line-height: 1.5; } .lede::first-letter { float: none; font: inherit; margin: 0; color: inherit; }
+.next { padding-left: 1.2rem; } .next li { margin-bottom: .8rem; }
+.said { border-left: 0; padding: 0; margin: 2.2rem auto; }
+.said p { font-family: var(--font-body); font-style: italic; font-weight: 500; font-size: clamp(1.4rem, 2.5vw, 1.8rem); line-height: 1.32; }
+.said p::before { content: "“"; margin-left: -.42em; } .said p::after { content: "”"; }
+.said.big-q p { font-family: var(--font-display); font-style: normal; font-weight: 800; font-stretch: 80%; font-size: clamp(2.1rem, 4.6vw, 3.4rem); line-height: 1.02; letter-spacing: -.02em; color: var(--accent); }
+.said cite { font-size: 1rem; }
+.cite { font: 600 .84rem/1 var(--font-ui); padding: .2rem .4rem; vertical-align: .08em; }
+.note { border-left-width: 1px; border-radius: 4px; } .note b.h { font: 700 1rem var(--font-ui); text-transform: none; }
+figure img { border-radius: 3px; } figcaption, .cap { font-size: .98rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin: 2rem auto; } .pair figure { margin: 0; } .pair img { background: #fff; }
+.code { background: var(--night2); color: #eaf1f7; padding: .9rem 1.1rem; border-radius: 4px; overflow-x: auto; font: .88rem/1.6 var(--font-mono); margin: 1.6rem auto .5rem; } .code code { background: none; color: inherit; font-size: 1em; }
+.code + .cap { margin-top: 0; }
+
+/* labs */
+.band.night { background-image: none; }
+.band.night.net { background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 26px), repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 26px); }
+.band.night h3, .band.night h4 { color: #fff; }
+.lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(1.2rem, 3vw, 2.4rem); align-items: center; }
+.lab-say { font-size: 1.08em; line-height: 1.5; min-height: 6em; }
+#lab2 .lab-say { min-height: 3.2em; }
+.lab-btns { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem; }
+.lbtn { font: 600 1rem var(--font-ui); min-height: 44px; padding: .5rem 1.1rem; border-radius: 999px; border: 1.5px solid #9fb6c9; background: var(--night2); color: var(--on-night); cursor: pointer; }
+.lbtn:hover:not(:disabled) { background: var(--night3); color: #fff; }
+.lbtn.go:not(:disabled), .lbtn[aria-pressed="true"] { background: var(--lamp); border-color: var(--lamp); color: #14202c; }
+.lbtn.go:hover:not(:disabled) { background: #fff; color: #14202c; }
+.lbtn:disabled { opacity: 1; color: #a9bccb; border-style: dashed; cursor: default; }
+.band.night :focus-visible { outline-color: #fff; }
+.tile { position: relative; aspect-ratio: 1; width: 100%; max-width: 560px; margin: 0 auto; background: #274661; border: 2px solid rgba(255,255,255,.75); overflow: hidden; }
+.roofs, .cells, .heat { position: absolute; inset: 0; } .roofs svg { width: 100%; height: 100%; display: block; }
+.roofs .wet { fill: #1d5a55; } .roofs .road { fill: none; stroke: #6d8296; stroke-width: 9; }
+.cells, .heat { display: grid; grid-template: repeat(10, 1fr) / repeat(10, 1fr); }
+#l1-roofs { opacity: 0; transition: opacity .7s var(--ease); } #l1-tile.shown #l1-roofs { opacity: 1; }
+.cells button { appearance: none; background: none; border: 0; padding: 0; margin: 0; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.28); cursor: pointer; position: relative; border-radius: 0; }
+.cells button:hover { background: rgba(255,255,255,.18); }
+.cells button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; z-index: 2; }
+.cells button[aria-pressed="true"]::after { content: ""; position: absolute; inset: 16%; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 0 3px #14202c, 0 0 14px 4px rgba(255, 213, 105, .7); }
+.heat i { background: rgba(255, 213, 105, calc(var(--o) * .85)); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.18); transition: background .25s; }
+.heat i.top { box-shadow: inset 0 0 0 3px #fff; }
+.slide { display: flex; justify-content: space-between; font: 600 1rem var(--font-ui); margin-top: 1rem; }
+#l3-w { outline-offset: -2px; width: 100%; height: 44px; accent-color: var(--lamp); margin: 0; cursor: pointer; }
+.split-now { font: 500 1.05rem var(--font-ui); margin-bottom: .6rem !important; } .split-now b { color: var(--lamp); }
+.picks { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1.4rem 0; }
+.picks button { font: 700 clamp(1.5rem, 3.2vw, 2.3rem)/1 var(--font-display); font-stretch: 85%; font-variant-numeric: tabular-nums; padding: .75rem 1.1rem; min-height: 56px; border-radius: 6px; border: 2px solid #9fb6c9; background: var(--night2); color: #fff; cursor: pointer; }
+.picks button:hover { background: var(--night3); }
+.picks button[aria-pressed="true"] { border-color: var(--on-night-red); box-shadow: inset 0 0 0 2px var(--on-night-red); }
+.picks.right button[aria-pressed="true"] { background: var(--lamp); border-color: var(--lamp); color: #14202c; box-shadow: none; }
+.why { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(1.2rem, 3vw, 2.4rem); margin-top: 1.6rem; align-items: start; } .why[hidden] { display: none; }
+.why h4 { font-size: 1.5rem; margin-bottom: .7rem; }
+.tot { font: 500 1.2rem var(--font-ui); margin: 0 !important; } .tot b { font: 800 clamp(2.4rem, 5vw, 3.6rem)/1 var(--font-display); font-stretch: 80%; color: var(--lamp); margin-right: .3rem; }
+.sq200 { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; } .sq200 i { aspect-ratio: 1; background: rgba(255, 213, 105, var(--o)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); transition: background .4s; }
+.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.4rem; } .card { background: var(--night2); border: 0; } .card h4 { font-size: 1.45rem; } .card p { font-size: 1.05rem; color: var(--on-night); }
+@media (max-width: 1240px) { .lab, .why { grid-template-columns: 1fr; } .lab-say { min-height: 0; } }
+@media (min-width: 1000px) { body.watch .lab, body.watch .why, body.watch .pair { grid-template-columns: 1fr; } }
+@media (max-width: 999px) { .hero { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .cards, .pair { grid-template-columns: 1fr; } .hero { padding-bottom: 9rem; } .skyroofs { height: 130px; } .lab-say { min-height: 5.5em; } }
+body.watch .story .chap { opacity: .9; }
+.sq200 + .cap { padding-top: .7rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<div class="progress" id="progress"></div>
+<header class="mast">
+  <a href="../">S Anand · Talks</a>
+  <span class="right"><span>PyCon Indonesia 2020 · online</span><button class="theme-btn" id="theme-btn" type="button" aria-label="Switch between light and dark theme"><i class="bi bi-circle-half" aria-hidden="true"></i></button></span>
+</header>
+
+<div class="dusk">
+<svg class="skyroofs" viewBox="0 380 2000 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect class="r1" x="11.8" y="415.1" width="11.1" height="8.9"/><rect class="r1" x="40.4" y="416.8" width="15.7" height="10.2"/><rect class="r1" x="70.3" y="414.1" width="14.0" height="12.7"/><rect class="r1" x="14.7" y="457.2" width="13.4" height="10.8"/><rect class="r1" x="46.0" y="460.7" width="11.4" height="8.4"/><rect class="r1" x="108.7" y="413.9" width="13.8" height="12.8"/><rect class="r1" x="144.8" y="416.5" width="11.1" height="9.9"/><rect class="r1" x="175.0" y="412.4" width="14.4" height="10.3"/><rect class="r1" x="214.0" y="418.4" width="15.3" height="12.5"/><rect class="r1" x="240.1" y="416.3" width="16.6" height="11.7"/><rect class="r1" x="613.3" y="415.6" width="11.5" height="8.9"/><rect class="r1" x="641.6" y="411.1" width="12.9" height="9.4"/><rect class="r1" x="673.3" y="416.4" width="13.7" height="9.9"/><rect class="r1" x="608.7" y="460.2" width="11.8" height="11.2"/><rect class="r1" x="709.3" y="414.0" width="16.0" height="11.0"/><rect class="r1" x="739.6" y="412.3" width="11.9" height="8.6"/><rect class="r1" x="772.8" y="410.7" width="16.5" height="10.1"/><rect class="r1" x="809.0" y="412.1" width="11.9" height="11.5"/><rect class="r1" x="842.4" y="419.2" width="14.7" height="11.6"/><rect class="r1" x="874.3" y="413.2" width="15.7" height="9.2"/><rect class="r1" x="814.9" y="459.3" width="12.6" height="8.9"/><rect class="r1" x="841.1" y="458.4" width="14.3" height="9.0"/><rect class="r1" x="913.5" y="418.3" width="14.7" height="8.8"/><rect class="r1" x="944.4" y="419.0" width="14.3" height="9.8"/><rect class="r1" x="973.5" y="411.4" width="15.3" height="12.9"/><rect class="r1" x="911.6" y="461.2" width="16.0" height="9.0"/><rect class="r1" x="12.4" y="512.0" width="11.5" height="9.2"/><rect class="r1" x="43.0" y="517.0" width="13.0" height="12.6"/><rect class="r0" x="105.6" y="504.4" width="7.9" height="4.7"/><rect class="r0" x="104.7" y="519.8" width="8.6" height="7.0"/><rect class="r0" x="103.9" y="553.7" width="6.0" height="5.7"/><rect class="r0" x="104.4" y="584.2" width="8.1" height="6.8"/><rect class="r0" x="120.8" y="520.9" width="8.1" height="4.5"/><rect class="r0" x="119.4" y="536.2" width="7.3" height="4.5"/><rect class="r0" x="119.7" y="553.8" width="5.2" height="6.4"/><rect class="r0" x="120.8" y="584.4" width="6.6" height="5.9"/><rect class="r0" x="137.3" y="504.5" width="9.0" height="6.5"/><rect class="r0" x="137.5" y="519.4" width="5.5" height="6.8"/><rect class="r0" x="136.3" y="535.1" width="8.6" height="4.9"/><rect class="r0" x="137.2" y="552.8" width="8.0" height="4.9"/><rect class="r0" x="135.7" y="569.5" width="6.0" height="6.6"/><rect class="r0" x="152.6" y="505.0" width="8.8" height="6.6"/><rect class="r0" x="152.7" y="535.5" width="7.6" height="5.3"/><rect class="r0" x="151.3" y="553.4" width="5.5" height="5.6"/><rect class="r0" x="151.1" y="583.5" width="6.8" height="5.4"/><rect class="r0" x="168.1" y="504.8" width="5.2" height="4.1"/><rect class="r0" x="168.0" y="519.4" width="8.1" height="6.3"/><rect class="r0" x="167.6" y="553.5" width="6.4" height="5.4"/><rect class="r0" x="168.6" y="567.7" width="8.8" height="6.9"/><rect class="r0" x="169.2" y="583.9" width="8.6" height="6.6"/><rect class="r0" x="184.0" y="505.9" width="8.1" height="5.2"/><rect class="r0" x="183.4" y="521.1" width="6.1" height="6.2"/><rect class="r0" x="185.4" y="536.1" width="7.6" height="6.7"/><rect class="r0" x="185.9" y="553.7" width="5.7" height="4.7"/><rect class="r0" x="184.4" y="567.2" width="8.7" height="4.2"/><rect class="r0" x="204.6" y="504.3" width="7.3" height="4.5"/><rect class="r0" x="205.2" y="535.1" width="8.2" height="4.5"/><rect class="r0" x="205.7" y="552.8" width="5.0" height="6.7"/><rect class="r0" x="204.7" y="568.9" width="6.4" height="6.0"/><rect class="r0" x="204.5" y="585.5" width="7.7" height="5.6"/><rect class="r0" x="219.3" y="520.3" width="7.7" height="5.6"/><rect class="r0" x="219.8" y="536.6" width="8.4" height="5.8"/><rect class="r0" x="220.8" y="553.1" width="7.3" height="6.6"/><rect class="r0" x="220.8" y="568.8" width="8.2" height="5.5"/><rect class="r0" x="236.7" y="504.6" width="8.2" height="4.7"/><rect class="r0" x="236.3" y="521.1" width="8.3" height="6.2"/><rect class="r0" x="235.3" y="537.5" width="5.7" height="4.8"/><rect class="r0" x="235.2" y="552.2" width="6.5" height="4.6"/><rect class="r0" x="235.4" y="584.4" width="8.0" height="4.1"/><rect class="r0" x="251.3" y="504.7" width="6.9" height="6.8"/><rect class="r0" x="252.7" y="535.7" width="6.8" height="6.8"/><rect class="r0" x="253.8" y="553.8" width="5.9" height="4.5"/><rect class="r0" x="253.2" y="568.7" width="8.6" height="6.7"/><rect class="r0" x="269.8" y="503.6" width="6.5" height="4.1"/><rect class="r0" x="267.6" y="520.6" width="5.7" height="4.6"/><rect class="r0" x="269.3" y="536.4" width="7.0" height="5.9"/><rect class="r0" x="267.6" y="552.1" width="5.3" height="6.1"/><rect class="r0" x="268.9" y="568.6" width="8.0" height="5.5"/><rect class="r0" x="267.8" y="584.1" width="5.6" height="6.8"/><rect class="r0" x="285.2" y="505.7" width="5.1" height="5.0"/><rect class="r0" x="285.6" y="520.1" width="6.0" height="6.6"/><rect class="r0" x="284.2" y="535.7" width="5.2" height="4.5"/><rect class="r0" x="283.6" y="552.2" width="6.9" height="6.1"/><rect class="r0" x="283.9" y="568.4" width="6.5" height="6.6"/><rect class="r0" x="284.2" y="584.2" width="8.5" height="4.7"/><rect class="r1" x="310.6" y="516.1" width="11.8" height="12.2"/><rect class="r1" x="344.2" y="514.8" width="11.1" height="11.8"/><rect class="r1" x="375.2" y="516.6" width="11.4" height="12.3"/><rect class="r1" x="311.9" y="557.5" width="11.7" height="11.9"/><rect class="r1" x="709.6" y="516.3" width="11.5" height="10.1"/><rect class="r1" x="741.7" y="510.6" width="13.3" height="9.6"/><rect class="r1" x="773.5" y="512.8" width="12.0" height="10.0"/><rect class="r1" x="711.3" y="555.7" width="15.0" height="9.2"/><rect class="r1" x="813.2" y="519.1" width="15.8" height="10.4"/><rect class="r1" x="840.8" y="518.5" width="12.9" height="12.6"/><rect class="r1" x="908.8" y="519.1" width="16.5" height="9.4"/><rect class="r1" x="941.6" y="518.5" width="12.8" height="11.6"/><rect class="r1" x="976.2" y="510.7" width="11.2" height="9.6"/><rect class="r1" x="910.6" y="557.0" width="15.9" height="12.4"/><rect class="r0" x="4.8" y="605.9" width="6.5" height="5.7"/><rect class="r0" x="4.8" y="635.2" width="5.3" height="5.4"/><rect class="r0" x="19.8" y="619.3" width="5.1" height="6.4"/><rect class="r0" x="21.1" y="637.9" width="8.3" height="4.5"/><rect class="r0" x="36.5" y="605.0" width="5.2" height="5.9"/><rect class="r0" x="35.2" y="619.8" width="7.0" height="6.4"/><rect class="r0" x="36.1" y="637.0" width="5.7" height="6.6"/><rect class="r0" x="51.8" y="603.8" width="6.0" height="6.0"/><rect class="r0" x="51.1" y="621.1" width="5.5" height="4.1"/><rect class="r0" x="52.2" y="637.7" width="8.3" height="6.6"/><rect class="r0" x="67.4" y="604.0" width="5.1" height="5.7"/><rect class="r0" x="67.8" y="619.7" width="6.9" height="5.1"/><rect class="r0" x="67.5" y="635.0" width="8.0" height="6.0"/><rect class="r0" x="83.5" y="603.1" width="5.7" height="4.4"/><rect class="r0" x="83.1" y="620.7" width="5.3" height="5.4"/><rect class="r0" x="104.2" y="605.1" width="6.0" height="6.7"/><rect class="r0" x="103.7" y="620.2" width="6.5" height="6.0"/><rect class="r0" x="104.9" y="636.3" width="6.2" height="4.2"/><rect class="r0" x="120.0" y="621.3" width="5.4" height="7.0"/><rect class="r0" x="120.5" y="637.3" width="8.6" height="6.4"/><rect class="r0" x="136.5" y="604.7" width="5.5" height="6.5"/><rect class="r0" x="136.3" y="620.4" width="8.3" height="5.5"/><rect class="r0" x="136.5" y="635.1" width="7.5" height="5.3"/><rect class="r0" x="153.5" y="604.9" width="8.8" height="6.5"/><rect class="r0" x="154.0" y="619.2" width="8.5" height="6.1"/><rect class="r0" x="152.4" y="636.6" width="8.5" height="4.6"/><rect class="r0" x="169.8" y="621.9" width="5.9" height="4.9"/><rect class="r0" x="167.1" y="637.0" width="6.9" height="5.5"/><rect class="r0" x="185.3" y="603.5" width="7.3" height="4.1"/><rect class="r0" x="185.8" y="620.8" width="6.4" height="4.6"/><rect class="r0" x="205.9" y="603.2" width="7.6" height="4.7"/><rect class="r0" x="205.2" y="620.8" width="6.8" height="4.2"/><rect class="r0" x="204.8" y="637.0" width="6.1" height="6.0"/><rect class="r0" x="222.0" y="605.4" width="8.5" height="6.0"/><rect class="r0" x="220.1" y="620.4" width="6.3" height="6.0"/><rect class="r0" x="221.9" y="638.0" width="6.6" height="6.5"/><rect class="r0" x="237.0" y="605.9" width="6.9" height="6.7"/><rect class="r0" x="235.0" y="621.6" width="8.8" height="6.7"/><rect class="r0" x="236.2" y="636.7" width="8.9" height="6.3"/><rect class="r0" x="252.2" y="620.8" width="8.5" height="6.9"/><rect class="r0" x="251.7" y="637.4" width="5.4" height="6.2"/><rect class="r0" x="267.6" y="606.0" width="7.2" height="4.4"/><rect class="r0" x="267.8" y="636.8" width="5.9" height="4.3"/><rect class="r0" x="284.1" y="605.9" width="7.1" height="5.6"/><rect class="r0" x="284.2" y="621.9" width="5.0" height="5.8"/><rect class="r1" x="314.0" y="612.1" width="14.5" height="12.0"/><rect class="r1" x="345.6" y="616.5" width="13.2" height="8.4"/><rect class="r1" x="412.8" y="610.9" width="16.9" height="12.2"/><rect class="r1" x="441.3" y="613.2" width="15.9" height="11.9"/><rect class="r1" x="474.5" y="610.6" width="15.6" height="8.2"/><rect class="r1" x="713.8" y="614.8" width="13.0" height="11.1"/><rect class="r1" x="745.4" y="618.2" width="12.0" height="8.4"/><rect class="r2" x="818" y="620" width="62" height="58"/><rect class="r1" x="913.3" y="613.8" width="13.7" height="10.2"/><rect class="r1" x="939.8" y="613.2" width="15.4" height="8.4"/><rect class="r1" x="970.8" y="618.3" width="15.0" height="10.7"/><rect class="r1" x="1011.8" y="415.1" width="11.1" height="8.9"/><rect class="r1" x="1040.4" y="416.8" width="15.7" height="10.2"/><rect class="r1" x="1070.3" y="414.1" width="14.0" height="12.7"/><rect class="r1" x="1014.7" y="457.2" width="13.4" height="10.8"/><rect class="r1" x="1046.0" y="460.7" width="11.4" height="8.4"/><rect class="r1" x="1108.7" y="413.9" width="13.8" height="12.8"/><rect class="r1" x="1144.8" y="416.5" width="11.1" height="9.9"/><rect class="r1" x="1175.0" y="412.4" width="14.4" height="10.3"/><rect class="r1" x="1214.0" y="418.4" width="15.3" height="12.5"/><rect class="r1" x="1240.1" y="416.3" width="16.6" height="11.7"/><rect class="r1" x="1613.3" y="415.6" width="11.5" height="8.9"/><rect class="r1" x="1641.6" y="411.1" width="12.9" height="9.4"/><rect class="r1" x="1673.3" y="416.4" width="13.7" height="9.9"/><rect class="r1" x="1608.7" y="460.2" width="11.8" height="11.2"/><rect class="r1" x="1709.3" y="414.0" width="16.0" height="11.0"/><rect class="r1" x="1739.6" y="412.3" width="11.9" height="8.6"/><rect class="r1" x="1772.8" y="410.7" width="16.5" height="10.1"/><rect class="r1" x="1809.0" y="412.1" width="11.9" height="11.5"/><rect class="r1" x="1842.4" y="419.2" width="14.7" height="11.6"/><rect class="r1" x="1874.3" y="413.2" width="15.7" height="9.2"/><rect class="r1" x="1814.9" y="459.3" width="12.6" height="8.9"/><rect class="r1" x="1841.1" y="458.4" width="14.3" height="9.0"/><rect class="r1" x="1913.5" y="418.3" width="14.7" height="8.8"/><rect class="r1" x="1944.4" y="419.0" width="14.3" height="9.8"/><rect class="r1" x="1973.5" y="411.4" width="15.3" height="12.9"/><rect class="r1" x="1911.6" y="461.2" width="16.0" height="9.0"/><rect class="r1" x="1012.4" y="512.0" width="11.5" height="9.2"/><rect class="r1" x="1043.0" y="517.0" width="13.0" height="12.6"/><rect class="r0" x="1105.6" y="504.4" width="7.9" height="4.7"/><rect class="r0" x="1104.7" y="519.8" width="8.6" height="7.0"/><rect class="r0" x="1103.9" y="553.7" width="6.0" height="5.7"/><rect class="r0" x="1104.4" y="584.2" width="8.1" height="6.8"/><rect class="r0" x="1120.8" y="520.9" width="8.1" height="4.5"/><rect class="r0" x="1119.4" y="536.2" width="7.3" height="4.5"/><rect class="r0" x="1119.7" y="553.8" width="5.2" height="6.4"/><rect class="r0" x="1120.8" y="584.4" width="6.6" height="5.9"/><rect class="r0" x="1137.3" y="504.5" width="9.0" height="6.5"/><rect class="r0" x="1137.5" y="519.4" width="5.5" height="6.8"/><rect class="r0" x="1136.3" y="535.1" width="8.6" height="4.9"/><rect class="r0" x="1137.2" y="552.8" width="8.0" height="4.9"/><rect class="r0" x="1135.7" y="569.5" width="6.0" height="6.6"/><rect class="r0" x="1152.6" y="505.0" width="8.8" height="6.6"/><rect class="r0" x="1152.7" y="535.5" width="7.6" height="5.3"/><rect class="r0" x="1151.3" y="553.4" width="5.5" height="5.6"/><rect class="r0" x="1151.1" y="583.5" width="6.8" height="5.4"/><rect class="r0" x="1168.1" y="504.8" width="5.2" height="4.1"/><rect class="r0" x="1168.0" y="519.4" width="8.1" height="6.3"/><rect class="r0" x="1167.6" y="553.5" width="6.4" height="5.4"/><rect class="r0" x="1168.6" y="567.7" width="8.8" height="6.9"/><rect class="r0" x="1169.2" y="583.9" width="8.6" height="6.6"/><rect class="r0" x="1184.0" y="505.9" width="8.1" height="5.2"/><rect class="r0" x="1183.4" y="521.1" width="6.1" height="6.2"/><rect class="r0" x="1185.4" y="536.1" width="7.6" height="6.7"/><rect class="r0" x="1185.9" y="553.7" width="5.7" height="4.7"/><rect class="r0" x="1184.4" y="567.2" width="8.7" height="4.2"/><rect class="r0" x="1204.6" y="504.3" width="7.3" height="4.5"/><rect class="r0" x="1205.2" y="535.1" width="8.2" height="4.5"/><rect class="r0" x="1205.7" y="552.8" width="5.0" height="6.7"/><rect class="r0" x="1204.7" y="568.9" width="6.4" height="6.0"/><rect class="r0" x="1204.5" y="585.5" width="7.7" height="5.6"/><rect class="r0" x="1219.3" y="520.3" width="7.7" height="5.6"/><rect class="r0" x="1219.8" y="536.6" width="8.4" height="5.8"/><rect class="r0" x="1220.8" y="553.1" width="7.3" height="6.6"/><rect class="r0" x="1220.8" y="568.8" width="8.2" height="5.5"/><rect class="r0" x="1236.7" y="504.6" width="8.2" height="4.7"/><rect class="r0" x="1236.3" y="521.1" width="8.3" height="6.2"/><rect class="r0" x="1235.3" y="537.5" width="5.7" height="4.8"/><rect class="r0" x="1235.2" y="552.2" width="6.5" height="4.6"/><rect class="r0" x="1235.4" y="584.4" width="8.0" height="4.1"/><rect class="r0" x="1251.3" y="504.7" width="6.9" height="6.8"/><rect class="r0" x="1252.7" y="535.7" width="6.8" height="6.8"/><rect class="r0" x="1253.8" y="553.8" width="5.9" height="4.5"/><rect class="r0" x="1253.2" y="568.7" width="8.6" height="6.7"/><rect class="r0" x="1269.8" y="503.6" width="6.5" height="4.1"/><rect class="r0" x="1267.6" y="520.6" width="5.7" height="4.6"/><rect class="r0" x="1269.3" y="536.4" width="7.0" height="5.9"/><rect class="r0" x="1267.6" y="552.1" width="5.3" height="6.1"/><rect class="r0" x="1268.9" y="568.6" width="8.0" height="5.5"/><rect class="r0" x="1267.8" y="584.1" width="5.6" height="6.8"/><rect class="r0" x="1285.2" y="505.7" width="5.1" height="5.0"/><rect class="r0" x="1285.6" y="520.1" width="6.0" height="6.6"/><rect class="r0" x="1284.2" y="535.7" width="5.2" height="4.5"/><rect class="r0" x="1283.6" y="552.2" width="6.9" height="6.1"/><rect class="r0" x="1283.9" y="568.4" width="6.5" height="6.6"/><rect class="r0" x="1284.2" y="584.2" width="8.5" height="4.7"/><rect class="r1" x="1310.6" y="516.1" width="11.8" height="12.2"/><rect class="r1" x="1344.2" y="514.8" width="11.1" height="11.8"/><rect class="r1" x="1375.2" y="516.6" width="11.4" height="12.3"/><rect class="r1" x="1311.9" y="557.5" width="11.7" height="11.9"/><rect class="r1" x="1709.6" y="516.3" width="11.5" height="10.1"/><rect class="r1" x="1741.7" y="510.6" width="13.3" height="9.6"/><rect class="r1" x="1773.5" y="512.8" width="12.0" height="10.0"/><rect class="r1" x="1711.3" y="555.7" width="15.0" height="9.2"/><rect class="r1" x="1813.2" y="519.1" width="15.8" height="10.4"/><rect class="r1" x="1840.8" y="518.5" width="12.9" height="12.6"/><rect class="r1" x="1908.8" y="519.1" width="16.5" height="9.4"/><rect class="r1" x="1941.6" y="518.5" width="12.8" height="11.6"/><rect class="r1" x="1976.2" y="510.7" width="11.2" height="9.6"/><rect class="r1" x="1910.6" y="557.0" width="15.9" height="12.4"/><rect class="r0" x="1004.8" y="605.9" width="6.5" height="5.7"/><rect class="r0" x="1004.8" y="635.2" width="5.3" height="5.4"/><rect class="r0" x="1019.8" y="619.3" width="5.1" height="6.4"/><rect class="r0" x="1021.1" y="637.9" width="8.3" height="4.5"/><rect class="r0" x="1036.5" y="605.0" width="5.2" height="5.9"/><rect class="r0" x="1035.2" y="619.8" width="7.0" height="6.4"/><rect class="r0" x="1036.1" y="637.0" width="5.7" height="6.6"/><rect class="r0" x="1051.8" y="603.8" width="6.0" height="6.0"/><rect class="r0" x="1051.1" y="621.1" width="5.5" height="4.1"/><rect class="r0" x="1052.2" y="637.7" width="8.3" height="6.6"/><rect class="r0" x="1067.4" y="604.0" width="5.1" height="5.7"/><rect class="r0" x="1067.8" y="619.7" width="6.9" height="5.1"/><rect class="r0" x="1067.5" y="635.0" width="8.0" height="6.0"/><rect class="r0" x="1083.5" y="603.1" width="5.7" height="4.4"/><rect class="r0" x="1083.1" y="620.7" width="5.3" height="5.4"/><rect class="r0" x="1104.2" y="605.1" width="6.0" height="6.7"/><rect class="r0" x="1103.7" y="620.2" width="6.5" height="6.0"/><rect class="r0" x="1104.9" y="636.3" width="6.2" height="4.2"/><rect class="r0" x="1120.0" y="621.3" width="5.4" height="7.0"/><rect class="r0" x="1120.5" y="637.3" width="8.6" height="6.4"/><rect class="r0" x="1136.5" y="604.7" width="5.5" height="6.5"/><rect class="r0" x="1136.3" y="620.4" width="8.3" height="5.5"/><rect class="r0" x="1136.5" y="635.1" width="7.5" height="5.3"/><rect class="r0" x="1153.5" y="604.9" width="8.8" height="6.5"/><rect class="r0" x="1154.0" y="619.2" width="8.5" height="6.1"/><rect class="r0" x="1152.4" y="636.6" width="8.5" height="4.6"/><rect class="r0" x="1169.8" y="621.9" width="5.9" height="4.9"/><rect class="r0" x="1167.1" y="637.0" width="6.9" height="5.5"/><rect class="r0" x="1185.3" y="603.5" width="7.3" height="4.1"/><rect class="r0" x="1185.8" y="620.8" width="6.4" height="4.6"/><rect class="r0" x="1205.9" y="603.2" width="7.6" height="4.7"/><rect class="r0" x="1205.2" y="620.8" width="6.8" height="4.2"/><rect class="r0" x="1204.8" y="637.0" width="6.1" height="6.0"/><rect class="r0" x="1222.0" y="605.4" width="8.5" height="6.0"/><rect class="r0" x="1220.1" y="620.4" width="6.3" height="6.0"/><rect class="r0" x="1221.9" y="638.0" width="6.6" height="6.5"/><rect class="r0" x="1237.0" y="605.9" width="6.9" height="6.7"/><rect class="r0" x="1235.0" y="621.6" width="8.8" height="6.7"/><rect class="r0" x="1236.2" y="636.7" width="8.9" height="6.3"/><rect class="r0" x="1252.2" y="620.8" width="8.5" height="6.9"/><rect class="r0" x="1251.7" y="637.4" width="5.4" height="6.2"/><rect class="r0" x="1267.6" y="606.0" width="7.2" height="4.4"/><rect class="r0" x="1267.8" y="636.8" width="5.9" height="4.3"/><rect class="r0" x="1284.1" y="605.9" width="7.1" height="5.6"/><rect class="r0" x="1284.2" y="621.9" width="5.0" height="5.8"/><rect class="r1" x="1314.0" y="612.1" width="14.5" height="12.0"/><rect class="r1" x="1345.6" y="616.5" width="13.2" height="8.4"/><rect class="r1" x="1412.8" y="610.9" width="16.9" height="12.2"/><rect class="r1" x="1441.3" y="613.2" width="15.9" height="11.9"/><rect class="r1" x="1474.5" y="610.6" width="15.6" height="8.2"/><rect class="r1" x="1713.8" y="614.8" width="13.0" height="11.1"/><rect class="r1" x="1745.4" y="618.2" width="12.0" height="8.4"/><rect class="r2" x="1818" y="620" width="62" height="58"/><rect class="r1" x="1913.3" y="613.8" width="13.7" height="10.2"/><rect class="r1" x="1939.8" y="613.2" width="15.4" height="8.4"/><rect class="r1" x="1970.8" y="618.3" width="15.0" height="10.7"/></svg>
+<section class="hero" aria-labelledby="page-title">
+  <div>
+    <h1 id="page-title">Count the roofs</h1>
+    <p class="dek">To stop dengue, you release more mosquitoes. The hard part is knowing where people live, to the nearest 100 metres. In 2020 Anand showed how to work that out from rooftops. <strong>On the way, his notebook put 12.8 billion people in one city.</strong></p>
+    <dl class="facts">
+      <dt>Talk</dt><dd><em>Building deep learning models on geospatial data to fight dengue</em>, at <a href="https://2020.pycon.id/">PyCon Indonesia 2020</a>, held online</dd>
+      <dt>When</dt><dd>Sunday 15 November 2020</dd>
+      <dt>Who</dt><dd><a href="https://www.s-anand.net/">Anand S</a>, then co-founder of Gramener. Lutfi Zuchri moderates</dd>
+    </dl>
+    <div class="hero-actions">
+      <a class="btn solid" href="#shark"><i class="bi bi-book" aria-hidden="true"></i> Read the story</a>
+      <a class="btn" href="?view=video" id="hero-watch"><i class="bi bi-play-btn" aria-hidden="true"></i> Watch the talk</a>
+      <a class="btn" href="transcript.md" data-transcript><i class="bi bi-file-text" aria-hidden="true"></i> Transcript</a>
+    </div>
+    <div class="audio">
+      <span><i class="bi bi-headphones" aria-hidden="true"></i> Audio only (46 min)</span>
+      <audio controls preload="none">
+        <source src="https://github.com/sanand0/talks/releases/download/talks/2020-11-15-pycon-indonesia-geospatial-dengue.opus" type="audio/ogg; codecs=opus">
+      </audio>
+    </div>
+  </div>
+  <figure class="comic">
+    <a href="comic-page.avif" data-lightbox data-caption="The story as an eight-panel comic, drawn with Gemini in 2026. An interpretation, not footage.">
+      <img src="comic-page.avif" width="1530" height="2720" fetchpriority="high" alt="Eight-panel comic titled Count the Roofs. 1: Anand, on a video call, points at a small shark and a big mosquito and asks, Why bother? Caption: Mosquitoes kill far more people than sharks. 2: a mosquito with a blue suitcase climbs out of a health worker's jar; A harmless germ stops it passing on dengue. 3: the mosquito stands above a city with a map, asking, Where do I go? It must land within 100 metres. 4: Anand frowns at a blank map; The best map gave one number per square kilometre. 5: a net lies over red roofs beside a swamp; So count the roofs. 6: tiny people pour out of Anand's laptop; The notebook found 12.8 billion people in one city. 7: a family stands in front of ghostly copies of itself; It had counted everyone again and again. 8: the mosquito flies over lit roofs at dusk; Find the roofs. Find the people.">
+    </a>
+    <figcaption>Drawn with Gemini in 2026, so an interpretation, not footage. In the real talk, nobody remarks on the 12.8 billion. Tap to enlarge.</figcaption>
+  </figure>
+</section>
+</div>
+
+<div class="room" id="room">
+<main class="story" id="story">
+
+<section class="chap" id="shark" data-act="The problem" data-title="The wrong animal">
+  <div class="act"><span class="zoom z1">The planet</span><a class="ts" href="?t=01:09">01:09</a></div>
+  <h2>The wrong animal</h2>
+  <p class="lede">Ask people which animal is the most dangerous, and they say sharks. Then crocodiles, snakes, lions. Mosquitoes come fifth.</p>
+  <p>Anand opened his talk to PyCon Indonesia with that list, and then with the real one. On his slide, sharks kill 6 people a year. Mosquitoes kill 750,000.</p>
+  <figure class="wide">
+    <a href="slides/02-deadliest-animal.webp" data-lightbox data-caption="01:40. What people fear, on the left. How many people each animal kills in a year, on the right."><img src="slides/02-deadliest-animal.webp" width="1280" height="720" loading="lazy" alt="Slide titled Which is the most dangerous animal on our planet? What most people feel: sharks, crocodiles, snakes, lions, mosquitoes, dogs. Deaths a year: 750K mosquitoes, 100K snakes, 35K dogs, 4.5K crocodiles, 22 lions, 6 sharks."></a>
+    <figcaption>The lines cross because fear and death rank the animals in nearly opposite orders. <a class="ts" href="?t=01:40">01:40</a></figcaption>
+  </figure>
+  <p><strong>So the plan was to fight the mosquito. With more mosquitoes.</strong></p>
+  <div class="note"><b class="h">A detail to keep straight</b><p>Most of those deaths are from malaria: <a href="https://www.who.int/news-room/fact-sheets/detail/malaria">about 634,000 in 2025</a>. Malaria is spread mostly by <em>Anopheles</em> mosquitoes. The project in this talk is about a different one, <em>Aedes aegypti</em>, which carries dengue, Zika and chikungunya.</p></div>
+</section>
+
+<section class="chap" id="good" data-act="The problem" data-title="Send in more mosquitoes">
+  <div class="act"><span class="zoom z2">A region</span><a class="ts" href="?t=02:31">02:31</a></div>
+  <h2>Send in more mosquitoes</h2>
+  <p>Most insects carry a bacterium called <em>Wolbachia</em>. The dengue mosquito usually doesn't. If you give it some, it stops passing on the virus nearly as well, and the mosquito is none the worse for it.</p>
+  <p>Better still, it spreads by itself. Release enough of these mosquitoes, wait a few generations, and <strong>the whole wild population ends up carrying the bacterium.</strong> Nobody has to come back and spray. <span class="nb"><a class="ts" href="?t=03:19">03:19</a></span></p>
+  <p>It had already worked in Far North Queensland, in Australia.</p>
+  <figure class="wide">
+    <a href="slides/03-queensland.webp" data-lightbox data-caption="04:35. Dengue cases caught locally in Far North Queensland, before and after the releases."><img src="slides/03-queensland.webp" width="1034" height="576" loading="lazy" alt="Slide: Far North Queensland is essentially dengue free, thanks to Wolbachia. A bar chart of locally acquired dengue cases shows spikes for years before the releases and almost nothing for 96 months after them."></a>
+    <figcaption>Dark bars are dengue cases before the releases. The pale block is the eight years after. <a class="ts" href="?t=04:35">04:35</a></figcaption>
+  </figure>
+  <p>The study behind that chart <a href="https://researchonline.lshtm.ac.uk/id/eprint/4656924">put the fall in dengue at 96%</a>, with a range of 84% to 99%. <a class="cite" href="#c-wolb" data-pop="c-wolb" aria-label="More on how Wolbachia spreads">notes</a></p>
+  <p>So the biology worked. What was left sounds like the easy part: open the jar.</p>
+</section>
+
+<section class="chap" id="address" data-act="The problem" data-title="A mosquito needs an address">
+  <div class="act"><span class="zoom z4">100 metres</span><a class="ts" href="?t=04:45">04:45</a></div>
+  <h2>A mosquito needs an address</h2>
+  <p>These mosquitoes aren't cheap. Let one go over a swamp or a car park, and it's wasted. <strong>You have to place each release to within 50 to 100 metres,</strong> in a spot with plenty of mosquitoes and plenty of people.</p>
+  <blockquote class="said">
+    <p>Where there are more mosquitoes, there are more humans.</p>
+    <cite>Anand · <a class="ts" href="?t=05:31">05:31</a></cite>
+  </blockquote>
+  <p>That's convenient. It means you only have to find the people. It's also a job you do once.</p>
+  <blockquote class="said big-q">
+    <p>You can't get it wrong, you can't iterate on it.</p>
+    <cite>Anand · <a class="ts" href="?t=06:08">06:08</a></cite>
+  </blockquote>
+  <p>One of his examples shows how small a mistake can hurt. Say the best square on your map has its centre just over the city line. You go to the councillor and ask to release mosquitoes there. “But that's not even in Kampala,” comes the answer. <span class="nb"><a class="ts" href="?t=17:15">17:15</a></span> You've been talking to the wrong office about the wrong place.</p>
+  <figure>
+    <a href="slides/06-corner-outside.webp" data-lightbox data-caption="17:15. The dark line is Kampala's border. The squares are the population map, and some of them stick out."><img src="slides/06-corner-outside.webp" width="740" height="320" loading="lazy" alt="A zoomed-in map of blocky green squares with a curved boundary line drawn over them. Several squares stick out past the line."></a>
+    <figcaption>The squares that stick out past the border are the ones that cause trouble. <a class="ts" href="?t=17:15">17:15</a></figcaption>
+  </figure>
+  <p>The <a href="https://www.worldmosquitoprogram.org/">World Mosquito Program</a> had a team of specialists working this out, city by city. Anand's company, Gramener, was asked to do it faster, <a href="https://gramener.com/defeating-dengue-with-ai-wmp/">with a grant from Microsoft</a>.</p>
+</section>
+
+<section class="chap" id="tile" data-act="The method" data-title="One number for a square kilometre">
+  <div class="act"><span class="zoom z3">1 kilometre</span><a class="ts" href="?t=07:30">07:30</a></div>
+  <h2>One number for a square kilometre</h2>
+  <p>Where do people live? The best free answer for the whole planet was a file called the <em>Gridded Population of the World</em>. For every square kilometre on Earth, it gives you one number.</p>
+  <p>A release needs a square a hundred times smaller. And the single number hides something. The file <a href="https://www.ciesin.columbia.edu/data/gpw-v4">takes a census count and spreads it evenly</a> over the area it was counted in. <strong>On that map, the swamp is as crowded as the street.</strong></p>
+  <p>Try working with it.</p>
+
+  <div class="band night net" id="lab1">
+    <div class="inner lab">
+      <div class="lab-text">
+        <h3>Place five releases</h3>
+        <p>This square kilometre holds 8,000 people. That's all the map can tell you. Pick five of the 100 smaller squares.</p>
+        <p class="lab-say" id="l1-say" aria-live="polite"></p>
+        <div class="lab-btns"><button type="button" class="lbtn go" id="l1-show">Show me the roofs</button><button type="button" class="lbtn" id="l1-reset">Start again</button></div>
+        <p class="cap">We made this place up. The sharing rule is the one from the talk.</p>
+      </div>
+      <div class="tile" id="l1-tile"><div class="roofs" id="l1-roofs" aria-hidden="true"></div><div class="cells" id="l1-cells" role="group" aria-label="A square kilometre divided into 100 squares. Use the arrow keys to move and Space to place a release."></div></div>
+    </div>
+  </div>
+
+  <p>In the talk the place was Kampala, the capital of Uganda. The data for it already existed, and he was free to show it. When his notebook turned the world file into shapes, they came out like this.</p>
+  <div class="pair wide">
+    <figure><a href="slides/07-density.webp" data-lightbox data-caption="19:58. People per square kilometre. Red is the most crowded."><img src="slides/07-density.webp" width="920" height="700" loading="lazy" alt="Map of greater Kampala in blocky shapes. A tiny shape near the centre is the darkest red."></a><figcaption><b>How crowded?</b> A tiny patch in the middle is reddest. <a class="ts" href="?t=19:58">19:58</a></figcaption></figure>
+    <figure><a href="slides/08-total.webp" data-lightbox data-caption="21:58. Total people in each shape. Now a large shape to the east is the reddest."><img src="slides/08-total.webp" width="920" height="700" loading="lazy" alt="The same map coloured by total population. The tiny central patch is now green and a long shape to the east is the darkest red."></a><figcaption><b>How many?</b> The same patch turns green, and a long shape to the east wins. <a class="ts" href="?t=21:58">21:58</a></figcaption></figure>
+  </div>
+  <p>Same city, same data, and the red has moved. The first map shows the average in each shape, and the second multiplies by size. Neither can tell you which street.</p>
+</section>
+
+<section class="chap" id="roofs" data-act="The method" data-title="Count the roofs">
+  <div class="act"><span class="zoom z5">One roof</span><a class="ts" href="?t=25:49">25:49</a></div>
+  <h2>Count the roofs</h2>
+  <p>You can't see people from space. You can see where they sleep. In 2019 Microsoft had published <a href="https://github.com/microsoft/Uganda-Tanzania-Building-Footprints">the outlines of almost seven million buildings in Uganda</a>, traced by a computer from satellite pictures. Anand's notebook loaded the ones for Kampala: 397,567 roofs.</p>
+  <figure class="wide">
+    <a href="slides/10-roofs.webp" data-lightbox data-caption="25:25. Every building in the notebook's map of Kampala, plotted as a faint dot."><img src="slides/10-roofs.webp" width="1280" height="600" loading="lazy" alt="Hundreds of thousands of blue dots form the shape of a city: solid in the centre, thinning into arms and speckles, with white gaps where nobody has built."></a>
+    <figcaption>Nobody drew this city. It's just the buildings, one faint dot each. The white channels are where there are none. <a class="ts" href="?t=25:25">25:25</a></figcaption>
+  </figure>
+  <p>The rule is simple. If one small square is 5% roofs and another is 95% roofs, more people live in the second one. So take the one big number and hand it out to the small squares, according to the roofs in each.</p>
+  <p>And if a square has no roofs?</p>
+  <blockquote class="said">
+    <p>There's a whole bunch of grids that shouldn't even have any population because there are no buildings there.</p>
+    <cite>Anand · <a class="ts" href="?t=27:21">27:21</a></cite>
+  </blockquote>
+  <p>The step that does this is called a <a href="https://geopandas.org/en/stable/docs/user_guide/mergingdata.html">spatial join</a>. It matches two lists by <em>where</em> things are. One list knew how many people there were and nothing about where. The other knew where the buildings were and nothing about people. <strong>Lay one over the other, and you get a map that neither of them had.</strong></p>
+  <pre class="code" tabindex="0" role="region" aria-label="Code from the talk"><code>joined_gdf = gpd.sjoin(grids_gdf, footprints_gdf, how='left', op='intersects')</code></pre>
+  <p class="cap">The line that does it, as it was on his screen. <a class="ts" href="?t=26:35">26:35</a> Newer versions of GeoPandas call the last setting <code>predicate</code>.</p>
+</section>
+
+<section class="chap" id="billions" data-act="The twist" data-title="12.8 billion people">
+  <div class="act"><span class="zoom zc">The whole city</span><a class="ts" href="?t=29:06">29:06</a></div>
+  <h2>12.8 billion people</h2>
+  <p>Next he trims off the squares outside the border, and reads out how many people are left.</p>
+  <blockquote class="said">
+    <p>The original population in that gridded area all put together, in that entire grid, was about 12.8 million.</p>
+    <cite>Anand · <a class="ts" href="?t=29:15">29:15</a></cite>
+  </blockquote>
+  <p>This is what was on the screen.</p>
+  <figure class="wide">
+    <a href="slides/12-billions.webp" data-lightbox data-caption="29:15. Original population 12,827,482,392. Adjusted population 7,539,802,685."><img src="slides/12-billions.webp" width="1280" height="720" loading="lazy" alt="Anand beside his notebook. The last two lines read: Original population 12,827,482,392. Adjusted population 7,539,802,685."></a>
+    <figcaption>Look at the last two lines, and count the commas. <a class="ts" href="?t=29:15">29:15</a></figcaption>
+  </figure>
+  <p>That's <em>billion</em>. In 2020 there were about 7.8 billion people on Earth. <strong>The notebook had put all of them in Kampala, and then some.</strong> Nobody in the recording mentions it.</p>
+  <p>Less than two minutes later, one more number goes by without a word.</p>
+
+  <div class="band night net" id="lab2">
+    <div class="inner">
+      <h3>Which one is Kampala?</h3>
+      <p>The notebook printed all three of these as the population. Pick the one you'd believe.</p>
+      <div class="picks" id="l2-picks">
+        <button type="button" data-k="a" aria-pressed="false">12,827,482,392</button>
+        <button type="button" data-k="b" aria-pressed="false">7,539,802,685</button>
+        <button type="button" data-k="c" aria-pressed="false">3,871,610</button>
+      </div>
+      <p class="lab-say" id="l2-say" aria-live="polite">Kampala is a big city in a country of about 45 million people.</p>
+      <div class="why" id="l2-why" hidden>
+        <div>
+          <h4>Where the billions came from</h4>
+          <p>Here's the first tile in his notebook. It has 864 people and is cut into 200 small squares. Each row in the table is one square, and every row carries the number for the <em>whole tile</em>.</p>
+          <div class="lab-btns" role="group" aria-label="How to total the column"><button type="button" class="lbtn" id="l2-sum" aria-pressed="true">Add up the column</button><button type="button" class="lbtn" id="l2-share" aria-pressed="false">Give each square its share</button></div>
+          <p class="tot"><b id="l2-tot">172,875</b> <span id="l2-lab">people</span></p>
+        </div>
+        <div><div class="sq200" id="l2-grid" aria-hidden="true"></div><p class="cap" id="l2-cap" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+
+  <p>Anand had explained this himself, a minute before the billions came up. The tile numbers get copied to every square, he said. “It's going to be duplicated right across.” <span class="nb"><a class="ts" href="?t=28:06">28:06</a></span></p>
+  <p>Those two totals were only printed as a check. The next step shares each tile's people out properly, so <strong>the answer at the end is sound: 3.87 million.</strong> <span class="nb"><a class="ts" href="?t=31:00">31:00</a></span></p>
+  <p>Is that right for Kampala? The city itself had <a href="https://www.citypopulation.de/en/uganda/admin/12__kampala">1.5 million people in 2014 and 1.8 million in 2024</a>. But the notebook's map covers about 1,065 square kilometres, and <a href="https://en.wikipedia.org/wiki/Kampala">the city is only 189</a>. It takes in the suburbs too. A <a href="https://www.gov.uk/research-for-development-outputs/kampala-a-policy-narrative">British study</a> put greater Kampala at “over 4 million”. So 3.87 million fits.</p>
+  <p>That comparison takes a minute. It's also exactly what Anand recommended, when somebody asked how you know whether your map is any good.</p>
+  <blockquote class="said">
+    <p>What we could have done was taken, for example, the overall Kampala population and compared it with the population that's given from our computations…</p>
+    <cite>Anand, answering Satrio Adi Prabowo · <a class="ts" href="?t=39:13">39:13</a></cite>
+  </blockquote>
+</section>
+
+<section class="chap" id="split" data-act="The guess" data-title="A house, or a square foot?">
+  <div class="act"><span class="zoom z5">One roof</span><a class="ts" href="?t=29:49">29:49</a></div>
+  <h2>A house, or a square foot?</h2>
+  <p>There was one choice left, and no data to settle it. Do people come per building, or per square metre of building?</p>
+  <p>A rich family doesn't get bigger because its house does. That says count the roofs. But a block of flats holds more people than a hut. That says measure them.</p>
+  <blockquote class="said big-q">
+    <p>We don't know and we've left it to others to figure out.</p>
+    <cite>Anand · <a class="ts" href="?t=30:47">30:47</a></cite>
+  </blockquote>
+  <p>For the demo, he split the difference: half by the number of roofs and half by their area. See what that decides.</p>
+  <div class="band night net" id="lab3">
+    <div class="inner lab">
+      <div class="lab-text">
+        <h3>Move the split</h3>
+        <label class="slide" for="l3-w"><span>Count the roofs</span><span>Measure the roofs</span></label>
+        <input type="range" id="l3-w" min="0" max="100" step="10" value="50" aria-describedby="l3-say">
+        <p class="split-now" id="l3-now"></p>
+        <p class="lab-say" id="l3-say" aria-live="polite"></p>
+        <p class="cap">The same made-up square kilometre. Yellow squares have the most people. The five outlined ones are where you'd release.</p>
+      </div>
+      <div class="tile" id="l3-tile"><div class="heat" id="l3-heat" aria-hidden="true"></div><div class="roofs" id="l3-roofs" aria-hidden="true"></div></div>
+    </div>
+  </div>
+  <p>A satellite can't tell a dormitory from a warehouse, and it can't count floors. Anand said so early on. <span class="nb"><a class="ts" href="?t=08:58">08:58</a></span> The real project used what he calls a “slightly more evolved formula”, <span class="nb"><a class="ts" href="?t=41:20">41:20</a></span> which he doesn't give, and people went out to count who lived in some of the buildings.</p>
+</section>
+
+<section class="chap" id="hours" data-act="The result" data-title="Two hours">
+  <div class="act"><span class="zoom z4">100 metres</span><a class="ts" href="?t=31:33">31:33</a></div>
+  <h2>Two hours</h2>
+  <p>Put the two maps side by side and the big blobs break up. You can see which few squares inside them hold the people.</p>
+  <figure class="wide">
+    <a href="slides/14-1km-vs-100m.webp" data-lightbox data-caption="31:33. Population of greater Kampala before and after sharing it out by roofs."><img src="slides/14-1km-vs-100m.webp" width="860" height="390" loading="lazy" alt="Two maps of greater Kampala. On the left, population in a few large solid blocks. On the right, the same area broken into thousands of fine squares."></a>
+    <figcaption>Left: what the world file knew. Right: the same people, shared out by roofs. <a class="ts" href="?t=31:33">31:33</a></figcaption>
+  </figure>
+  <p>From there, the software groups the best squares and suggests release points: the top 50, or the top 100. <strong>Working that out for a city used to take about three weeks. Now it took two hours.</strong></p>
+  <blockquote class="said">
+    <p>In two hours they can compute a plan and take it to them and say, ‘On your map, here are the points where we are going to release these mosquitoes.’</p>
+    <cite>Anand · <a class="ts" href="?t=32:58">32:58</a></cite>
+  </blockquote>
+  <p>He also says the plans were “roughly 70% better” than the old ones. <span class="nb"><a class="ts" href="?t=33:20">33:20</a></span> He means more accurate, checked by counting people in a few buildings and against local census data. <span class="nb"><a class="ts" href="?t=41:36">41:36</a></span> Neither he nor <a href="https://gramener.com/defeating-dengue-with-ai-wmp/">Gramener's own page</a> says how the 70% was worked out, so treat it as the team's claim.</p>
+  <figure class="wide">
+    <a href="slides/16-ten-countries.webp" data-lightbox data-caption="34:28. This is being rolled out in 10 countries: Sri Lanka, Vietnam, Indonesia, Australia, Kiribati, Vanuatu, Fiji, Mexico, Colombia and Brazil, plus New Caledonia, a French territory."><img src="slides/16-ten-countries.webp" width="1034" height="576" loading="lazy" alt="World map titled This is being rolled out in 10 countries. Dots mark Sri Lanka, Vietnam, Indonesia, Australia, Kiribati, Vanuatu, Fiji, New Caledonia, Mexico, Colombia and Brazil. There are none in Africa."></a>
+    <figcaption>The places the program was working. Kampala was the example, and it isn't on this map. <a class="ts" href="?t=34:28">34:28</a></figcaption>
+  </figure>
+</section>
+
+<section class="chap" id="missing" data-act="The result" data-title="The part he couldn't show">
+  <div class="act"><span class="zoom z1">Everywhere</span><a class="ts" href="?t=10:30">10:30</a></div>
+  <h2>The part he couldn't show</h2>
+  <p>The talk was called <em>Building deep learning models on geospatial data to fight dengue</em>. There is no deep learning model in it. Ten minutes in, Anand owned up.</p>
+  <blockquote class="said">
+    <p>The data that we were using for training was satellite imagery that was purchased, which I don't have permission to share during this talk.</p>
+    <cite>Anand · <a class="ts" href="?t=10:33">10:33</a></cite>
+  </blockquote>
+  <p>The missing part was for cities where nobody has mapped the buildings. There, you train a model to find roofs in satellite pictures. He called it “a miss from my side”, and promised to publish a version by the end of the month. We looked for it in 2026 and didn't find it.</p>
+  <p>The awkward gap turns out to be the lesson. <strong>For Kampala he didn't need the model, because somebody had already run one and given away the results.</strong> And he expected that to go on happening.</p>
+  <blockquote class="said">
+    <p>I suspect that in any case, models like these would become outdated pretty soon.</p>
+    <cite>Anand · <a class="ts" href="?t=42:20">42:20</a></cite>
+  </blockquote>
+  <h3 class="sub">What happened next</h3>
+  <ul class="next">
+    <li><b>Roofs became free.</b> Google's <a href="https://sites.research.google/gr/open-buildings/">Open Buildings</a> began with Africa in 2021. It now has 1.8 billion buildings across Africa, Asia and Latin America. Microsoft has <a href="https://github.com/microsoft/GlobalMLBuildingFootprints">a worldwide set</a> too.</li>
+    <li><b>So did the finished map.</b> <a href="https://eprints.soton.ac.uk/484772/">WorldPop</a> has published population maps of Uganda for 2022 that leave out squares with no buildings.</li>
+    <li><b>The mosquitoes passed a harder test, in Indonesia.</b> In 2021, a trial across Yogyakarta <a href="https://www.worldmosquitoprogram.org/en/randomised-control-trial-rct">cut dengue by 77%</a> and hospital stays for it by 86%.</li>
+    <li><b>The program grew.</b> It says it has now <a href="https://www.worldmosquitoprogram.org/vn/node/56">released mosquitoes to protect over 16.1 million people</a>, as of January 2026.</li>
+    <li><b>The need grew faster.</b> His slide says 40% of the world is at risk of dengue. The WHO now says <a href="https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue">about half</a>.</li>
+  </ul>
+</section>
+
+<section class="chap" id="join" data-act="What to keep" data-title="Join, don't start">
+  <div class="act"><span class="zoom z2">A country</span><a class="ts" href="?t=43:56">43:56</a></div>
+  <h2>Join, don't start</h2>
+  <p>The last question came from closer to home. In Indonesia, government map data is scarce and scattered. Where do you begin?</p>
+  <p>Find the people who are already pestering the government for maps, Anand said, and join them.</p>
+  <blockquote class="said">
+    <p>I'm not saying start such a group because, I mean, if there is an initiative, it's best to strengthen that rather than create another one and fragment it.</p>
+    <cite>Anand · <a class="ts" href="?t=44:29">44:29</a></cite>
+  </blockquote>
+  <p>In India, that group is <a href="https://datameet.org/">DataMeet</a>. Some of the people who joined it work for the government. And if a map you need doesn't exist, he said, make it and share it. Somebody had already done that with Kampala's roofs.</p>
+
+  <div class="band night" id="keep">
+    <div class="inner">
+      <h3>Worth keeping</h3>
+      <div class="cards">
+        <div class="card"><h4>Find a stand-in you can see</h4><p>Nobody could count the people. Anybody could count the roofs. Ask what you can see that moves with the thing you can't.</p></div>
+        <div class="card"><h4>Join by place</h4><p>Two weak lists can make one strong map. All they need in common is where things are.</p></div>
+        <div class="card"><h4>Read the total out loud</h4><p>Then compare it with something you already know. Billions in one city should stop you.</p></div>
+        <div class="card"><h4>Look before you build</h4><p>The best model may be one that somebody has already run and given away.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<template id="c-wolb" data-title="How Wolbachia spreads">
+  <p>On stage Anand says that when a <em>Wolbachia</em> mosquito breeds with one that doesn't have it, all the offspring carry it. That's half of it. The bacterium passes down <a href="https://www.worldmosquitoprogram.org/en/work/wolbachia-method/how-it-works">through the mother's eggs</a>. If only the <em>father</em> has it, <a href="https://news.microsoft.com/apac/features/defeating-dengue-fever-ai-boosts-the-global-fight-against-mosquito-borne-diseases">the eggs don't hatch</a>.</p>
+  <p>Both halves push the same way. Mothers with it have more young that survive than mothers without it, so it takes over.</p>
+  <p>He also says the cases before the releases were “in the hundreds every week”. The chart on his slide is lower: its tallest bar is below 100.</p>
+  <p>The 96% is from Ryan and others, <em>Gates Open Research</em>, 2019. The 95% confidence interval is 84% to 99%.</p>
+</template>
+
+</main>
+
+<aside class="dock" id="dock" aria-label="Video player">
+  <div class="dock-head"><span id="dock-mode-label">Story focus</span><span><b>Count the roofs</b> 2020</span></div>
+  <div class="vwrap">
+    <div id="yt"></div>
+    <img class="poster" src="slides/02-deadliest-animal.webp" width="1280" height="720" alt="" aria-hidden="true">
+    <noscript><a class="nojs" href="https://youtu.be/R1SskwIhBWU">Watch on YouTube ↗</a></noscript>
+  </div>
+  <div class="resume" id="resume"><button type="button" id="resume-btn"><i class="bi bi-play-fill" aria-hidden="true"></i> <span>Play</span></button></div>
+  <div class="now" aria-live="polite"><span class="t" id="now-t">00:00</span><span id="now-title">Press any ▶ time in the story</span><span class="in-story" id="now-story"></span></div>
+  <div class="dock-ctrls">
+    <button type="button" class="dbtn mode" id="mode-btn" aria-pressed="false"><i class="bi bi-arrows-angle-expand" aria-hidden="true"></i> <span>Focus video</span></button>
+    <a class="dbtn wide-only" href="transcript.md" data-transcript><i class="bi bi-file-text" aria-hidden="true"></i> Transcript</a>
+    <button type="button" class="dbtn wide-only" id="share-btn"><i class="bi bi-link-45deg" aria-hidden="true"></i> <span>Share moment</span></button>
+    <button type="button" class="dbtn dock-min" id="min-btn" aria-expanded="true" aria-label="Hide the mini video"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+  </div>
+  <details class="chapters" open><summary>Moments in the video</summary><ol id="chapters"></ol></details>
+</aside>
+</div>
+
+<footer class="site">
+  <div><strong>Count the roofs</strong> · Anand S's <em>Building deep learning models on geospatial data to fight dengue</em> at PyCon Indonesia 2020 (46 min, including questions).</div>
+  <div>Media: <a href="https://youtu.be/R1SskwIhBWU">video on YouTube</a> · <a href="https://github.com/sanand0/talks/releases/download/talks/2020-11-15-pycon-indonesia-geospatial-dengue.opus">audio</a> · <a href="transcript.md" data-transcript>transcript</a> · <a href="https://www.slideshare.net/slideshow/saving-lives-with-geospatial-ai-pycon-indonesia-2020/242801668">slides</a> · <a href="research-notes.md">what we checked</a> · <a href="links.md">sources</a></div>
+  <div class="muted">Images are frames from the recording, except the comic. Quotes come from machine transcripts compared with each other; nobody has proofread them by ear. Keyboard: <kbd>V</kbd> switches story and video, <kbd>[</kbd> and <kbd>]</kbd> move between sections.</div>
+</footer>
+
+<div class="jump-backdrop" id="jump-backdrop"></div>
+<nav class="jump on-hero" aria-label="Jump to section">
+  <button id="jump-prev" type="button" aria-label="Previous section"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+  <button class="jump-cur" id="jump-cur" type="button" aria-expanded="false" aria-controls="jump-menu"><i class="bi bi-list-ul" aria-hidden="true"></i><span id="jump-cur-label">Jump to…</span></button>
+  <button id="jump-next" type="button" aria-label="Next section"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+</nav>
+<div class="jump-menu" id="jump-menu" role="dialog" aria-label="All sections"></div>
+
+<dialog class="pop" id="pop" aria-labelledby="pop-title">
+  <div class="pop-head"><h3 id="pop-title">Transcript</h3><button type="button" id="pop-close" aria-label="Close">Close <i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+  <div class="pop-search" id="pop-search"><i class="bi bi-search" aria-hidden="true"></i><input id="pop-q" type="search" placeholder="Find in transcript…" aria-label="Find in transcript"><span id="pop-count"></span></div>
+  <div class="pop-body" id="pop-body"></div>
+</dialog>
+
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged image">
+  <img id="lb-img" src="data:," alt="">
+  <div class="lb-bar"><span id="lb-cap"></span><span class="lb-act"><a id="lb-open" href="#" target="_blank" rel="noopener">Open full size ↗</a><button type="button" id="lb-close">Close</button></span></div>
+</dialog>
+<script type="application/json" id="tile-data">{"roofs":[[245.8,16.5,14.7,8.8,1],[270.1,15.3,11.4,9.0,1],[412.6,14.1,14.3,12.7,1],[439.6,12.5,15.5,10.6,1],[470.2,15.6,11.6,8.5,1],[510.7,19.6,16.1,8.0,1],[540.5,19.1,13.8,12.9,1],[572.8,10.7,14.8,11.9,1],[509.9,54.9,13.0,12.8,1],[608.9,17.1,11.1,10.3,1],[642.4,16.8,12.1,10.5,1],[713.4,14.2,13.3,10.0,1],[745.9,10.0,16.2,12.9,1],[774.1,20.0,11.1,8.9,1],[715.0,60.0,14.5,8.2,1],[740.0,58.4,11.1,11.1,1],[775.8,57.9,11.4,9.0,1],[809.7,16.0,13.2,10.3,1],[845.7,14.8,14.4,12.3,1],[871.3,11.5,16.5,12.1,1],[809.7,55.9,15.4,12.7,1],[840.4,63.5,16.3,11.0,1],[873.0,55.0,11.2,12.8,1],[913.2,13.9,13.5,12.5,1],[942.4,15.2,16.6,12.9,1],[970.9,14.8,14.9,11.1,1],[309.5,119.1,15.5,8.3,1],[341.9,112.5,11.3,9.4,1],[414,114,52,14,1],[414,140,14,44,1],[446,160,34,13,1],[512.0,111.3,13.2,12.5,1],[545.9,116.6,15.1,10.9,1],[571.0,110.4,11.1,12.6,1],[512.9,163.6,11.1,11.2,1],[542.4,161.3,12.9,13.0,1],[605.2,105.7,7.9,6.1,0],[604.1,121.1,8.6,6.6,0],[605.6,136.7,7.5,5.1,0],[603.2,152.9,9.0,6.6,0],[605.8,169.1,6.8,5.4,0],[603.9,183.3,5.1,6.9,0],[619.8,103.0,6.2,6.0,0],[621.3,120.0,8.7,5.5,0],[621.0,135.6,6.7,6.4,0],[619.6,167.4,6.4,6.7,0],[621.9,183.8,5.7,5.4,0],[637.5,104.1,7.1,6.0,0],[636.0,121.5,6.1,5.8,0],[636.7,135.9,8.2,4.1,0],[635.6,153.3,6.1,6.3,0],[637.9,185.1,5.8,5.4,0],[653.3,104.6,5.1,4.7,0],[651.3,137.8,7.9,4.4,0],[652.1,152.7,8.5,6.4,0],[652.0,169.9,5.4,6.6,0],[669.9,105.9,7.1,6.4,0],[668.0,119.2,6.8,5.7,0],[669.8,135.7,8.5,5.3,0],[669.1,153.7,6.9,7.0,0],[669.8,168.5,8.8,4.3,0],[669.5,184.7,5.7,5.5,0],[683.9,104.1,8.4,6.7,0],[685.9,120.6,7.3,4.6,0],[684.8,135.1,8.9,5.5,0],[684.5,153.1,5.3,5.6,0],[683.8,168.4,5.5,5.3,0],[684.6,183.3,6.7,4.1,0],[703.1,103.5,5.0,4.9,0],[704.5,136.7,8.4,5.9,0],[703.1,152.9,8.3,5.8,0],[704.6,169.6,7.4,6.6,0],[705.7,183.9,6.3,6.8,0],[721.7,103.4,6.0,6.2,0],[720.3,121.8,7.2,6.1,0],[719.3,136.7,6.4,6.5,0],[720.5,153.1,5.8,4.2,0],[721.3,168.8,8.6,5.4,0],[719.6,185.5,9.0,6.8,0],[735.4,105.0,5.3,4.3,0],[736.5,120.3,7.4,4.0,0],[735.5,136.4,8.0,5.2,0],[735.3,153.4,6.3,4.3,0],[736.7,167.6,7.3,5.0,0],[737.7,185.2,8.1,6.4,0],[753.6,105.1,8.1,6.3,0],[751.2,120.0,6.9,4.0,0],[751.7,137.8,7.7,5.0,0],[752.6,152.2,9.0,5.9,0],[753.9,167.1,7.5,6.2,0],[752.5,185.3,7.6,4.0,0],[769.7,104.7,7.0,6.9,0],[768.9,121.4,5.3,5.8,0],[768.2,153.9,8.4,5.6,0],[769.8,168.3,7.1,5.8,0],[768.4,183.8,8.7,6.0,0],[784.8,120.9,6.6,6.1,0],[785.2,135.2,9.0,6.8,0],[784.3,152.4,8.9,4.7,0],[783.4,169.9,6.0,6.1,0],[784.4,183.6,5.2,5.6,0],[810.5,111.4,13.5,11.0,1],[843.5,116.8,13.2,11.7,1],[914.7,117.3,12.4,8.6,1],[945.2,117.8,14.7,9.8,1],[971.9,116.9,14.4,11.0,1],[370.1,212.6,11.2,8.2,1],[413.6,214.5,15.9,12.2,1],[444.4,214.4,15.5,10.0,1],[510.6,216.5,16.9,9.6,1],[542.8,217.5,16.5,10.1,1],[572.6,211.0,16.3,8.4,1],[611.0,215.7,15.9,10.3,1],[644.8,210.1,12.9,12.6,1],[708.6,213.0,15.3,11.5,1],[741.0,211.4,13.1,11.6,1],[772.6,211.2,15.3,10.8,1],[714.4,263.4,16.5,10.2,1],[744.6,257.0,12.9,10.0,1],[814.3,212.5,13.2,9.8,1],[841.5,214.0,13.3,9.0,1],[873.9,218.0,14.2,12.2,1],[811.9,255.8,15.6,12.4,1],[841.0,254.2,14.1,10.7,1],[874.0,263.7,14.9,12.0,1],[912.1,213.1,14.3,9.7,1],[940.9,211.1,12.9,8.1,1],[8.7,318.2,13.5,11.6,1],[441.4,319.7,15.0,10.5,1],[473.8,317.2,15.2,12.6,1],[513.8,318.9,16.7,11.2,1],[542.7,317.1,15.8,10.1,1],[572.9,311.5,15.4,13.0,1],[510.6,355.7,12.2,10.1,1],[609.9,318.9,13.8,11.7,1],[641.1,311.6,16.5,12.6,1],[675.3,310.2,13.9,12.0,1],[610.2,356.0,13.2,10.9,1],[713.0,315.9,12.3,8.9,1],[741.0,311.7,15.5,9.6,1],[773.8,318.2,13.9,9.3,1],[714.2,363.1,13.1,10.7,1],[745.7,358.8,12.3,8.2,1],[813.6,313.8,14.2,10.6,1],[840.9,319.9,14.9,9.2,1],[870.1,314.7,13.2,12.0,1],[911.0,318.7,13.5,11.9,1],[940.0,319.1,15.9,8.7,1],[975.2,316.2,14.1,8.3,1],[912.0,355.8,12.2,12.6,1],[940.0,355.3,13.1,11.1,1],[973.7,362.9,15.2,8.4,1],[11.8,415.1,11.1,8.9,1],[40.4,416.8,15.7,10.2,1],[70.3,414.1,14.0,12.7,1],[14.7,457.2,13.4,10.8,1],[46.0,460.7,11.4,8.4,1],[108.7,413.9,13.8,12.8,1],[144.8,416.5,11.1,9.9,1],[175.0,412.4,14.4,10.3,1],[214.0,418.4,15.3,12.5,1],[240.1,416.3,16.6,11.7,1],[613.3,415.6,11.5,8.9,1],[641.6,411.1,12.9,9.4,1],[673.3,416.4,13.7,9.9,1],[608.7,460.2,11.8,11.2,1],[709.3,414.0,16.0,11.0,1],[739.6,412.3,11.9,8.6,1],[772.8,410.7,16.5,10.1,1],[809.0,412.1,11.9,11.5,1],[842.4,419.2,14.7,11.6,1],[874.3,413.2,15.7,9.2,1],[814.9,459.3,12.6,8.9,1],[841.1,458.4,14.3,9.0,1],[913.5,418.3,14.7,8.8,1],[944.4,419.0,14.3,9.8,1],[973.5,411.4,15.3,12.9,1],[911.6,461.2,16.0,9.0,1],[12.4,512.0,11.5,9.2,1],[43.0,517.0,13.0,12.6,1],[105.6,504.4,7.9,4.7,0],[104.7,519.8,8.6,7.0,0],[103.9,553.7,6.0,5.7,0],[104.4,584.2,8.1,6.8,0],[120.8,520.9,8.1,4.5,0],[119.4,536.2,7.3,4.5,0],[119.7,553.8,5.2,6.4,0],[120.8,584.4,6.6,5.9,0],[137.3,504.5,9.0,6.5,0],[137.5,519.4,5.5,6.8,0],[136.3,535.1,8.6,4.9,0],[137.2,552.8,8.0,4.9,0],[135.7,569.5,6.0,6.6,0],[152.6,505.0,8.8,6.6,0],[152.7,535.5,7.6,5.3,0],[151.3,553.4,5.5,5.6,0],[151.1,583.5,6.8,5.4,0],[168.1,504.8,5.2,4.1,0],[168.0,519.4,8.1,6.3,0],[167.6,553.5,6.4,5.4,0],[168.6,567.7,8.8,6.9,0],[169.2,583.9,8.6,6.6,0],[184.0,505.9,8.1,5.2,0],[183.4,521.1,6.1,6.2,0],[185.4,536.1,7.6,6.7,0],[185.9,553.7,5.7,4.7,0],[184.4,567.2,8.7,4.2,0],[204.6,504.3,7.3,4.5,0],[205.2,535.1,8.2,4.5,0],[205.7,552.8,5.0,6.7,0],[204.7,568.9,6.4,6.0,0],[204.5,585.5,7.7,5.6,0],[219.3,520.3,7.7,5.6,0],[219.8,536.6,8.4,5.8,0],[220.8,553.1,7.3,6.6,0],[220.8,568.8,8.2,5.5,0],[236.7,504.6,8.2,4.7,0],[236.3,521.1,8.3,6.2,0],[235.3,537.5,5.7,4.8,0],[235.2,552.2,6.5,4.6,0],[235.4,584.4,8.0,4.1,0],[251.3,504.7,6.9,6.8,0],[252.7,535.7,6.8,6.8,0],[253.8,553.8,5.9,4.5,0],[253.2,568.7,8.6,6.7,0],[269.8,503.6,6.5,4.1,0],[267.6,520.6,5.7,4.6,0],[269.3,536.4,7.0,5.9,0],[267.6,552.1,5.3,6.1,0],[268.9,568.6,8.0,5.5,0],[267.8,584.1,5.6,6.8,0],[285.2,505.7,5.1,5.0,0],[285.6,520.1,6.0,6.6,0],[284.2,535.7,5.2,4.5,0],[283.6,552.2,6.9,6.1,0],[283.9,568.4,6.5,6.6,0],[284.2,584.2,8.5,4.7,0],[310.6,516.1,11.8,12.2,1],[344.2,514.8,11.1,11.8,1],[375.2,516.6,11.4,12.3,1],[311.9,557.5,11.7,11.9,1],[709.6,516.3,11.5,10.1,1],[741.7,510.6,13.3,9.6,1],[773.5,512.8,12.0,10.0,1],[711.3,555.7,15.0,9.2,1],[813.2,519.1,15.8,10.4,1],[840.8,518.5,12.9,12.6,1],[908.8,519.1,16.5,9.4,1],[941.6,518.5,12.8,11.6,1],[976.2,510.7,11.2,9.6,1],[910.6,557.0,15.9,12.4,1],[4.8,605.9,6.5,5.7,0],[4.8,635.2,5.3,5.4,0],[3.1,651.4,7.0,4.9,0],[3.4,667.6,5.9,6.0,0],[5.8,685.9,5.0,5.6,0],[19.8,619.3,5.1,6.4,0],[21.1,637.9,8.3,4.5,0],[21.4,651.9,6.7,5.1,0],[19.7,667.7,6.3,4.5,0],[21.6,686.0,8.3,6.7,0],[36.5,605.0,5.2,5.9,0],[35.2,619.8,7.0,6.4,0],[36.1,637.0,5.7,6.6,0],[36.7,652.3,7.8,5.9,0],[36.9,683.9,7.6,6.9,0],[51.8,603.8,6.0,6.0,0],[51.1,621.1,5.5,4.1,0],[52.2,637.7,8.3,6.6,0],[51.9,653.4,8.4,4.9,0],[53.3,669.9,6.6,6.1,0],[52.3,685.5,7.2,6.7,0],[67.4,604.0,5.1,5.7,0],[67.8,619.7,6.9,5.1,0],[67.5,635.0,8.0,6.0,0],[68.5,654.0,5.8,6.6,0],[68.1,668.7,7.2,4.6,0],[67.8,685.8,8.5,7.0,0],[83.5,603.1,5.7,4.4,0],[83.1,620.7,5.3,5.4,0],[85.4,669.4,7.9,5.2,0],[104.2,605.1,6.0,6.7,0],[103.7,620.2,6.5,6.0,0],[104.9,636.3,6.2,4.2,0],[103.8,651.6,5.7,4.1,0],[105.0,667.5,5.4,4.4,0],[103.1,684.2,5.2,4.3,0],[120.0,621.3,5.4,7.0,0],[120.5,637.3,8.6,6.4,0],[121.8,652.0,5.7,5.1,0],[121.7,683.2,7.5,5.0,0],[136.5,604.7,5.5,6.5,0],[136.3,620.4,8.3,5.5,0],[136.5,635.1,7.5,5.3,0],[137.8,651.5,6.9,7.0,0],[135.6,668.4,7.2,4.2,0],[153.5,604.9,8.8,6.5,0],[154.0,619.2,8.5,6.1,0],[152.4,636.6,8.5,4.6,0],[151.2,652.7,8.1,5.5,0],[153.6,669.3,7.2,6.7,0],[169.8,621.9,5.9,4.9,0],[167.1,637.0,6.9,5.5,0],[168.6,651.9,8.8,6.9,0],[168.1,669.4,7.8,6.5,0],[185.3,603.5,7.3,4.1,0],[185.8,620.8,6.4,4.6,0],[185.6,653.3,5.8,4.2,0],[185.5,668.2,6.8,5.5,0],[184.5,684.3,7.0,4.4,0],[205.9,603.2,7.6,4.7,0],[205.2,620.8,6.8,4.2,0],[204.8,637.0,6.1,6.0,0],[203.0,652.1,7.4,6.6,0],[204.0,669.5,8.4,5.8,0],[204.4,683.6,8.2,4.0,0],[222.0,605.4,8.5,6.0,0],[220.1,620.4,6.3,6.0,0],[221.9,638.0,6.6,6.5,0],[222.0,651.2,6.8,5.2,0],[220.6,668.8,7.0,6.5,0],[221.2,683.3,5.7,5.9,0],[237.0,605.9,6.9,6.7,0],[235.0,621.6,8.8,6.7,0],[236.2,636.7,8.9,6.3,0],[235.2,651.7,7.7,5.5,0],[237.3,667.7,6.7,4.2,0],[235.5,683.3,5.6,6.7,0],[252.2,620.8,8.5,6.9,0],[251.7,637.4,5.4,6.2,0],[252.6,651.1,5.4,4.9,0],[251.2,683.8,5.4,6.8,0],[267.6,606.0,7.2,4.4,0],[267.8,636.8,5.9,4.3,0],[268.1,652.3,6.8,4.1,0],[268.6,684.2,5.9,4.3,0],[284.1,605.9,7.1,5.6,0],[284.2,621.9,5.0,5.8,0],[283.9,684.5,7.1,6.3,0],[314.0,612.1,14.5,12.0,1],[345.6,616.5,13.2,8.4,1],[412.8,610.9,16.9,12.2,1],[441.3,613.2,15.9,11.9,1],[474.5,610.6,15.6,8.2,1],[412.4,659.5,16.6,11.2,1],[439.2,663.3,15.5,10.9,1],[713.8,614.8,13.0,11.1,1],[745.4,618.2,12.0,8.4,1],[818,620,62,58,2],[913.3,613.8,13.7,10.2,1],[939.8,613.2,15.4,8.4,1],[970.8,618.3,15.0,10.7,1],[908.8,655.2,12.9,12.8,1],[942.9,663.2,12.3,10.1,1],[973.8,662.4,11.7,12.4,1],[10.9,719.0,16.6,9.0,1],[43.9,714.9,13.6,12.0,1],[73.6,714.8,14.3,12.3,1],[13.4,757.2,11.1,12.1,1],[104.8,704.6,6.6,5.7,0],[105.3,719.4,7.8,5.2,0],[103.7,735.8,7.9,5.7,0],[105.4,751.8,6.0,4.6,0],[105.7,784.4,6.9,4.7,0],[119.1,721.1,7.3,5.7,0],[120.3,737.9,6.4,4.9,0],[119.7,751.6,7.1,5.8,0],[120.7,769.7,8.7,6.1,0],[120.8,785.5,8.9,4.3,0],[136.6,703.8,6.2,4.8,0],[135.2,719.1,8.2,6.8,0],[135.5,737.6,8.4,5.8,0],[136.6,753.0,8.7,6.3,0],[136.3,769.3,7.6,5.6,0],[136.0,783.6,7.6,4.8,0],[152.7,721.8,8.0,4.9,0],[151.6,736.1,6.4,4.4,0],[152.7,769.9,7.7,6.6,0],[167.3,705.1,7.5,6.8,0],[167.6,737.1,5.1,6.8,0],[167.8,767.7,6.1,4.5,0],[169.6,785.8,5.1,5.5,0],[185.8,703.3,7.1,6.9,0],[183.9,719.9,8.9,5.2,0],[185.1,736.6,7.3,6.3,0],[185.9,769.5,6.6,5.0,0],[185.7,783.7,5.2,5.1,0],[204.4,703.7,8.5,4.5,0],[204.4,719.7,8.7,4.6,0],[204.8,736.7,7.3,4.1,0],[203.9,752.0,7.9,6.0,0],[204.3,783.1,7.2,4.4,0],[221.7,706.0,6.5,4.4,0],[220.1,735.9,7.4,6.2,0],[219.2,751.1,8.8,5.3,0],[219.6,769.6,8.8,6.8,0],[219.4,785.1,8.8,4.6,0],[237.6,705.2,8.8,5.4,0],[237.8,719.4,8.5,7.0,0],[235.5,751.4,7.1,5.6,0],[237.8,767.2,5.9,4.2,0],[235.5,784.0,7.3,4.9,0],[252.1,706.0,7.0,4.1,0],[253.9,719.1,8.1,5.2,0],[251.1,736.2,8.3,6.9,0],[253.4,752.5,7.6,5.4,0],[251.5,769.9,6.3,6.5,0],[251.8,785.2,5.7,4.4,0],[268.3,704.8,6.0,6.8,0],[268.4,720.7,8.7,6.3,0],[267.7,736.8,5.6,6.8,0],[268.9,751.0,6.9,4.3,0],[269.1,769.0,6.6,5.5,0],[267.2,784.0,7.6,4.2,0],[283.8,704.3,5.3,6.4,0],[285.4,719.8,8.6,5.5,0],[285.8,736.5,6.9,4.9,0],[285.8,752.9,7.8,5.3,0],[285.1,769.4,7.8,6.4,0],[303.9,703.7,8.7,4.1,0],[304.4,720.9,7.7,5.2,0],[305.6,767.9,5.7,6.1,0],[321.3,721.4,8.5,5.7,0],[319.7,737.1,5.2,6.7,0],[319.7,752.9,5.5,4.5,0],[319.8,767.6,7.6,6.1,0],[320.0,783.2,5.1,5.6,0],[337.9,705.3,6.3,4.8,0],[335.2,719.3,7.8,4.2,0],[335.7,752.0,5.3,4.2,0],[335.6,769.8,8.2,6.7,0],[336.3,785.1,8.0,5.7,0],[352.8,704.3,5.0,4.3,0],[352.8,719.6,8.9,6.4,0],[351.8,737.4,5.2,4.2,0],[353.9,751.6,6.0,6.7,0],[351.8,769.1,6.8,4.4,0],[352.2,784.9,7.7,5.8,0],[367.7,704.7,6.6,5.1,0],[368.9,719.6,6.0,6.2,0],[367.7,769.6,7.0,5.2,0],[367.8,785.4,7.8,5.3,0],[383.6,704.3,5.8,4.1,0],[384.9,736.7,7.6,6.0,0],[385.7,751.2,5.9,4.7,0],[384.3,769.0,5.9,6.3,0],[384.7,784.2,8.4,5.0,0],[409.8,716.1,12.3,10.0,1],[446.0,712.0,16.5,8.3,1],[474.1,718.2,16.0,10.0,1],[412.1,761.1,15.6,11.7,1],[511.3,712.6,15.1,10.0,1],[540.1,710.3,15.5,10.9,1],[575.7,715.1,11.1,11.8,1],[510.4,763.5,13.0,12.6,1],[544.6,758.9,13.9,12.5,1],[812.7,711.0,11.3,10.3,1],[842.9,714.4,11.1,9.5,1],[873.0,710.5,11.1,10.7,1],[910.5,715.4,11.1,9.9,1],[943.6,711.5,12.9,12.4,1],[976.5,712.5,12.1,8.6,1],[12.5,810.3,12.1,8.1,1],[39.4,815.8,15.0,9.5,1],[109.5,817.0,15.2,9.7,1],[145.1,812.2,13.8,9.6,1],[173.1,818.1,14.4,11.0,1],[114.9,856.2,12.3,11.1,1],[212.5,819.2,15.7,12.4,1],[240.2,811.8,14.6,11.8,1],[273.3,816.0,13.1,11.8,1],[314.1,812.3,13.2,9.1,1],[344.0,810.5,15.2,8.3,1],[375.9,815.4,14.5,8.5,1],[308.3,857.5,16.9,11.0,1],[408.4,811.0,11.1,11.5,1],[440.2,812.7,15.0,11.5,1],[472.3,814.7,12.7,10.8,1],[410.5,857.6,12.5,9.5,1],[508.1,813.6,13.5,8.9,1],[540.2,811.6,11.6,11.4,1],[571.3,815.5,16.3,12.4,1],[513.6,858.4,15.3,9.2,1],[610.5,812.7,13.7,10.9,1],[646.0,818.0,16.1,9.4,1],[672.1,813.9,14.9,8.2,1],[611.2,859.2,13.2,12.6,1],[912.8,816.9,15.5,10.3,1],[941.8,815.5,16.3,13.0,1],[976.4,818.4,11.4,9.2,1],[945.0,859.2,16.9,8.4,1],[8.1,911.5,13.3,11.2,1],[39.8,915.6,16.6,10.2,1],[112.1,915.8,12.0,10.3,1],[145.3,916.7,12.3,10.2,1],[173.8,913.4,14.5,11.2,1],[108.1,956.2,14.9,9.1,1],[139.5,961.6,13.0,12.8,1],[211.7,919.8,12.1,8.9,1],[244.6,912.2,12.0,9.7,1],[275.1,917.2,15.7,11.2,1],[213.2,962.9,14.9,12.9,1],[244.6,963.0,15.5,9.6,1],[312.3,919.4,11.3,10.8,1],[341.7,918.2,12.5,11.6,1],[410.9,916.5,11.2,11.0,1],[440.9,912.0,11.5,9.3,1],[474.9,913.8,16.6,11.3,1],[514.9,916.7,14.8,9.9,1],[544.0,914.9,11.4,10.5,1],[608.9,912.5,11.7,9.8,1],[643.3,915.6,13.3,12.7,1],[674.5,916.1,12.2,8.1,1],[612.6,960.4,14.8,10.2,1],[713.1,910.8,16.2,8.2,1],[740.3,914.7,16.1,11.1,1],[775.2,917.6,15.3,8.3,1],[713.8,955.5,12.0,8.2,1]],"n":[0,0,2,0,3,4,2,6,6,3,0,0,0,2,3,5,32,33,2,3,0,0,0,1,2,3,2,5,6,2,1,0,0,0,2,4,4,5,3,6,5,3,2,0,0,0,4,3,5,4,2,27,30,4,0,0,0,4,2,4,30,29,29,2,5,0,0,2,1,6,4,28,32,28,4,5,0,0,3,3,2,4,3,4,4,4,4,0,0,4,2,5,5,2,3,2,4,4,0,0],"a":[0,0,231,0,445,649,242,785,1032,548,0,0,0,235,1786,761,1278,1354,303,409,0,0,0,91,348,467,325,791,946,243,156,0,0,0,349,671,679,630,446,840,677,434,387,0,0,0,491,446,695,610,270,1129,1148,555,0,0,0,503,326,608,1143,1105,1123,287,878,0,0,246,3596,862,622,1118,1290,1019,602,790,0,0,340,373,240,576,523,556,556,594,589,0,0,618,319,713,741,267,417,265,534,535,0,0],"wet":"M-20 -20 L190 -20 C260 120 330 190 430 330 C540 470 640 560 720 680 C800 790 900 850 1020 930 L1020 1020 L930 1020 C860 930 740 850 640 720 C540 600 400 520 330 420 C240 300 90 190 -20 130Z","road":"M-10 905 C200 860 380 760 500 700 M0 0","factory":68}</script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isNarrow = () => matchMedia("(max-width: 999px)").matches;
+  const cssVar = (n) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)) || 0;
+  const parseT = (s) => {
+    if (s == null || s === "") return null;
+    const p = String(s).split(":").map(Number);
+    return p.some(Number.isNaN) ? null : p.reduce((a, b) => a * 60 + b, 0);
+  };
+  const fmt = (t) => { t = Math.max(0, Math.floor(t)); return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ---------- theme ----------
+  $("#theme-btn").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("pycon-id-2020-theme", root.dataset.theme); } catch (e) {}
+  });
+
+  // ---------- chapters (video moments → story sections) ----------
+  const CHAPTERS = [
+    ["00:01", "Lutfi's welcome", "shark"],
+    ["01:09", "The most dangerous animal", "shark"],
+    ["02:31", "Wolbachia", "good"],
+    ["03:54", "Queensland", "good"],
+    ["04:45", "Where to release", "address"],
+    ["06:36", "Three months of specialists", "hours"],
+    ["07:30", "One number per square kilometre", "tile"],
+    ["08:20", "Three steps", "roofs"],
+    ["08:58", "Tall and short buildings", "split"],
+    ["10:03", "The part he had to drop", "missing"],
+    ["11:26", "GeoPandas and Rasterio", "roofs"],
+    ["13:20", "Kampala's border", "tile"],
+    ["14:36", "The world's population, cropped", "tile"],
+    ["16:47", "The square outside the city", "address"],
+    ["18:16", "Pictures into shapes", "tile"],
+    ["19:58", "Average or total?", "tile"],
+    ["22:09", "1 km into 100 m", "tile"],
+    ["24:25", "Where the roofs come from", "roofs"],
+    ["25:49", "5% roofs, 95% roofs", "roofs"],
+    ["26:22", "The spatial join", "roofs"],
+    ["28:06", "“Duplicated right across”", "billions"],
+    ["29:06", "12.8 “million”", "billions"],
+    ["29:49", "Number or area?", "split"],
+    ["31:33", "1 km against 100 m", "hours"],
+    ["32:37", "Three weeks to two hours", "hours"],
+    ["34:02", "Ten countries", "hours"],
+    ["34:31", "Three lessons", "roofs"],
+    ["36:24", "Is Mapbox simpler?", "roofs"],
+    ["37:30", "How do you know it's right?", "billions"],
+    ["40:22", "Where's the ground truth?", "split"],
+    ["42:10", "“Outdated pretty soon”", "missing"],
+    ["42:37", "How often to update", "missing"],
+    ["43:56", "Where to begin in Indonesia", "join"],
+  ].map(([t, title, sec]) => ({ t: parseT(t), label: t, title, sec }));
+  $("#chapters").innerHTML = CHAPTERS.map((c, i) =>
+    `<li><a href="?t=${c.label}" data-chap="${i}" class="ts-chap"><span class="ct">${c.label}</span><span>${c.title}</span></a></li>`).join("");
+  const chapLinks = $$("#chapters a");
+  const chapFor = (t) => { let i = -1; CHAPTERS.forEach((c, k) => { if (c.t <= t + 0.5) i = k; }); return i; };
+  const sections = $$(".chap");
+  const secTitle = (id) => document.getElementById(id)?.dataset.title || "";
+
+  // ---------- URL state: ?t=mm:ss&view=video#section ----------
+  const urlState = () => {
+    const u = new URL(location.href);
+    return { t: parseT(u.searchParams.get("t")), view: u.searchParams.get("view") };
+  };
+  const buildUrl = ({ t, hash } = {}) => {
+    const u = new URL(location.href);
+    if (t != null) u.searchParams.set("t", fmt(t)); else if (t === null) u.searchParams.delete("t");
+    if (body.classList.contains("watch")) u.searchParams.set("view", "video"); else u.searchParams.delete("view");
+    if (hash !== undefined) u.hash = hash ? "#" + hash : "";
+    return u.pathname + u.search.replace(/%3A/gi, ":") + u.hash;
+  };
+  let urlT = urlState().t;
+
+  // ---------- one persistent YouTube player (IFrame Player API) ----------
+  // Created once inside .vwrap and never moved or re-created: story/video focus only changes CSS, so playback never resets.
+  const VID = "R1SskwIhBWU";
+  let player = null, ready = false, pending = null, lastT = urlT || 0, poll = 0;
+  const resume = $("#resume"), resumeBtn = $("#resume-btn");
+  let resumeT = urlT || 0;
+  const state = () => (ready && player.getPlayerState ? player.getPlayerState() : -1);
+  const getT = () => (ready && player.getCurrentTime ? player.getCurrentTime() || lastT : lastT);
+  const showResume = (t) => { resumeT = t; resumeBtn.querySelector("span").textContent = `Play from ${fmt(t)}`; resume.classList.add("show"); };
+  const hideResume = () => resume.classList.remove("show");
+  window.onYouTubeIframeAPIReady = () => {
+    const vars = { playsinline: 1, rel: 0, modestbranding: 1 };
+    if (urlT) vars.start = Math.floor(urlT);
+    if (/^https?:/.test(location.protocol)) vars.origin = location.origin;
+    player = new YT.Player("yt", {
+      videoId: VID, width: "100%", height: "100%", playerVars: vars,
+      events: {
+        onReady: () => {
+          ready = true;
+          $(".vwrap .poster")?.remove();
+          player.getIframe().title = "Building deep learning models on geospatial data to fight dengue, Anand S, PyCon Indonesia 2020 (YouTube)";
+          if (pending != null) { const t = pending; pending = null; startAt(t); }
+          else if (urlT) { body.classList.add("playing"); onTime(); showResume(urlT); }
+        },
+        onStateChange: (e) => {
+          if (e.data === 1) {
+            body.classList.add("playing");
+            hideResume();
+            if (body.classList.contains("dock-collapsed")) { body.classList.remove("dock-collapsed"); syncMin(); }
+            clearInterval(poll); poll = setInterval(() => { lastT = player.getCurrentTime(); onTime(); }, 300);
+          } else {
+            clearInterval(poll);
+            if (ready) { lastT = player.getCurrentTime() || lastT; onTime(); }
+          }
+        },
+      },
+    });
+  };
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+  const startAt = (t) => {
+    body.classList.add("playing");
+    lastT = t;
+    const s = state();
+    if (s === 1 || s === 2 || s === 3) player.seekTo(t, true);
+    else player.loadVideoById({ videoId: VID, startSeconds: t });
+    player.playVideo();
+    onTime();
+    setTimeout(() => { const s2 = state(); if (s2 !== 1 && s2 !== 3) showResume(t); }, 1800);
+  };
+  const ensureDockVisible = () => {
+    if (isNarrow()) { body.classList.remove("dock-collapsed"); syncMin(); return; }
+    const r = $("#dock").getBoundingClientRect();
+    if (r.top > innerHeight - 80 || r.bottom < 60) $("#room").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  };
+  const playAt = (t, { push = false, el = null } = {}) => {
+    if (push) {
+      const sec = el && el.closest(".chap");
+      history.pushState({ t }, "", buildUrl({ t, hash: sec ? sec.id : undefined }));
+      urlT = t;
+    }
+    ensureDockVisible();
+    if (ready) startAt(t); else { pending = t; lastT = t; onTime(); }
+    if (el) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+  };
+  resumeBtn.addEventListener("click", () => {
+    if (!ready) return;
+    const s = state();
+    if (s === 2 || s === 1) player.playVideo(); else startAt(resumeT);
+    hideResume();
+  });
+  const enhanceTs = (root = document) => {
+    $$("a.ts", root).forEach((a) => {
+      if (a.dataset.t) return;
+      const t = parseT(new URL(a.href, location.href).searchParams.get("t"));
+      a.dataset.t = t;
+      a.insertAdjacentHTML("afterbegin", '<i class="bi bi-play-fill" aria-hidden="true"></i>');
+      a.setAttribute("aria-label", `Play the video from ${a.textContent.trim()}`);
+    });
+  };
+  enhanceTs();
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a.ts, a.ts-chap");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    const t = a.classList.contains("ts-chap") ? CHAPTERS[+a.dataset.chap].t : +a.dataset.t;
+    const dlg = a.closest("dialog");
+    if (dlg) dlg.close();
+    playAt(t, { push: true, el: a.classList.contains("ts") && !dlg ? a : null });
+  });
+
+  // now-playing sync
+  const nowT = $("#now-t"), nowTitle = $("#now-title"), nowStory = $("#now-story");
+  let curChap = -2;
+  const onTime = () => {
+    const t = getT();
+    nowT.textContent = fmt(t);
+    const i = chapFor(t);
+    if (i === curChap) return;
+    curChap = i;
+    chapLinks.forEach((a, k) => { a.classList.toggle("is-now", k === i); if (k === i) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    if (i < 0) return;
+    const c = CHAPTERS[i];
+    nowTitle.textContent = c.title;
+    nowStory.innerHTML = `In the story: <a href="#${c.sec}">${esc(secTitle(c.sec))} ↓</a>`;
+    sections.forEach((s) => s.classList.toggle("is-now", s.id === c.sec));
+    const link = chapLinks[i], box = link.closest(".chapters");
+    if (box && box.scrollHeight > box.clientHeight) {
+      const lr = link.getBoundingClientRect(), br = box.getBoundingClientRect();
+      if (lr.top < br.top || lr.bottom > br.bottom) box.scrollTop += lr.top - br.top - box.clientHeight / 3;
+    }
+  };
+  if (urlT) onTime();
+  // story → chapter hints: mark the moments whose timestamps are on screen
+  const tsSeen = new Set();
+  let hintRaf = 0;
+  const tsIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? tsSeen.add(e.target) : tsSeen.delete(e.target)));
+    hintRaf ||= requestAnimationFrame(() => {
+      hintRaf = 0;
+      const idx = new Set([...tsSeen].map((a) => chapFor(+a.dataset.t)));
+      chapLinks.forEach((a, k) => a.classList.toggle("in-view", idx.has(k)));
+    });
+  });
+  $$("a.ts").filter((a) => !a.closest("dialog, .dock")).forEach((a) => tsIO.observe(a));
+  const shareBtn = $("#share-btn");
+  shareBtn.addEventListener("click", async () => {
+    const t = Math.floor(getT());
+    const sec = curChap >= 0 ? CHAPTERS[curChap].sec : "";
+    const u = new URL(location.href);
+    u.search = "?t=" + fmt(t); u.hash = sec ? "#" + sec : "";
+    const label = shareBtn.querySelector("span");
+    try { await navigator.clipboard.writeText(u.href.replace(/%3A/gi, ":")); label.textContent = `Copied ${fmt(t)}`; }
+    catch (e) { history.replaceState(history.state, "", u.pathname + u.search.replace(/%3A/gi, ":") + u.hash); label.textContent = "Link in address bar"; }
+    setTimeout(() => (label.textContent = "Share moment"), 2200);
+  });
+
+  // ---------- story ⇄ video focus (same iframe, CSS only) ----------
+  const modeBtn = $("#mode-btn"), modeLabel = $("#dock-mode-label");
+  const pickAnchor = () => {
+    const top = 80 + (isNarrow() && body.classList.contains("watch") ? cssVar("--dock-h") : 0);
+    return $$(".story .chap > *").find((el) => el.getBoundingClientRect().bottom > top);
+  };
+  const setMode = (watch, { replace = true } = {}) => {
+    if (body.classList.contains("watch") === watch) return;
+    const anchor = pickAnchor();
+    const before = anchor ? anchor.getBoundingClientRect().top : 0;
+    const storyVisible = $("#room").getBoundingClientRect().top < innerHeight * 0.5;
+    body.classList.toggle("watch", watch);
+    if (watch) body.classList.remove("dock-collapsed");
+    syncMin();
+    modeBtn.setAttribute("aria-pressed", String(watch));
+    modeBtn.innerHTML = watch
+      ? '<i class="bi bi-book" aria-hidden="true"></i> <span>Focus story</span>'
+      : '<i class="bi bi-arrows-angle-expand" aria-hidden="true"></i> <span>Focus video</span>';
+    modeLabel.textContent = watch ? "Video focus" : "Story focus";
+    if (replace) history.replaceState(history.state, "", buildUrl());
+    updateDockH();
+    // keep the paragraph the reader was on in place while the column resizes
+    if (anchor && storyVisible) {
+      const start = performance.now();
+      const keep = () => {
+        const d = anchor.getBoundingClientRect().top - before;
+        if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: "instant" });
+        if (performance.now() - start < 700) requestAnimationFrame(keep);
+      };
+      requestAnimationFrame(keep);
+    }
+  };
+  modeBtn.addEventListener("click", () => setMode(!body.classList.contains("watch")));
+  $("#hero-watch").addEventListener("click", (e) => {
+    e.preventDefault();
+    setMode(true);
+    $("#room").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  });
+  const updateDockH = () => {
+    const h = isNarrow() && body.classList.contains("watch") ? $("#dock").offsetHeight : 0;
+    document.documentElement.style.setProperty("--dock-h", h + "px");
+  };
+  new ResizeObserver(updateDockH).observe($("#dock"));
+  addEventListener("resize", updateDockH);
+  const minBtn = $("#min-btn");
+  function syncMin() {
+    const c = body.classList.contains("dock-collapsed");
+    minBtn.setAttribute("aria-expanded", String(!c));
+    minBtn.setAttribute("aria-label", c ? "Show the mini video" : "Hide the mini video");
+    minBtn.innerHTML = `<i class="bi ${c ? "bi-chevron-up" : "bi-chevron-down"}" aria-hidden="true"></i>`;
+  }
+  minBtn.addEventListener("click", () => { body.classList.toggle("dock-collapsed"); syncMin(); });
+  if (isNarrow() && !urlT) { body.classList.add("dock-collapsed"); syncMin(); }
+  if (urlState().view === "video") setMode(true, { replace: false });
+  if (urlT) showResume(urlT);
+
+  // ---------- history ----------
+  addEventListener("popstate", () => {
+    const { t, view } = urlState();
+    setMode(view === "video", { replace: false });
+    if (t != null && t !== urlT) {
+      lastT = t;
+      if (ready) { const s = state(); if (s === 1 || s === 2 || s === 3) player.seekTo(t, true); else player.cueVideoById({ videoId: VID, startSeconds: t }); }
+      onTime();
+      if (state() !== 1) showResume(t);
+    }
+    urlT = t;
+  });
+
+  // ---------- section jump nav ----------
+  const menu = $("#jump-menu"), backdrop = $("#jump-backdrop"), curBtn = $("#jump-cur"), curLabel = $("#jump-cur-label");
+  const groups = [];
+  sections.forEach((s) => {
+    const g = s.dataset.act;
+    if (!groups.length || groups[groups.length - 1].name !== g) groups.push({ name: g, items: [] });
+    groups[groups.length - 1].items.push(s);
+  });
+  menu.innerHTML = groups.map((g) => `<div class="jm-group">${g.name}</div><div class="jump-grid">${g.items.map((s) => {
+    const h = (s.querySelector("h2, h3")?.textContent || "").trim();
+    const same = h.replace(/\W/g, "").toLowerCase() === s.dataset.title.replace(/\W/g, "").toLowerCase();
+    return `<a href="#${s.id}" data-sec="${s.id}">${esc(s.dataset.title)}${same ? "" : `<small>${esc(h)}</small>`}</a>`;
+  }).join("")}</div>`).join("");
+  const openMenu = (open) => {
+    menu.classList.toggle("open", open); backdrop.classList.toggle("open", open);
+    curBtn.setAttribute("aria-expanded", String(open));
+    if (open) (menu.querySelector("a.is-cur") || menu.querySelector("a")).focus();
+    else if (menu.contains(document.activeElement)) curBtn.focus();
+  };
+  curBtn.addEventListener("click", () => openMenu(!menu.classList.contains("open")));
+  backdrop.addEventListener("click", () => openMenu(false));
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) openMenu(false); });
+  menu.addEventListener("keydown", (e) => { if (e.key === "Escape") openMenu(false); });
+  let curIdx = 0;
+  const goSec = (i) => {
+    i = Math.max(0, Math.min(sections.length - 1, i));
+    sections[i].scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    history.pushState(history.state, "", buildUrl({ hash: sections[i].id }));
+  };
+  $("#jump-prev").addEventListener("click", () => goSec(curIdx - 1));
+  $("#jump-next").addEventListener("click", () => goSec(curIdx + 1));
+  const progress = $("#progress"), jumpNav = $(".jump");
+  const onScroll = () => {
+    const line = innerHeight * 0.3 + cssVar("--dock-h");
+    let i = 0;
+    sections.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (i !== curIdx || !curLabel.dataset.init) {
+      curIdx = i; curLabel.dataset.init = 1;
+      curLabel.textContent = sections[i].dataset.title;
+      $$("a", menu).forEach((a) => a.classList.toggle("is-cur", a.dataset.sec === sections[i].id));
+      $("#jump-prev").disabled = i === 0;
+      $("#jump-next").disabled = i === sections.length - 1;
+    }
+    body.classList.toggle("on-hero", $("#room").getBoundingClientRect().top > innerHeight * 0.75);  // hides the idle mini video on phones
+    jumpNav.classList.toggle("on-hero", $("#room").getBoundingClientRect().top > innerHeight * 0.75 && !menu.classList.contains("open"));
+    const h = document.documentElement.scrollHeight - innerHeight;
+    progress.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + "%";
+  };
+  let ticking = false;
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { onScroll(); ticking = false; }); } }, { passive: true });
+  onScroll();
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea, select, dialog, [contenteditable]")) return;
+    if (e.key === "v" || e.key === "V") setMode(!body.classList.contains("watch"));
+    else if (e.key === "[") goSec(curIdx - 1);
+    else if (e.key === "]") goSec(curIdx + 1);
+  });
+
+  // ---------- popups: transcript and citations ----------
+  const pop = $("#pop"), popBody = $("#pop-body"), popTitle = $("#pop-title"), popSearch = $("#pop-search"), popQ = $("#pop-q"), popCount = $("#pop-count");
+  let popReturn = null;
+  const openPop = (title, html, { search = false } = {}) => {
+    popReturn = document.activeElement;
+    popTitle.textContent = title; popBody.innerHTML = html; enhanceTs(popBody);
+    popSearch.classList.toggle("on", search); popQ.value = ""; popCount.textContent = "";
+    pop.showModal(); popBody.scrollTop = 0;
+    if (search) popQ.focus();
+  };
+  pop.addEventListener("close", () => popReturn?.focus?.());
+  $("#pop-close").addEventListener("click", () => pop.close());
+  pop.addEventListener("click", (e) => { if (e.target === pop) pop.close(); });
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  popQ.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); pop.close(); } });
+  popQ.addEventListener("input", () => {
+    const q = popQ.value.trim();
+    const blocks = $$(":scope > p, :scope > ul, :scope > ol", popBody).filter((b) => !b.classList.contains("intro"));
+    $$("mark", popBody).forEach((m) => m.replaceWith(m.textContent));
+    popBody.normalize();
+    let n = 0;
+    blocks.forEach((b) => {
+      const hit = !q || b.textContent.toLowerCase().includes(q.toLowerCase());
+      b.classList.toggle("hide", !hit);
+      if (!hit || !q) return;
+      n++;
+      const re = new RegExp(escRe(q), "gi");
+      const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+      const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach((node) => {
+        if (!re.test(node.nodeValue)) return; re.lastIndex = 0;
+        const span = document.createElement("span");
+        span.innerHTML = esc(node.nodeValue).replace(re, (m) => `<mark>${m}</mark>`);
+        node.replaceWith(...span.childNodes);
+      });
+    });
+    popCount.textContent = q ? `${n} passage${n === 1 ? "" : "s"}` : "";
+  });
+  let transcriptHtml = null;
+  document.addEventListener("click", async (e) => {
+    const a = e.target.closest("a[data-transcript]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (!transcriptHtml) {
+      try {
+        const res = await fetch("transcript.md");
+        if (!res.ok) throw new Error(res.status);
+        let md = await res.text();
+        md = md.replace(/<!--[\s\S]*?-->/g, "").replace(/^\s*# Transcript.*\n/, "")
+          .replace(/\[(\d{1,2}):(\d{2})\]/g, (m, a1, b1) => `<a class="ts" href="?t=${a1}:${b1}">${a1}:${b1}</a>`);
+        transcriptHtml = window.marked ? marked.parse(md) : md.split(/\n\n+/).map((p) => `<p>${p}</p>`).join("");
+        transcriptHtml = '<p class="intro">A machine transcript, corrected against other machine transcripts. It is not word-perfect: [square brackets] mark doubtful words. Times match the YouTube video. Tap one to play that moment.</p>' + transcriptHtml;
+      } catch (err) { location.href = a.href; return; }
+    }
+    openPop("Transcript", transcriptHtml, { search: true });
+  });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-pop]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    const tpl = document.getElementById(a.dataset.pop);
+    openPop(tpl.dataset.title, tpl.innerHTML);
+  });
+
+  // ---------- lightbox ----------
+  const lb = $("#lightbox"), lbImg = $("#lb-img"), lbCap = $("#lb-cap"), lbOpen = $("#lb-open");
+  let lbReturn = null;
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-lightbox]");
+    if (!el || e.metaKey || e.ctrlKey || e.button !== 0) return;
+    e.preventDefault();
+    const src = el.getAttribute("href");
+    const img = el.querySelector("img");
+    lbImg.src = src; lbImg.alt = img ? img.alt : (el.dataset.caption || "");
+    lbCap.textContent = el.dataset.caption || "";
+    lbOpen.href = src;
+    lbReturn = document.activeElement;
+    lb.showModal();
+    $("#lb-close").focus();
+  });
+  $("#lb-close").addEventListener("click", () => lb.close());
+  lb.addEventListener("click", (e) => { if (e.target === lb || e.target === lbImg) lb.close(); });
+  lb.addEventListener("close", () => lbReturn?.focus?.());
+
+  // ---------- the made-up square kilometre, shared by labs 1 and 3 ----------
+  const T = JSON.parse($("#tile-data").textContent);   // T.roofs: [cell, x%, y%, w%, h%, kind]; T.n: roofs per cell; T.a: roof area per cell (m²)
+  const POP = 8000, sum = (a) => a.reduce((x, y) => x + y, 0), N = sum(T.n), A = sum(T.a);
+  const people = (w) => T.n.map((n, i) => POP * ((1 - w) * n / N + w * T.a[i] / A));   // w = weight on area; the talk uses 0.5
+  const top5 = (p) => p.map((v, i) => [v, i]).sort((x, y) => y[0] - x[0] || x[1] - y[1]).slice(0, 5);
+  const num = (n) => Math.round(n).toLocaleString("en-US");
+  const roofSvg = '<svg viewBox="0 0 1000 1000" preserveAspectRatio="none">' + `<path class="wet" d="${T.wet}"/><path class="road" d="${T.road}"/>`
+    + T.roofs.map(([x, y, w, h, k]) => `<rect class="r${k}" x="${x}" y="${y}" width="${w}" height="${h}"/>`).join("") + "</svg>";
+
+  // ---------- lab 1: place five releases knowing only one number, then see the roofs ----------
+  {
+    const cells = $("#l1-cells"), roofs = $("#l1-roofs"), say = $("#l1-say"), show = $("#l1-show"), tile = $("#l1-tile");
+    const P = people(0.5), best = sum(top5(P).map((x) => x[0]));
+    roofs.innerHTML = roofSvg;
+    let picks = new Set(), shown = false, focus = 44;
+    cells.innerHTML = P.map((_, i) => `<button type="button" data-i="${i}" tabindex="${i === focus ? 0 : -1}" aria-pressed="false"></button>`).join("");
+    const btns = $$("button", cells);
+    const draw = (msg) => {
+      tile.classList.toggle("shown", shown);
+      btns.forEach((b, i) => {
+        b.setAttribute("aria-pressed", String(picks.has(i)));
+        b.setAttribute("aria-label", `Row ${Math.floor(i / 10) + 1}, column ${i % 10 + 1}${shown ? `, ${num(P[i])} people, ${T.n[i]} roofs` : ""}${picks.has(i) ? ", release here" : ""}`);
+      });
+      show.disabled = picks.size < 5 || shown;
+      const k = picks.size, got = sum([...picks].map((i) => P[i]));
+      say.innerHTML = msg || (!shown
+        ? (k < 5 ? `${k} of 5 placed.` : "All five placed. By the map, that's 80 people a square, so 400 in reach. Now look.")
+        : k < 5 ? `${5 - k} left to place.`
+        : `The map promised 400 people. <strong>Your five squares hold about ${num(got)}.</strong> ${got >= best - 1 ? "That's the best you can do." : `The best five hold ${num(best)}. Tap one of yours to pick it up, and put it somewhere better.`}`);
+    };
+    cells.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const i = +b.dataset.i;
+      setFocus(i, false);
+      if (picks.has(i)) picks.delete(i);
+      else if (picks.size >= 5) return draw("You only have five. Tap one of yours to pick it up first.");
+      else picks.add(i);
+      draw();
+    });
+    const setFocus = (i, go = true) => { btns[focus].tabIndex = -1; focus = i; btns[i].tabIndex = 0; if (go) btns[i].focus(); };
+    cells.addEventListener("keydown", (e) => {
+      const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -10, ArrowDown: 10 }[e.key]; if (!d) return;
+      e.preventDefault();
+      const j = focus + d; if (j < 0 || j > 99 || (Math.abs(d) === 1 && Math.floor(j / 10) !== Math.floor(focus / 10))) return;
+      setFocus(j);
+    });
+    show.addEventListener("click", () => { shown = true; draw(); });
+    $("#l1-reset").addEventListener("click", () => { picks = new Set(); shown = false; draw(); });
+    draw();
+  }
+
+  // ---------- lab 2: which printed total is Kampala, and why a repeated column can't be added up ----------
+  {
+    const SAY = {
+      a: "That's more people than there were on Earth, which was about 7.8 billion.",
+      b: "That's nearly everybody on Earth, in one city.",
+      c: "Yes. It's the last total he prints, at 31:00, and he doesn't read it out.",
+    };
+    const picks = $("#l2-picks"), grid = $("#l2-grid"), PEOPLE = 864.375488;   // tile 0 in his notebook: 2 × 1 km, so 200 squares
+    const w = [...Array(200)].map((_, i) => { const x = i % 20, y = Math.floor(i / 20); return Math.max(0, Math.round(9 * Math.exp(-((x - 5) ** 2 / 14 + (y - 6) ** 2 / 7)) + 6 * Math.exp(-((x - 15) ** 2 / 8 + (y - 3) ** 2 / 6)) - 0.8)); });
+    const W = sum(w), top = Math.max(...w);
+    const mode = (share) => {
+      $("#l2-sum").setAttribute("aria-pressed", String(!share)); $("#l2-share").setAttribute("aria-pressed", String(share));
+      $("#l2-tot").textContent = num(share ? PEOPLE : PEOPLE * 200);
+      grid.innerHTML = w.map((v) => `<i style="--o:${share ? (v / top).toFixed(2) : 1}"></i>`).join("");
+      $("#l2-cap").textContent = share
+        ? "Brighter squares get more people, and empty ones get none. The shares add up to the same 864. (We made up this pattern. The first five squares in his table really had no buildings.)"
+        : "All 200 squares say 864. Add them up and each person is counted 200 times. Across the whole city, that's how you get to billions.";
+    };
+    picks.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      $$("button", picks).forEach((x) => { x.setAttribute("aria-pressed", String(x === b)); });
+      picks.classList.toggle("right", b.dataset.k === "c");
+      $("#l2-say").textContent = SAY[b.dataset.k];
+      $("#l2-why").hidden = false;
+    });
+    $("#l2-sum").addEventListener("click", () => mode(false));
+    $("#l2-share").addEventListener("click", () => mode(true));
+    mode(false);
+  }
+
+  // ---------- lab 3: slide between counting roofs and measuring them ----------
+  {
+    const R = $("#l3-w"), heat = $("#l3-heat"), say = $("#l3-say"), now = $("#l3-now");
+    $("#l3-roofs").innerHTML = roofSvg;
+    heat.innerHTML = "<i></i>".repeat(100);
+    const boxes = $$("i", heat), fac = T.factory, base = new Set(top5(people(0.5)).map((x) => x[1]));
+    const draw = () => {
+      const v = +R.value, p = people(v / 100), t = top5(p), hi = t[0][0], set = new Set(t.map((x) => x[1]));
+      boxes.forEach((b, i) => { b.style.setProperty("--o", (p[i] / hi).toFixed(3)); b.classList.toggle("top", set.has(i)); b.classList.toggle("fac", i === fac && set.has(i)); });
+      now.innerHTML = `<b>${100 - v}%</b> by number, <b>${v}%</b> by area${v === 50 ? " (his setting)" : ""}`;
+      R.setAttribute("aria-valuetext", `${100 - v}% by number of roofs, ${v}% by area`);
+      const rank = p.filter((x) => x > p[fac]).length + 1, moved = [...set].filter((i) => !base.has(i)).length;
+      say.innerHTML = `The one big roof is a factory where nobody sleeps. This split gives it <strong>${num(p[fac])} people</strong>, `
+        + (rank === 1 ? "more than any other square. You'd release mosquitoes there first." : rank <= 5 ? `which puts it at number ${rank}. You'd release mosquitoes there.` : `so it's number ${rank} and you'd leave it alone.`)
+        + (v === 50 || !moved ? "" : ` ${moved === 1 ? "One" : ["", "", "Two", "Three", "Four", "All"][moved]} of the five ${moved === 1 ? "is" : "are"} different from his.`);
+    };
+    R.addEventListener("input", draw); draw();
+  }
+})();
+</script>
+</body>
+</html>

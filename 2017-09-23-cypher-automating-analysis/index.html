@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did not bat · Anand S on Automating Analysis, Cypher 2017</title>
+<meta name="description" content="In 2017 a machine ranked what drives a cricketer's strike rate, and Tuesday made the list while the batter didn't. We ran it again: by the machine's own rules, no batter ever gets a turn.">
+<meta property="og:title" content="Did not bat">
+<meta property="og:description" content="In 2017 a machine ranked what drives a cricketer's strike rate, and Tuesday made the list while the batter didn't. We ran it again: by the machine's own rules, no batter ever gets a turn.">
+<meta property="og:image" content="https://talks.s-anand.net/2017-09-23-cypher-automating-analysis/slides/02-strike-rates.webp">
+<meta property="og:url" content="https://talks.s-anand.net/2017-09-23-cypher-automating-analysis/">
+<link rel="canonical" href="https://talks.s-anand.net/2017-09-23-cypher-automating-analysis/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20rx='2'%20fill='%2314352a'/%3E%3Crect%20x='3'%20y='4'%20width='10'%20height='8'%20rx='1'%20fill='%23f5f4e6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Saira+Condensed:wght@600;700&family=Saira+Extra+Condensed:wght@700&family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script>
+  (() => {
+    let t = null;
+    try { t = localStorage.getItem("cypher-2017-theme"); } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+:root {
+  --paper: #f1f4ee; --paper2: #e2e8de; --card: #fbfcf9; --ink: #14201a; --ink2: #304038; --muted: #526158; --line: #c2ccc1; --accent: #0f5a40; --accent-soft: #d5e7db; --good: #14603c; --good-soft: #d0ebdb; --red: #a81d17; --red-soft: #f7dcd9; --cool: #0f5a40; --cool-soft: #d5e7db; --hot: #a81d17;
+  --night: #14352a; --night2: #0c241c; --night3: #356351; --on-night: #f3f4ea; --on-night-muted: #c3d3c6; --on-night-accent: #f6e7a1; --on-night-red: #ffb0a8;
+  --plate: #f5f4e6; --plate-ink: #14201a; --red-plate: #a81d17;
+  --font-display: "Saira Condensed", "Arial Narrow", sans-serif; --font-board: "Saira Extra Condensed", "Arial Narrow", sans-serif; --font-body: "Literata", Georgia, serif; --font-ui: "Saira Semi Condensed", system-ui, sans-serif; --font-mono: "Fira Code", ui-monospace, monospace; --font-label: var(--font-ui);
+  --measure: 40rem; --pad: clamp(1rem, 4vw, 2.5rem); --dock-w: 390px;
+  --shadow: 0 1px 2px rgba(12, 36, 28, .12), 0 8px 22px rgba(12, 36, 28, .16); --ease: cubic-bezier(.2, .7, .2, 1); color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #0d1613; --paper2: #18251f; --card: #14201b; --ink: #eef3ed; --ink2: #d0dad2; --muted: #a5b3a9; --line: #34473d; --accent: #86d3ae; --accent-soft: #1f4435; --good: #8fdcb2; --good-soft: #173b2a; --red: #ff9288; --red-soft: #4c1f1c; --cool: #86d3ae; --cool-soft: #1f4435; --hot: #ff9288; --night: #0f2a21; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #0d1613; --paper2: #18251f; --card: #14201b; --ink: #eef3ed; --ink2: #d0dad2; --muted: #a5b3a9; --line: #34473d; --accent: #86d3ae; --accent-soft: #1f4435; --good: #8fdcb2; --good-soft: #173b2a; --red: #ff9288; --red-soft: #4c1f1c; --cool: #86d3ae; --cool-soft: #1f4435; --hot: #ff9288; --night: #0f2a21; color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+body { margin: 0; font-family: var(--font-body); font-size: 19px; line-height: 1.7; color: var(--ink); background: var(--paper); overflow-x: hidden; font-optical-sizing: auto; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cool); outline-offset: 2px; border-radius: 3px; }
+strong { font-weight: 600; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; line-height: 1.06; margin: 0; letter-spacing: -.005em; text-wrap: balance; }
+p { text-wrap: pretty; }
+code, .mono { font-family: var(--font-mono); font-size: .86em; }
+p code, li code { background: var(--accent-soft); color: var(--ink); padding: .05em .3em; border-radius: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: var(--paper); padding: .5rem 1rem; z-index: 2000; }
+.skip:focus { left: .5rem; top: .5rem; }
+kbd { font-family: var(--font-mono); font-size: .8em; border: 1px solid var(--line); border-radius: 4px; padding: 0 .3em; background: var(--card); }
+
+/* ---------- masthead ---------- */
+.progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--hot); box-shadow: 0 0 8px var(--hot); z-index: 1500; }
+.mast { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem var(--pad); font: 600 .8rem var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.mast a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: .55rem; }
+.mast .right { display: flex; align-items: center; gap: .8rem; }
+.theme-btn { appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); width: 2.3rem; height: 2.3rem; border-radius: 50%; cursor: pointer; display: inline-grid; place-items: center; font-size: 1rem; }
+.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- hero ---------- */
+.hero { max-width: 1320px; margin: 0 auto; padding: clamp(1.6rem, 4vw, 3.6rem) var(--pad) 2.6rem; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.kicker { font: .72rem var(--font-label); letter-spacing: .06em; color: var(--accent); margin-bottom: 1.1rem; display: flex; flex-wrap: wrap; gap: .4rem .9rem; align-items: center; text-transform: uppercase; }
+.kicker span + span::before { content: "■"; margin-right: .9rem; color: var(--line); font-size: .6rem; }
+.hero h1 { font-size: clamp(3rem, 8vw, 6.6rem); line-height: .95; letter-spacing: -.02em; }
+.dek { font-size: clamp(1.12rem, 1.8vw, 1.36rem); line-height: 1.5; color: var(--ink2); margin: 1.5rem 0 1.3rem; max-width: 38rem; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: 0 0 1.4rem; font: .92rem/1.45 var(--font-ui); max-width: 40rem; }
+.facts dt { color: var(--muted); letter-spacing: 0; font-size: .74rem; padding-top: .15rem; }
+.facts dd { margin: 0; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.2rem; }
+.btn { display: inline-flex; align-items: center; gap: .5rem; font: 600 .95rem var(--font-ui); padding: .62rem 1.05rem; border-radius: 4px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); text-decoration: none; cursor: pointer; min-height: 44px; }
+.btn.solid { background: var(--ink); color: var(--paper); }
+.btn:hover { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
+.btn.solid:hover { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.audio { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; font: .86rem var(--font-ui); color: var(--muted); }
+.audio audio { height: 38px; flex: 1 1 260px; max-width: 440px; }
+.comic { margin: 0; position: relative; }
+.comic a { display: block; background: #fffdf7; padding: 10px; border: 1px solid var(--line); box-shadow: var(--shadow), 0 0 0 1px rgba(255, 255, 255, .0); transform: rotate(.7deg); transition: transform .4s var(--ease), box-shadow .4s; cursor: zoom-in; }
+.comic a:hover, .comic a:focus-visible { transform: rotate(0) scale(1.01); box-shadow: var(--shadow), 0 0 40px rgba(255, 255, 255, .35); }
+.comic img { width: 100%; aspect-ratio: 1055 / 1491; }
+.comic figcaption { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .9rem; }
+/* ---------- reading room: story + video dock ---------- */
+.room { display: grid; grid-template-columns: minmax(0, 1fr) var(--dock-w); gap: 0 clamp(1rem, 3vw, 2.5rem); padding: 0 var(--pad); max-width: 1500px; margin: 0 auto; border-top: 1px solid var(--line); }
+body.watch .room { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.story { min-width: 0; padding-bottom: 4rem; }
+.dock { position: sticky; top: .8rem; align-self: start; margin-top: 2rem; max-height: calc(100vh - 1.6rem); display: flex; flex-direction: column; gap: .6rem; background: var(--night); color: var(--on-night); border-radius: 6px; padding: .75rem; box-shadow: var(--shadow); z-index: 300; border: 1px solid rgba(255, 255, 255, .18); }
+.dock a { color: var(--on-night-accent); }
+.dock-head { display: flex; justify-content: space-between; gap: .5rem; font: .66rem var(--font-label); letter-spacing: .04em; text-transform: uppercase; color: var(--on-night-muted); flex: none; }
+.dock-head b { color: var(--on-night-accent); font-weight: 400; }
+.vwrap { position: relative; flex: none; background: #000; aspect-ratio: 16 / 9; border-radius: 3px; overflow: hidden; }
+.vwrap iframe, .vwrap > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vwrap .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .6; }
+.vwrap .nojs { display: grid; place-items: center; color: #fff; font: 600 1rem var(--font-ui); text-align: center; padding: 1rem; z-index: 1; }
+.now { font: 500 .93rem/1.35 var(--font-ui); min-height: 2.6em; flex: none; }
+.now .t { font-family: var(--font-mono); color: var(--on-night-accent); margin-right: .45rem; }
+.now .in-story { display: block; font-size: .84rem; color: var(--on-night-muted); margin-top: .15rem; }
+.resume { display: none; flex: none; }
+.resume.show { display: block; }
+.resume button { width: 100%; font: 700 1rem var(--font-ui); background: var(--on-night-accent); color: #14171a; border: 0; border-radius: 4px; padding: .55rem 1rem; cursor: pointer; }
+.resume button:hover { background: #fff; }
+.dock-ctrls { display: flex; flex-wrap: wrap; gap: .4rem; flex: none; }
+.dbtn { appearance: none; border: 1px solid #3a4248; background: var(--night2); color: var(--on-night); border-radius: 4px; padding: .42rem .65rem; font: 600 .88rem var(--font-ui); cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; min-height: 36px; }
+.dock a.dbtn { color: var(--on-night); }
+.dbtn:hover, .dock a.dbtn:hover { background: var(--night3); color: #fff; }
+.dbtn.mode { background: var(--on-night-accent); color: #14171a; border-color: var(--on-night-accent); }
+.dbtn.mode:hover { background: #fff; color: #14171a; }
+.chapters { overflow-y: auto; min-height: 0; flex: 1 1 auto; scrollbar-width: thin; }
+.chapters summary { font: .64rem var(--font-label); text-transform: uppercase; color: var(--on-night-muted); cursor: pointer; padding: .2rem 0; }
+.chapters ol { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 1px; }
+body.watch .chapters ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .6rem; }
+.chapters li a { display: flex; gap: .55rem; align-items: baseline; padding: .28rem .45rem; border-radius: 3px; text-decoration: none; font: 500 .9rem/1.25 var(--font-ui); }
+.dock .chapters li a { color: var(--on-night); }
+.chapters li a .ct { font: .74rem var(--font-mono); color: var(--on-night-accent); flex: 0 0 auto; }
+.chapters li a:hover { background: var(--night2); }
+.dock .chapters li a.is-now { background: var(--on-night-accent); color: #14171a; }
+.chapters li a.is-now .ct { color: #14171a; }
+.chapters li a.in-view { box-shadow: inset 3px 0 0 var(--on-night-red); }
+.dock .dock-min { display: none; }
+body.watch .story { font-size: 17px; }
+body.watch .story .chap { opacity: .62; transition: opacity .3s; }
+body.watch .story .chap.is-now, body.watch .story .chap:hover, body.watch .story .chap:focus-within { opacity: 1; }
+
+/* ---------- story typography ---------- */
+.chap { position: relative; padding: 3.2rem 0 1rem; scroll-margin-top: 1rem; }
+.chap > * { max-width: var(--measure); margin-left: auto; margin-right: auto; }
+.chap > .wide { max-width: 54rem; }
+.chap > .band { max-width: none; }
+.chap p { margin: 0 auto 1.15rem; }
+.act { font: .7rem var(--font-label); text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: .7rem; margin-bottom: .9rem; }
+.act::after { content: ""; flex: 1; border-top: 1px dashed var(--line); }
+.act a.ts { font-size: .72rem; }
+.chap h2 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); margin-bottom: 1.3rem; }
+.chap h2 em { color: var(--accent); font-style: normal; }
+.lede { font-size: 1.14em; line-height: 1.58; }
+.lede::first-letter { font-family: var(--font-display); float: left; font-size: 4.2em; line-height: .8; margin: .06em .1em 0 0; color: var(--accent); }
+
+/* timestamp chips */
+a.ts { display: inline-flex; align-items: center; gap: .18rem; font: 600 .74rem/1 var(--font-mono); color: var(--ink); background: var(--accent-soft); border: 1px solid transparent; padding: .24rem .42rem .22rem .3rem; border-radius: 3px; text-decoration: none; vertical-align: .12em; white-space: nowrap; }
+a.ts:hover { border-color: var(--accent); }
+a.ts .bi { font-size: .9em; color: var(--accent); }
+a.ts.flash { animation: flash 1.4s var(--ease); }
+@keyframes flash { 0%, 40% { background: var(--hot); color: #14171a; box-shadow: 0 0 16px var(--hot); } 100% { background: var(--accent-soft); } }
+
+/* quotes: spoken words in the recording */
+.said { margin: 2rem auto; padding: .2rem 0 .2rem 1.3rem; border-left: 4px solid var(--hot); }
+.said p { font-family: var(--font-display); font-size: clamp(1.4rem, 2.5vw, 1.8rem); line-height: 1.24; margin: 0 0 .55rem; }
+.said cite { display: block; font: normal .84rem var(--font-ui); color: var(--muted); }
+.said cite a.ts { margin-left: .3rem; }
+.said.red { border-color: var(--red); }
+
+/* breakout bands (full-bleed across the story column only) */
+.band { width: 100vw; margin-left: calc(50% - 50vw); padding: clamp(2.2rem, 5vw, 3.8rem) var(--pad); margin-top: 2.2rem; margin-bottom: 2.4rem; }
+@media (min-width: 1000px) { .room .band { width: calc(100% + 2 * var(--pad)); margin-left: calc(-1 * var(--pad)); } }
+.band > .inner { max-width: 1100px; margin: 0 auto; }
+.band.night { background: var(--night); color: var(--on-night); background-image: radial-gradient(ellipse at 80% 0%, rgba(255, 255, 255, .12), transparent 60%); }
+.band.night a { color: var(--on-night-accent); }
+.band.night strong { color: #fff; }
+.band.night .cap, .band.night figcaption, .band.night .muted { color: var(--on-night-muted); }
+.band.night .band-label { color: var(--on-night-accent); }
+.band.night a.ts { background: rgba(255, 255, 255, .16); color: var(--on-night); }
+.band.night a.ts .bi { color: var(--on-night-accent); }
+.band.paper2 { background: var(--paper2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.band.paper2 .band-label { color: var(--accent); }
+.band-label { font: .7rem var(--font-label); text-transform: uppercase; margin-bottom: .8rem; display: flex; gap: .5rem; align-items: center; }
+.band h3 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: .8rem; }
+.band .big { font-family: var(--font-display); font-size: clamp(1.9rem, 4.2vw, 3.2rem); line-height: 1.1; margin: 0 0 1rem; max-width: 52rem; }
+.cap { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .7rem; }
+figure { margin: 2rem auto; }
+figure img { width: 100%; border-radius: 3px; }
+figcaption { font: .84rem/1.5 var(--font-ui); color: var(--muted); margin-top: .65rem; }
+figcaption b { color: var(--ink); }
+.band.night figcaption b { color: var(--on-night); }
+a[data-lightbox] { display: block; cursor: zoom-in; }
+.frame { position: relative; }
+.frame .stamp { position: absolute; left: .6rem; top: .6rem; font: .62rem var(--font-label); background: rgba(10, 12, 15, .82); color: var(--on-night-accent); padding: .25rem .45rem; border-radius: 2px; pointer-events: none; }
+
+/* notes */
+.note { margin: 2rem auto; padding: 1rem 1.2rem; border: 1px solid var(--line); border-left: 4px solid var(--cool); background: var(--card); font-size: .95rem; line-height: 1.55; border-radius: 0 4px 4px 0; }
+.note b.h { display: block; font: .66rem var(--font-label); text-transform: uppercase; color: var(--cool); margin-bottom: .3rem; }
+.note.warn { border-left-color: var(--red); }
+.note.warn b.h { color: var(--red); }
+.note p:last-child { margin-bottom: 0; }
+.tip { border-bottom: 1px dotted var(--accent); cursor: help; position: relative; }
+.tip::after { content: attr(data-tip); position: absolute; left: 50%; bottom: 135%; transform: translateX(-50%); width: min(260px, 70vw); padding: .55rem .7rem; background: var(--night); color: var(--on-night); font: 400 .8rem/1.45 var(--font-ui); border-radius: 3px; display: none; pointer-events: none; z-index: 50; text-transform: none; letter-spacing: 0; }
+.tip:hover::after, .tip:focus::after { display: block; }
+.cite { font: 600 .64rem/1 var(--font-mono); color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: .14rem .3rem; text-decoration: none; vertical-align: .25em; margin-left: .12rem; }
+.cite:hover { background: var(--accent); color: var(--paper); }
+
+/* takeaways */
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.card { background: var(--night2); border: 1px solid rgba(255,255,255,.08); border-radius: 6px; padding: 1.1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .5rem; }
+.card .n { font: .7rem var(--font-label); color: var(--on-night-accent); }
+.card h4 { font-size: 1.35rem; color: var(--on-night); }
+.card p { margin: 0; font: .92rem/1.5 var(--font-ui); color: var(--on-night-muted); }
+
+/* evidence ledger */
+.ledger-wrap { overflow-x: auto; }
+.ledger { width: 100%; border-collapse: collapse; font: .86rem/1.45 var(--font-ui); }
+.ledger th, .ledger td { text-align: left; vertical-align: top; padding: .55rem .6rem; border-bottom: 1px solid var(--line); }
+.ledger th { font: .64rem var(--font-label); text-transform: uppercase; color: var(--muted); }
+.st { display: inline-block; font: 600 .72rem var(--font-ui); padding: .12rem .45rem; border-radius: 999px; white-space: nowrap; }
+.st.ok { background: var(--good-soft); color: var(--good); }
+.st.ctx { background: var(--accent-soft); color: var(--ink); }
+.st.ours { background: var(--cool-soft); color: var(--cool); }
+
+/* footer */
+footer.site { max-width: 1100px; margin: 0 auto; padding: 2.5rem var(--pad) 6rem; font: .88rem/1.6 var(--font-ui); color: var(--ink2); display: grid; gap: .8rem; border-top: 1px solid var(--line); }
+footer.site .muted { color: var(--muted); }
+
+/* ---------- jump nav ---------- */
+.jump { position: fixed; left: 1rem; bottom: 1rem; z-index: 500; display: flex; align-items: center; gap: .2rem; background: var(--night); color: var(--on-night); border-radius: 999px; padding: .25rem; box-shadow: var(--shadow); border: 1px solid rgba(255, 255, 255, .25); transition: opacity .3s, transform .3s; }
+.jump.on-hero { opacity: 0; pointer-events: none; transform: translateY(1rem); }
+.jump button { background: none; border: 0; color: inherit; font: 600 .9rem var(--font-ui); cursor: pointer; padding: .5rem .75rem; border-radius: 999px; display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; }
+.jump button:hover:not(:disabled) { background: var(--night3); }
+.jump button:disabled { opacity: .35; cursor: default; }
+.jump-cur span { max-width: 15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jump-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .35); z-index: 480; display: none; }
+.jump-backdrop.open { display: block; }
+.jump-menu { position: fixed; left: 1rem; bottom: 4.4rem; width: min(46rem, calc(100vw - 1.4rem)); max-height: 70vh; overflow-y: auto; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 1rem; z-index: 490; display: none; }
+.jump-menu.open { display: block; }
+.jm-group { font: .64rem var(--font-label); text-transform: uppercase; color: var(--accent); margin: .6rem 0 .35rem; }
+.jm-group:first-child { margin-top: 0; }
+.jump-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.jump-grid a { display: block; padding: .45rem .6rem; border-radius: 4px; text-decoration: none; color: var(--ink); font: 600 .9rem/1.25 var(--font-ui); border: 1px solid transparent; }
+.jump-grid a small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; margin-top: .1rem; }
+.jump-grid a:hover { border-color: var(--line); background: var(--paper); }
+.jump-grid a.is-cur { background: var(--accent-soft); border-color: var(--accent); }
+
+/* ---------- dialogs ---------- */
+dialog { border: 0; padding: 0; }
+dialog::backdrop { background: rgba(5, 6, 8, .72); }
+.pop { width: min(48rem, calc(100vw - 1.4rem)); max-height: calc(100vh - 2rem); background: var(--paper); color: var(--ink); border-radius: 8px; box-shadow: var(--shadow); }
+.pop[open] { display: flex; flex-direction: column; }
+.pop-head { display: flex; justify-content: space-between; align-items: center; padding: .8rem 1.2rem; border-bottom: 1px solid var(--line); }
+.pop-head h3 { font-size: 1.5rem; }
+.pop-head button { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 4px; padding: .4rem .75rem; font: 600 .9rem var(--font-ui); cursor: pointer; min-height: 40px; }
+.pop-search { display: none; align-items: center; gap: .6rem; padding: .6rem 1.2rem; border-bottom: 1px solid var(--line); font: .9rem var(--font-ui); }
+.pop-search.on { display: flex; }
+.pop-search input { flex: 1; min-width: 0; font: 1rem var(--font-ui); padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: var(--ink); }
+.pop-body { overflow-y: auto; padding: 1rem 1.4rem 1.6rem; font-size: 1.02rem; line-height: 1.65; }
+.pop-body p { margin: 0 0 .9rem; }
+.pop-body ul, .pop-body ol { margin: 0 0 .9rem 1.4rem; padding: 0; }
+.pop-body li { margin-bottom: .3rem; }
+.pop-body blockquote { margin: 0 0 .9rem; padding-left: .9rem; border-left: 3px solid var(--line); }
+.pop-body h1, .pop-body h2, .pop-body h3 { font-size: 1.4rem; margin: 1rem 0 .5rem; }
+.pop-body pre { background: var(--night); color: #f6f7f5; padding: .8rem; border-radius: 4px; overflow-x: auto; font: .82rem/1.55 var(--font-mono); }
+.pop-body pre code { background: none; color: inherit; padding: 0; }
+.pop-body .intro { font: italic .95rem/1.5 var(--font-ui); color: var(--muted); }
+.pop-body .hide { display: none; }
+.pop-body mark { background: var(--accent-soft); color: inherit; outline: 1px solid var(--accent); }
+.lightbox { background: #14171a; color: #fff; width: min(96vw, 1400px); max-height: 96vh; border-radius: 6px; }
+.lightbox[open] { display: flex; flex-direction: column; }
+.lightbox img { max-height: calc(96vh - 4.5rem); width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; cursor: zoom-out; }
+.lb-bar { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: .6rem 1rem; font: .9rem/1.4 var(--font-ui); flex-wrap: wrap; }
+.lb-act { display: flex; gap: .8rem; align-items: center; }
+.lb-bar a { color: #ffe04a; white-space: nowrap; }
+.lb-bar button { background: transparent; color: #fff; border: 1px solid #8b979d; border-radius: 4px; padding: .35rem .75rem; cursor: pointer; font: 600 .95rem var(--font-ui); min-height: 40px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1200px) { :root { --dock-w: 330px; } .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 999px) {
+  .hero { grid-template-columns: 1fr; }
+  .comic { max-width: 560px; width: 100%; margin: 0 auto; }
+  .room { display: block; }
+  .dock { position: fixed; right: .7rem; bottom: 4.4rem; top: auto; margin: 0; width: min(52vw, 280px); max-height: none; padding: .45rem; gap: .4rem; }
+  .dock .dock-head, .dock .now, .dock .chapters, .dock .dock-ctrls .wide-only { display: none; }
+  .dock .dbtn { padding: .35rem .5rem; font-size: .84rem; flex: 1 1 auto; justify-content: center; }
+  .dock .dock-min { display: inline-flex; }
+  body.dock-collapsed:not(.watch) .dock .vwrap { height: 0; aspect-ratio: auto; visibility: hidden; }
+  body.dock-collapsed:not(.watch) .dock { width: auto; }
+  body.dock-collapsed:not(.watch) .dock .resume { display: none; }
+  body.watch .dock { left: 0; right: 0; top: 0; bottom: auto; width: auto; border-radius: 0 0 6px 6px; padding: .5rem .6rem .6rem; }
+  body.watch .dock .now { display: block; font-size: .88rem; min-height: 0; }
+  body.watch .dock .now .in-story { display: none; }
+  body.watch .dock .dock-min { display: none; }
+  body.watch { padding-top: var(--dock-h, 0px); }
+  body.watch .chap { scroll-margin-top: calc(var(--dock-h, 0px) + .5rem); }
+  body.watch .story .chap { opacity: .92; }
+  .jump { left: .7rem; bottom: .7rem; }
+  .jump-menu { left: .7rem; }
+}
+@media (max-width: 720px) {
+  body { font-size: 18px; }
+  .cards { grid-template-columns: 1fr; }
+  .jump-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jump-cur span { max-width: 8rem; }
+  .mast .right > span { display: none; }
+  .said { padding-left: 1rem; }
+  .ledger thead { display: none; }
+  .ledger tr { display: block; border-bottom: 1px solid var(--line); padding: .4rem 0; }
+  .ledger td { display: block; border: 0; padding: .15rem 0; }
+}
+/* ---------- this story: a hand-worked cricket scoreboard ---------- */
+h1, h2, h3, h4 { font-weight: 700; letter-spacing: 0; }
+.plate { display: inline-block; font-family: var(--font-board); font-weight: 700; background: var(--plate); color: var(--plate-ink); border-radius: 3px; padding: .02em .22em .04em; line-height: 1; box-shadow: 0 .05em 0 #b9bba9, 0 .1em .22em rgba(0,0,0,.45); position: relative; }
+.plate::before, .plate::after { content: ""; position: absolute; top: .07em; width: .07em; height: .07em; border-radius: 50%; background: #6b7467; }
+.plate::before { left: .09em; } .plate::after { right: .09em; }
+.mast { font: 600 .98rem var(--font-ui); letter-spacing: 0; text-transform: none; border-bottom: 0; background: var(--night); color: var(--on-night-muted); }
+.mast a { color: var(--on-night); }
+.theme-btn { background: transparent; color: var(--on-night); border-color: var(--night3); } .theme-btn:hover { color: #fff; border-color: #fff; }
+.ground { background: var(--night); color: var(--on-night); border-bottom: 10px solid var(--night2); }
+.hero { grid-template-columns: minmax(0, 1.6fr) minmax(0, .72fr); padding-top: clamp(1.2rem, 3vw, 2.6rem); padding-bottom: 3rem; }
+.hero h1 { font-size: clamp(4.6rem, 11.3vw, 10.3rem); line-height: .98; letter-spacing: -.01em; text-transform: uppercase; display: flex; flex-wrap: wrap; gap: .09em .1em; }
+.hero a { color: var(--on-night-accent); }
+.dek { color: var(--on-night); font-size: clamp(1.2rem, 1.75vw, 1.45rem); line-height: 1.48; margin-top: 1.9rem; max-width: 42rem; } .dek strong { color: #fff; }
+.facts { font-size: 1.02rem; } .facts dt { color: var(--on-night-muted); font-size: 1.02rem; padding-top: 0; }
+.btn { border-color: var(--plate); color: var(--on-night); } .hero a.btn { color: var(--on-night); }
+.hero a.btn.solid { background: var(--plate); color: var(--plate-ink); border-color: var(--plate); }
+.btn:hover, .hero a.btn:hover, .hero a.btn.solid:hover { background: var(--red-plate); border-color: var(--red-plate); color: #fff; }
+.audio { color: var(--on-night-muted); font-size: .98rem; }
+.comic a { transform: none; padding: 0; background: #fff; border: 0; overflow: hidden; }
+.comic a:hover, .comic a:focus-visible { transform: none; box-shadow: 0 0 0 4px var(--plate); }
+.comic img { aspect-ratio: 1530 / 2720; }
+.comic figcaption { color: var(--on-night-muted); font-size: .95rem; }
+.room { border-top: 0; }
+.dock-head, .chapters summary, .jm-group, .ledger th { font: 600 .95rem var(--font-ui); text-transform: none; letter-spacing: 0; } .dock-head b { font-weight: 600; }
+.act { font: 600 1rem var(--font-ui); text-transform: none; color: var(--muted); } .act::after { content: none; }
+.chap h2 { font-size: clamp(2.5rem, 5.2vw, 4.1rem); line-height: .98; }
+.chap h3.sub { font-size: clamp(1.6rem, 2.6vw, 2rem); margin-top: 2.6rem; margin-bottom: .8rem; }
+.lede { font-size: 1.16em; line-height: 1.52; } .lede::first-letter { float: none; font: inherit; margin: 0; color: inherit; }
+.chap ul { padding-left: 1.2rem; } .chap ul li { margin-bottom: .7rem; }
+.said { border-left: 0; padding: 0; margin: 2.2rem auto; }
+.said p { font-family: var(--font-body); font-style: italic; font-weight: 500; font-size: clamp(1.4rem, 2.5vw, 1.8rem); line-height: 1.32; }
+.said p::before { content: "“"; margin-left: -.42em; } .said p::after { content: "”"; }
+.said.big-q p { font-family: var(--font-display); font-style: normal; font-weight: 700; font-size: clamp(2.1rem, 4.6vw, 3.5rem); line-height: 1.04; color: var(--accent); }
+.said cite { font-size: 1rem; }
+figure img { border-radius: 0; } figcaption, .cap { font-size: .98rem; }
+.steps { list-style: none; counter-reset: s; padding: 0; margin: 1.4rem auto 2rem; }
+.steps li { counter-increment: s; display: flex; align-items: center; gap: .9rem; font: 600 1.4rem/1.25 var(--font-display); padding: .5rem 0; }
+.steps li::before { content: counter(s); flex: none; font: 700 1.9rem/1 var(--font-board); background: var(--plate); color: var(--plate-ink); border-radius: 3px; padding: .18em .42em; box-shadow: 0 1px 0 #b9bba9, 0 2px 5px rgba(0,0,0,.3); }
+.asks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 1.8rem auto 2rem; }
+.ask { background: var(--card); padding: 1.1rem 1.15rem 1.2rem; font-family: var(--font-ui); }
+.ask b { display: block; font: 700 1.5rem/1.08 var(--font-display); margin-bottom: .5rem; }
+.ask p { margin: 0; font-size: 1.05rem; line-height: 1.42; color: var(--ink2); }
+.ask.us { background: var(--paper2); }
+.code { background: var(--night); color: var(--on-night); padding: 1.1rem 1.2rem; overflow-x: auto; font: .98rem/1.6 var(--font-mono); border-radius: 3px; margin: 1.4rem auto .3rem; } .code code { font-size: 1em; } code, pre, .ts { font-variant-ligatures: none; }
+.st.bad { background: var(--red-soft); color: var(--red); } .st { font-size: .9rem; border-radius: 3px; } .ledger { font-size: 1.02rem; }
+.btn, .dock, .dbtn, .vwrap, .card, .jump-menu, .pop, .lightbox, a.ts, .cite { border-radius: 3px; }
+.band.night { background-image: none; } .band h3 { font-size: clamp(2rem, 3.6vw, 2.9rem); margin-bottom: 1.2rem; }
+.card { background: var(--night2); border: 0; } .card h4 { font-size: 1.65rem; line-height: 1.05; } .card p { font-size: 1.08rem; color: var(--on-night); }
+
+/* labs */
+.lab { background: var(--card); color: var(--ink); border: 1.5px solid var(--line); border-radius: 3px; padding: clamp(1rem, 2.6vw, 1.7rem); margin: 2.6rem auto; font-family: var(--font-ui); }
+.chap > .lab.wide { max-width: 56rem; }
+.lab h3 { font-size: clamp(1.7rem, 3vw, 2.2rem); margin-bottom: .4rem; }
+.lab p { font: 1.1rem/1.45 var(--font-ui); margin: 0 0 .9rem; }
+.lab .small { font-size: 1rem; color: var(--muted); margin: .8rem 0 0; }
+.verdict { min-height: 4.4em; }
+.barctl { margin: 0 0 1.1rem; } .barctl label { display: block; font: 600 1.12rem/1.4 var(--font-ui); margin-bottom: .35rem; }
+.barctl output { font: 700 1.6rem/1 var(--font-board); color: var(--accent); padding: 0 .1em; }
+.barctl input { width: 100%; height: 44px; margin: 0; accent-color: var(--red-plate); cursor: pointer; }
+.board { background: #14352a; color: #f3f4ea; padding: .5rem 1.1rem .8rem; border: 8px solid #0c241c; margin-bottom: 1rem; }
+.bhead, .brow { display: grid; grid-template-columns: minmax(6.5rem, 1fr) 9.5rem minmax(0, 1.7fr); gap: .8rem; align-items: center; }
+.bhead { font: 600 1rem var(--font-ui); color: #c3d3c6; padding: .4rem 0 .2rem; }
+.brow { min-height: 3.7rem; border-top: 1px solid #2c5545; }
+.bn { font: 700 1.65rem/1 var(--font-display); } .bp .plate { font-size: 2.2rem; padding: .1em .26em; }
+.bw { font: 1.1rem/1.25 var(--font-ui); } .brow.dnb .bn, .brow.dnb .bw { color: #c3d3c6; }
+.brow.top .plate { background: var(--red-plate); color: #fff; box-shadow: 0 .05em 0 #6d120f, 0 .1em .22em rgba(0,0,0,.45); }
+.brow.top .plate::before, .brow.top .plate::after { background: #f1c9c5; }
+.hook { display: block; width: 14px; height: 18px; margin-left: 1.6rem; border: 3px solid #93a99a; border-top-color: transparent; border-left-color: transparent; border-radius: 0 0 12px 12px; transform: rotate(20deg); }
+.lbtn { appearance: none; font: 600 1.08rem/1.2 var(--font-ui); min-height: 46px; padding: .5rem 1rem; border-radius: 3px; border: 1.5px solid var(--accent); background: var(--accent); color: var(--paper); cursor: pointer; }
+.lbtn:hover { background: var(--ink); border-color: var(--ink); } .lbtn.quiet { background: transparent; color: var(--ink); border-color: var(--muted); } .lbtn.quiet:hover { background: var(--accent-soft); }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+#sh-svg { width: 100%; display: block; margin: .9rem 0 .4rem; font-family: var(--font-ui); }
+#sh-svg text { fill: var(--ink); font-size: 17px; } #sh-svg .ax { fill: var(--muted); }
+#sh-svg .b { fill: var(--accent); } #sh-svg .b.over { fill: var(--red); } #sh-svg .rl { stroke: var(--red); stroke-width: 2.5; } #sh-svg .base { stroke: var(--line); }
+#sh-svg .rt { fill: var(--red); font-weight: 700; }
+
+@media (max-width: 1500px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1200px) { .asks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 999px) { .hero { grid-template-columns: 1fr; } .comic { max-width: 420px; } }
+@media (max-width: 720px) {
+  .cards, .asks { grid-template-columns: 1fr; }
+  .hero h1 { font-size: clamp(3.5rem, 18.6vw, 8.4rem); }
+  .board { padding: .3rem .7rem .5rem; border-width: 5px; }
+  .bhead { display: none; }
+  .brow { grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .6rem; padding: .55rem 0; } .brow:first-of-type { border-top: 0; }
+  .bw { grid-column: 1; grid-row: 2; } .bp { grid-column: 2; grid-row: 1 / span 2; } .hook { margin-right: 1.6rem; }
+  #sh-svg text { font-size: 25px; }
+}
+body.watch .story .chap { opacity: 1; }
+body.watch .story .chap.is-now h2 { text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: .07em; text-underline-offset: .12em; }
+@media (max-width: 999px) { body.on-hero:not(.watch):not(.playing) .dock { opacity: 0; visibility: hidden; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<div class="progress" id="progress"></div>
+<header class="mast">
+  <a href="../">S Anand · Talks</a>
+  <span class="right"><span>Cypher 2017 · Bengaluru</span><button class="theme-btn" id="theme-btn" type="button" aria-label="Switch between light and dark theme"><i class="bi bi-circle-half" aria-hidden="true"></i></button></span>
+</header>
+
+<div class="ground">
+<section class="hero" aria-labelledby="page-title">
+  <div>
+    <h1 id="page-title"><span class="plate">Did</span> <span class="plate">not</span> <span class="plate">bat</span></h1>
+    <p class="dek">In 2017 Anand told a hall of analysts what drives a cricketer's strike rate, as ranked by a machine: the opponent, the ground, the team and, oddly, Tuesday. The batter seemed to make no difference. <strong>We ran the numbers again. By the machine's own rules, no batter ever gets a turn.</strong></p>
+    <dl class="facts">
+      <dt>Talk</dt><dd><em>Automating Analysis</em>, at <a href="https://www.prnewswire.com/in/news-releases/cypher-2017-indias-most-exciting-analytics-summit-concludes-successfully-649206693.html">Cypher 2017</a>, Analytics India Magazine's summit in Bengaluru</dd>
+      <dt>When</dt><dd>Saturday 23 September 2017</dd>
+      <dt>Who</dt><dd><a href="https://www.s-anand.net/">Anand S</a>, then CEO of Gramener</dd>
+    </dl>
+    <div class="hero-actions">
+      <a class="btn solid" href="#tuesday"><i class="bi bi-book" aria-hidden="true"></i> Read the story</a>
+      <a class="btn" href="?view=video" id="hero-watch"><i class="bi bi-play-btn" aria-hidden="true"></i> Watch the talk</a>
+      <a class="btn" href="transcript.md" data-transcript><i class="bi bi-file-text" aria-hidden="true"></i> Transcript</a>
+    </div>
+    <div class="audio">
+      <span><i class="bi bi-headphones" aria-hidden="true"></i> Audio only (44 min)</span>
+      <audio controls preload="none">
+        <source src="https://github.com/sanand0/talks/releases/download/talks/2017-09-23-cypher-automating-analysis.opus" type="audio/ogg; codecs=opus">
+      </audio>
+    </div>
+  </div>
+  <figure class="comic">
+    <a href="comic-page.avif" data-lightbox data-caption="The story as an eight-panel comic, drawn with Gemini in 2026. An interpretation, not footage.">
+      <img src="comic-page.avif" width="1530" height="2720" fetchpriority="high" alt="Eight-panel comic titled ‘Did not bat’. 1: on a cricket ground a colleague asks Anand, What drives strike rates? 2: Anand hands a small robot a tall stack of scorecards; caption, Let the machine try every column. 3: the robot hangs four plates on a scoreboard: Opponent, Ground, Team, Tuesday; caption, It ranked four. 4: on stage, Anand spreads his hands: We don't know why this is. 5: the robot stops a queue of batters at a gate; caption, Not enough innings. Nobody got in. 6: Anand points at a fifth row, Batter, with an empty hook; caption, Empty is not zero. 7: a batter hits the ball over the scoreboard; caption, The batter mattered most. 8: Anand and the robot sit together on the grass; caption, The machine counts. You ask what it skipped.">
+    </a>
+    <figcaption>Drawn with Gemini in 2026, so an interpretation, not footage. “We don't know why this is” is his line. The captions are ours. Tap to enlarge.</figcaption>
+  </figure>
+</section>
+</div>
+
+<div class="room" id="room">
+<main class="story" id="story">
+
+<section class="chap" id="tuesday" data-act="The result" data-title="Play on a Tuesday">
+  <div class="act"><a class="ts" href="?t=00:16">00:16</a></div>
+  <h2>Play on a Tuesday</h2>
+  <p class="lede">In 2012 a colleague came to Anand with a question about cricket. What drives a batter's strike rate? “I mean, how do we get this to go faster?”</p>
+  <p>A strike rate is the number of runs scored per hundred balls. The site Howstat had one for every innings that anyone had ever played in a one-day international. So Anand's team scraped it, and let a program try every column. <strong>For each one, it asked: who scores fastest, and how far above average are they?</strong></p>
+  <figure class="wide">
+    <a href="slides/02-strike-rates.webp" data-lightbox data-caption="00:22. The opening slide: 2012, a colleague asked… What explains cricketers' strike rates?"><img src="slides/02-strike-rates.webp" width="1280" height="720" loading="lazy" alt="Anand on a dark stage beside a large screen showing a batsman mid-stroke and the words: 2012, a colleague asked, what explains cricketers' strike rates?"></a>
+    <figcaption>The question that starts the talk. <a class="ts" href="?t=00:22">00:22</a></figcaption>
+  </figure>
+  <p>On stage, he reads out the ranking. The country you play against comes first, worth 16%. <a class="ts" href="?t=03:14">03:14</a> The ground comes second, and that's useful, because a team can choose where to play. The country you play <em>for</em> comes third, which is no use to anyone. You can't just announce that you're playing for South Africa now.</p>
+  <p>Fourth is the day of the week.</p>
+  <blockquote class="said big-q">
+    <p>For some reason, players score significantly more when they play on Tuesdays.</p>
+    <cite>Anand · <a class="ts" href="?t=04:14">04:14</a></cite>
+  </blockquote>
+  <p>“Now, we don't know why this is,” he says. Then he moves on to the things that don't matter, and says something stranger than Tuesday.</p>
+  <blockquote class="said">
+    <p>The player does not have a significant impact.</p>
+    <cite>Anand · <a class="ts" href="?t=05:02">05:02</a></cite>
+  </blockquote>
+  <p>If that's right, <strong>it makes no difference who is holding the bat.</strong> When the questions come, nobody asks about it.</p>
+</section>
+
+<section class="chap" id="same" data-act="The method" data-title="The same question every year">
+  <div class="act"><a class="ts" href="?t=05:26">05:26</a></div>
+  <h2>The same question every year</h2>
+  <p>Anand hadn't come to talk about cricket. He'd come because clients kept bringing him that one question in different clothes: <strong>what explains this number?</strong></p>
+  <div class="asks wide">
+    <div class="ask"><b>Why do our birds die?</b><p>A poultry company. The best floor for a chick turned out to be coir, the fibre from coconut husks. He puts the gain at ₹13 crore in one quarter. <a class="ts" href="?t=18:12">18:12</a></p></div>
+    <div class="ask"><b>Why are our requests so slow?</b><p>A pharmaceutical company. It depended on which division sent the request. The country made no difference. <a class="ts" href="?t=18:28">18:28</a></p></div>
+    <div class="ask"><b>What explains students' marks?</b><p>A national school survey. Mostly, the parents: their education and their jobs. <a class="ts" href="?t=15:49">15:49</a></p></div>
+    <div class="ask"><b>What lifts our ratings?</b><p>Star TV, about the sitcom <a href="https://en.wikipedia.org/wiki/May_I_Come_In_Madam%3F"><em>May I Come In Madam?</em></a> Its lead does well in every costume except jeans. <a class="ts" href="?t=19:28">19:28</a></p></div>
+    <div class="ask"><b>Why do our people leave?</b><p>A bank. How many library books you borrow says more than how well you perform. <a class="ts" href="?t=19:54">19:54</a></p></div>
+    <div class="ask us"><b>How did he apologise?</b><p>To viewers of the sitcom: “if it became more monotonous after 2016, then you probably know whom to blame.” <a class="ts" href="?t=19:51">19:51</a></p></div>
+  </div>
+  <p>Birds, exams, jeans. The question has the same shape each time, and so does the answer. “That, to me, constitutes a pattern.” <a class="ts" href="?t=06:53">06:53</a> And if it's a pattern, <strong>a machine can do it.</strong></p>
+</section>
+
+<section class="chap" id="recipe" data-act="The method" data-title="Three steps in a spreadsheet">
+  <div class="act"><a class="ts" href="?t=07:00">07:00</a></div>
+  <h2>Three steps in a spreadsheet</h2>
+  <p>He warns the hall that there will be no neural networks. Whenever he mentions them, people get excited, and excitement isn't the point.</p>
+  <blockquote class="said">
+    <p>People often mistake entertainment for education. Education often comes with a lot of pain.</p>
+    <cite>Anand · <a class="ts" href="?t=07:26">07:26</a></cite>
+  </blockquote>
+  <p>Then he opens Excel. The rows are school students in Maharashtra. He makes a pivot table: do children who use calculators at home get better marks in maths? They do, by almost three points. What about children who use computers every day? They're about eight points <em>worse</em> off than children who don't. <a class="ts" href="?t=13:12">13:12</a> So computers go above calculators on the list.</p>
+  <p>That's all it takes. He sums it up later: <a class="ts" href="?t=20:44">20:44</a></p>
+  <ol class="steps">
+    <li>Take every column.</li>
+    <li>See how much the result varies across it.</li>
+    <li>Rank them. The top ones are important.</li>
+  </ol>
+  <p>He's careful about what this shows. Maybe calculators help with maths, or maybe children who like maths use calculators. But he won't have it called useless.</p>
+  <blockquote class="said">
+    <p>Correlation is useful in itself. That's throwing the baby out with the bathwater.</p>
+    <cite>Anand · <a class="ts" href="?t=11:32">11:32</a></cite>
+  </blockquote>
+  <p>He also admits to “skipping a lot of the nitty-gritties”, such as getting rid of outliers and testing for significance. <a class="ts" href="?t=21:02">21:02</a> It's a fair thing to skip in a 35-minute talk. <strong>It's also where the batters went.</strong></p>
+</section>
+
+<section class="chap" id="blank" data-act="The blank" data-title="Did not bat">
+  <div class="act"><span>What we found in 2026</span></div>
+  <h2>Two rows with nothing on them</h2>
+  <p>Anand's team put both the <a href="https://github.com/sanand0/pyconindia2012-autolysis">cricket data</a> and the <a href="https://github.com/gramener/autolysis">program</a> online. You can read 21 innings on his slide, and all 21 are in the file. So we applied the program's own rules to it.</p>
+  <figure class="wide">
+    <a href="slides/03-one-day-data.webp" data-lightbox data-caption="00:27. Let's take one day cricket data: country, player, runs, strike rate, date, ground and opponent."><img src="slides/03-one-day-data.webp" width="1280" height="720" loading="lazy" alt="The big screen shows a table titled Let's take one day cricket data, with columns for country, player, runs, score rate, match date, ground and versus."></a>
+    <figcaption>His data on the big screen. Every readable row matches the public file, which has 55,926 innings up to October 2011. <a class="ts" href="?t=00:27">00:27</a></figcaption>
+  </figure>
+  <p>It gave back his ranking, in his order, with his 16%. It also left two rows empty: the date, and the batter. <strong>Neither was a zero. The program had nothing to say about them.</strong></p>
+  <p>The reason is two lines long.</p>
+  <pre class="code" tabindex="0" role="region" aria-label="Code from the autolysis library"><code>biggies = sizes[sizes &gt;= min_size].index
+# ... and at least 2 groups overall, to compare.
+if len(biggies) &lt; 2:
+    continue</code></pre>
+  <p class="cap">From <a href="https://github.com/gramener/autolysis/blob/master/autolysis/__init__.py">autolysis</a>, Gramener's automated analysis library, as it stood the year before the talk.</p>
+  <p>The program ignores any group with less than 1% of the data. It's a sensible rule. Without it, the fastest batter in history is Johann Louw, who had one innings and made 23 off seven balls. Anand has fun with this on stage: “play only seven balls in your career”. <a class="ts" href="?t=02:11">02:11</a></p>
+  <p>But 1% of this file is 560 innings, and <strong>nobody has ever batted that often.</strong> Sachin Tendulkar comes closest, with 442. The rule turned him away, and everyone else too. With no batters left to compare, the program reached <code>continue</code> and went on to the next column without a word.</p>
+  <p>Cricket has a phrase for this. When a player never gets to the crease, the scorecard says <em>did not bat</em>. Nobody mistakes that for a score of nought.</p>
+
+  <div class="lab wide" id="lab-bar">
+    <h3>Let the batters in</h3>
+    <p>This is the program's rule, run on his data. Lower the bar and watch the empty rows.</p>
+    <div class="barctl">
+      <label for="bar">Ignore any group with fewer than <output id="bar-n" for="bar">560</output> innings</label>
+      <input type="range" id="bar" min="0" max="10" step="1" value="8" aria-describedby="bar-say">
+    </div>
+    <div class="board" id="board">
+      <div class="bhead"><span>Column</span><span>Lift</span><span>Fastest group</span></div>
+      <div class="brow"><span class="bn">Opponent</span><span class="bp"><b class="plate">+16%</b></span><span class="bw">Against Canada: 75.9</span></div>
+      <div class="brow"><span class="bn">Ground</span><span class="bp"><b class="plate">+12%</b></span><span class="bw">National Stadium: 73.2</span></div>
+      <div class="brow"><span class="bn">Team</span><span class="bp"><b class="plate">+8%</b></span><span class="bw">South Africa: 70.8</span></div>
+      <div class="brow"><span class="bn">Weekday</span><span class="bp"><b class="plate">+3%</b></span><span class="bw">Tuesday: 67.1</span></div>
+      <div class="brow dnb"><span class="bn">Batter</span><span class="bp"><i class="hook"></i></span><span class="bw">Did not bat</span></div>
+      <div class="brow dnb"><span class="bn">Date</span><span class="bp"><i class="hook"></i></span><span class="bw">Did not bat</span></div>
+    </div>
+    <p class="verdict" id="bar-say" aria-live="polite">At 1% of the data, the program ranks four columns. No batter and no date has enough innings to be compared.</p>
+    <p class="small">Lift is how far the fastest group's average strike rate is above the overall average, 65.3. As in the program, a column needs at least two groups to compare, and a gap between fastest and slowest that passes a t-test at 1%.</p>
+  </div>
+
+  <p>Set the bar at a hundred innings and 152 batters get in. The fastest is <a href="https://en.wikipedia.org/wiki/Shahid_Afridi">Shahid Afridi</a>, at 103 runs per hundred balls against an average of 65. <strong>That's a lift of 58%, more than three times the opponent's 16%.</strong></p>
+  <p>You can ask it another way: how much of all the variation in strike rates goes with each column? For the batter it's about 7%. For the opponent, the ground, the team and the weekday it's under 1% each. The date comes close, at 6%. <a class="cite" href="#evidence" aria-label="How we worked this out">how</a></p>
+  <p>His ranking slide isn't in the film, so this is our reading of what happened. But it fits everything we can check. <strong>The machine left a blank, and the blank was read out as a zero.</strong></p>
+</section>
+
+<section class="chap" id="luck" data-act="The blank" data-title="Was it ever Tuesday?">
+  <div class="act"><a class="ts" href="?t=10:41">10:41</a></div>
+  <h2>Was it ever Tuesday?</h2>
+  <p>So the machine missed something large. Was the odd thing it did find real?</p>
+  <p>Anand raises the question himself: is it “statistically significant or is it just randomness?” <a class="ts" href="?t=10:41">10:41</a> For the answer, he sends everyone to <a href="https://xkcd.com/882/">an xkcd comic</a>. <a class="ts" href="?t=16:12">16:12</a> In it, scientists test twenty colours of jelly bean until one, green, seems to cause acne. <strong>Try enough columns and luck will hand you a Tuesday.</strong></p>
+  <p>The gap isn't big. Batters average 67.1 on Tuesdays and 64.0 on Wednesdays, the slowest day. Sundays, which he lists among the bad days, come second at 66.5.</p>
+  <p>The usual test also flatters it, because it treats every innings as separate. They aren't. Everyone in a match shares the same pitch, weather and bowlers. A fairer test is to keep each match day whole, <strong>hand out the weekdays at random,</strong> and see how often luck alone makes a gap this wide.</p>
+
+  <div class="lab wide" id="lab-shuffle">
+    <h3>Shuffle the week</h3>
+    <p>All 2,757 match days are here. Each shuffle deals them new weekdays, so any gap between the best day and the worst is pure luck. The real gap is <strong>3.1</strong>.</p>
+    <div class="row">
+      <button class="lbtn" type="button" id="sh-1">Shuffle once</button>
+      <button class="lbtn" type="button" id="sh-100">Shuffle 100 times</button>
+      <button class="lbtn quiet" type="button" id="sh-0">Start again</button>
+    </div>
+    <svg id="sh-svg" viewBox="0 0 720 250" role="img" aria-label="No shuffles yet. The real gap is 3.1 runs per hundred balls."></svg>
+    <p class="verdict" id="sh-say" aria-live="polite">No shuffles yet. How many in a hundred do you think will beat the real week?</p>
+  </div>
+
+  <p>We ran it 20,000 times. <strong>Luck matched or beat the real gap about 8% of the time.</strong> That doesn't prove Tuesday is a fluke. It means you shouldn't move the match.</p>
+  <p>Then we did the same to the 152 batters, dealing their scores out at random. Between the fastest and the slowest, the real gap is 57. In 1,000 shuffles, luck never got past 30.</p>
+  <p>So the machine put up a plate for a maybe, and <strong>left the surest thing on the board blank.</strong></p>
+</section>
+
+<section class="chap" id="job" data-act="The point" data-title="The job that's left">
+  <div class="act"><a class="ts" href="?t=23:00">23:00</a></div>
+  <h2>The job that's left</h2>
+  <p>It would be easy to stop there, with a slip caught nine years late. But the rest of the talk is about exactly this. Once the ranking is automated, Anand says, the work moves somewhere else.</p>
+  <blockquote class="said">
+    <p>The analyst's role is less and less of execution of analysis, it is more and more of the system doing the analysis, and the analyst is interpreting the results of the analysis.</p>
+    <cite>Anand · <a class="ts" href="?t=23:00">23:00</a></cite>
+  </blockquote>
+  <p>He learned that from a telecom company that wanted to stop customers leaving. His team built a simple decision tree. It would cut the cost by about 39%, and the business could see why it worked. “At this point, we made a mistake,” he says. “We stupidly showed them a better model.” <a class="ts" href="?t=25:39">25:39</a> It would have saved 66%. Management “couldn't understand head or tail of it, and the whole thing got canned.”</p>
+  <figure class="wide">
+    <a href="slides/09-canned.webp" data-lightbox data-caption="26:03. “And the whole thing got canned.”"><img src="slides/09-canned.webp" width="1280" height="720" loading="lazy" alt="Anand leans on a white lectern beside his laptop, one hand mid-gesture, against a bright blue stage backdrop."></a>
+    <figcaption>The better model that nobody used. <a class="ts" href="?t=26:03">26:03</a> Less than seven weeks later he <a href="../2017-11-09-datahack-visualizing-machine-learning/">opened another talk with it</a>.</figcaption>
+  </figure>
+  <p>His answer is to let people poke at the results. He sorts India's districts into groups by their census figures, and the computer reports that this district belongs to cluster five. “Now, what does this even mean?” <a class="ts" href="?t=28:24">28:24</a> So he asks it what's unusual about each one. Cluster five has a high Sikh population. He puts it on the map, and it's Punjab. Cluster three has very few people in villages. It's Chennai, Bombay, Pune and Delhi. <strong>Once you've poked at them, the numbers have names.</strong></p>
+  <blockquote class="said big-q">
+    <p>What we don't have is a way of making humans smarter about the model.</p>
+    <cite>Anand · <a class="ts" href="?t=31:23">31:23</a></cite>
+  </blockquote>
+  <p>Do that to the cricket ranking, and one question would do it. What's unusual about the batters? <em>There aren't any.</em></p>
+</section>
+
+<section class="chap" id="leg" data-act="The point" data-title="Practise on the leg side">
+  <div class="act"><a class="ts" href="?t=38:01">38:01</a></div>
+  <h2>Practise on the leg side</h2>
+  <p>Someone in the audience asks him to choose. If you could have only one, would it be visualization or machine learning? This is the man who has just told them to focus on communication, so his answer is a surprise.</p>
+  <blockquote class="said">
+    <p>I would choose analysis, without doubt, because a poorly communicated answer is more important than beautiful communication without content.</p>
+    <cite>Anand · <a class="ts" href="?t=39:13">39:13</a></cite>
+  </blockquote>
+  <p>Then he turns it round. That's the choice if you must give one up. It isn't what most analysts should practise next, because they're already good at the analysis. Picture a batsman, he says, who can play any shot on the off side. “All that the bowler has to do is bowl a ball on the leg side, and you're finished, right?” <a class="ts" href="?t=39:58">39:58</a></p>
+  <p><strong>Don't polish the shot you already have.</strong> Work on the one you'll get out to.</p>
+  <figure class="wide">
+    <a href="slides/12-audience.webp" data-lightbox data-caption="37:10. The hall during questions."><img src="slides/12-audience.webp" width="1280" height="720" loading="lazy" alt="Rows of people in a conference hall with white-covered chairs, some listening, some looking at their phones."></a>
+    <figcaption>The hall during questions. <a class="ts" href="?t=37:10">37:10</a></figcaption>
+  </figure>
+  <p>The last question brings one more column that fooled people. A car company had asked buyers to score their test drive out of ten, and for years those scores said the test drive was one of the biggest drivers of satisfaction. A colleague of Anand's read the comments instead. In words, the test drive hardly mattered. <strong>What bothered people was the paperwork.</strong> <a class="ts" href="?t=40:52">40:52</a> Nobody had counted that, because there was no column for it.</p>
+</section>
+
+<section class="chap" id="now" data-act="2026" data-title="Nine years later">
+  <div class="act"><span>What changed</span></div>
+  <h2>Nine years later</h2>
+  <p>In July 2026 Anand ran <a href="../2026-07-25-ai-unboxed-agentic-analysis/">a workshop for IIM alumni in Singapore</a>. He asked one of them to type a question about public housing into ChatGPT: <strong>“What impacts HDB resale price the most? Download, model, and verify.”</strong></p>
+  <p>It's the 2012 question again. This time there was no scraping, no library and no spreadsheet. The machine worked on its own for 23 minutes and handed back a report. The first half of his 2017 talk had become one line.</p>
+  <p>Then he read out what another alumna's AI had found about air fares. It hadn't found enough evidence for a cheapest weekday to book, and it said so.</p>
+  <blockquote class="said big-q">
+    <p>Okay, that negative is also pretty useful.</p>
+    <cite>Anand, Singapore, July 2026 · <a href="../2026-07-25-ai-unboxed-agentic-analysis/transcript.md">transcript</a></cite>
+  </blockquote>
+  <p>That's the plate that was missing in 2017. It doesn't say zero, and it doesn't say nothing. <strong>It says: I looked, and I can't tell.</strong></p>
+
+  <div class="band night">
+    <div class="inner">
+      <h3>Before you believe a ranking</h3>
+      <div class="cards">
+        <div class="card"><h4>Count the rows</h4><p>You gave it six columns. If four came back, ask for the other two.</p></div>
+        <div class="card"><h4>Tell blank from zero</h4><p>“Doesn't matter” and “didn't check” look the same when a result is missing.</p></div>
+        <div class="card"><h4>Shuffle it</h4><p>Deal the labels out at random. If luck does as well, don't act on it.</p></div>
+        <div class="card"><h4>Trust your surprise</h4><p>“The batter doesn't matter” should sound wrong. That's the part of the job that's still yours.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="wide sub">What else has moved since 2017</h3>
+  <ul>
+    <li><strong>The program is retired.</strong> Nobody has pushed code to <a href="https://github.com/gramener/autolysis">autolysis</a> since 2018. The name lived on: in 2024 Anand's students <a href="https://www.s-anand.net/blog/a-post-mortem-of-hacking-automated-project-evaluation/">wrote their own <code>autolysis.py</code></a>, with an LLM doing the analysis. Some of them hacked the grader.</li>
+    <li><strong>Coir may not travel.</strong> A <a href="https://pubmed.ncbi.nlm.nih.gov/32081127/">2019 review of 61 trials</a> found no difference in broiler deaths between types of litter. His client's farms may still have been different.</li>
+  </ul>
+
+  <h3 class="wide sub" id="evidence">How we know</h3>
+  <div class="ledger-wrap wide">
+    <table class="ledger">
+      <thead><tr><th>Claim</th><th>Evidence</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>23 September 2017</td><td>The film's title card says 23-09-2017 <a class="ts" href="?t=00:13">00:13</a>. That was the last day of the summit, which ran from 21 to 23 September</td><td><span class="st ok">Matches</span></td></tr>
+        <tr><td>The cricket ranking</td><td>We ran the library's own ranking function, with a stand-in for a dependency that no longer installs easily, on <a href="https://github.com/sanand0/pyconindia2012-autolysis/blob/master/odi-batting.csv">the public file</a>. Opponent 16.2%, ground 12.1%, team 8.5%, weekday 2.7%</td><td><span class="st ok">Matches</span></td></tr>
+        <tr><td>No batter was compared</td><td>The biggest groups are Tendulkar's 442 innings and 108 innings on one date. The bar is 559.26. The 1% rule was in the library from 2016, but the film doesn't show him running it, so we're inferring that he did</td><td><span class="st ours">Our finding</span></td></tr>
+        <tr><td>The batter explains the most</td><td>Omega squared, which allows for the number of groups: batter 6.8%, date 6.4%, ground 0.9%, team 0.9%, opponent 0.7%, weekday 0.05%. A batter's figure also carries his era, his team and his place in the order</td><td><span class="st ours">Our finding</span></td></tr>
+        <tr><td>“Play against Namibia” <a class="ts" href="?t=03:29">03:29</a></td><td>Batters do score fast against Namibia, but over 44 innings. The 1% rule drops it too. The 16% belongs to Canada</td><td><span class="st ctx">Mixed up</span></td></tr>
+        <tr><td>Tuesday's p-value is below 10<sup>−8</sup> <a class="ts" href="?t=04:46">04:46</a></td><td>We get 0.00001 with the library's test, Tuesday against Wednesday, and 0.08 when match days are shuffled whole</td><td><span class="st bad">Weaker</span></td></tr>
+        <tr><td>Australia and South Africa play more on Tuesdays than Sundays <a class="ts" href="?t=04:23">04:23</a></td><td>In this file it's the other way round. Australia batted on 206 Sundays and 94 Tuesdays, South Africa on 139 and 62</td><td><span class="st bad">Not in the data</span></td></tr>
+        <tr><td>Fred Brooks on spreadsheets <a class="ts" href="?t=07:41">07:41</a></td><td><a href="https://www.rbvi.ucsf.edu/Outreach/pc204/NoSilverBullet.html"><em>No Silver Bullet</em></a> is an essay. It says the “single most powerful software-productivity strategy for many organizations” is to give people PCs with writing, drawing, file and spreadsheet programs</td><td><span class="st ctx">Close</span></td></tr>
+        <tr><td>About 200,000 students in each class <a class="ts" href="?t=08:04">08:04</a></td><td>The 2012 Class 8 survey tested <a href="https://accountabilityindia.in/blog/putting-the-test-to-test-an-analysis-of-ncerts-national-assessment-survey/">188,647 students</a></td><td><span class="st ok">Matches</span></td></tr>
+        <tr><td>The client results: ₹13 crore, jeans, library books, 39% and 66%</td><td>His own account</td><td><span class="st ctx">Not checked</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<aside class="dock" id="dock" aria-label="Video player">
+  <div class="dock-head"><span id="dock-mode-label">Story focus</span><span><b>Automating Analysis</b> 2017</span></div>
+  <div class="vwrap">
+    <div id="yt"></div>
+    <img class="poster" src="slides/02-strike-rates.webp" width="1280" height="720" alt="" aria-hidden="true">
+    <noscript><a class="nojs" href="https://youtu.be/vl3bE2pCrdE">Watch on YouTube ↗</a></noscript>
+  </div>
+  <div class="resume" id="resume"><button type="button" id="resume-btn"><i class="bi bi-play-fill" aria-hidden="true"></i> <span>Play</span></button></div>
+  <div class="now" aria-live="polite"><span class="t" id="now-t">00:00</span><span id="now-title">Press any ▶ time in the story</span><span class="in-story" id="now-story"></span></div>
+  <div class="dock-ctrls">
+    <button type="button" class="dbtn mode" id="mode-btn" aria-pressed="false"><i class="bi bi-arrows-angle-expand" aria-hidden="true"></i> <span>Focus video</span></button>
+    <a class="dbtn wide-only" href="transcript.md" data-transcript><i class="bi bi-file-text" aria-hidden="true"></i> Transcript</a>
+    <button type="button" class="dbtn wide-only" id="share-btn"><i class="bi bi-link-45deg" aria-hidden="true"></i> <span>Share moment</span></button>
+    <button type="button" class="dbtn dock-min" id="min-btn" aria-expanded="true" aria-label="Hide the mini video"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+  </div>
+  <details class="chapters" open><summary>Moments in the video</summary><ol id="chapters"></ol></details>
+</aside>
+</div>
+
+<footer class="site">
+  <div><strong>Did not bat</strong> · Anand S's <em>Automating Analysis</em> at Cypher 2017, Bengaluru (44 min, including questions).</div>
+  <div>Media: <a href="https://youtu.be/vl3bE2pCrdE">video on YouTube</a> · <a href="https://github.com/sanand0/talks/releases/download/talks/2017-09-23-cypher-automating-analysis.opus">audio</a> · <a href="transcript.md" data-transcript>transcript</a> · <a href="https://www.slideshare.net/gramener/automated-data-analysis-with-python">the 2012 slides this grew from</a> · <a href="https://analyticsindiamag.com/10-best-talks-from-cypher-2017-editors-choice/">among AIM's picks from Cypher 2017</a></div>
+  <div class="muted">Images are frames from the recording, except the comic. Quotes come from machine transcripts compared with each other; nobody has proofread them by ear. Keyboard: <kbd>V</kbd> switches story and video, <kbd>[</kbd> and <kbd>]</kbd> move between sections.</div>
+</footer>
+
+<div class="jump-backdrop" id="jump-backdrop"></div>
+<nav class="jump on-hero" aria-label="Jump to section">
+  <button id="jump-prev" type="button" aria-label="Previous section"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+  <button class="jump-cur" id="jump-cur" type="button" aria-expanded="false" aria-controls="jump-menu"><i class="bi bi-list-ul" aria-hidden="true"></i><span id="jump-cur-label">Jump to…</span></button>
+  <button id="jump-next" type="button" aria-label="Next section"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+</nav>
+<div class="jump-menu" id="jump-menu" role="dialog" aria-label="All sections"></div>
+
+<dialog class="pop" id="pop" aria-labelledby="pop-title">
+  <div class="pop-head"><h3 id="pop-title">Transcript</h3><button type="button" id="pop-close" aria-label="Close">Close <i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+  <div class="pop-search" id="pop-search"><i class="bi bi-search" aria-hidden="true"></i><input id="pop-q" type="search" placeholder="Find in transcript…" aria-label="Find in transcript"><span id="pop-count"></span></div>
+  <div class="pop-body" id="pop-body"></div>
+</dialog>
+
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged image">
+  <img id="lb-img" src="data:," alt="">
+  <div class="lb-bar"><span id="lb-cap"></span><span class="lb-act"><a id="lb-open" href="#" target="_blank" rel="noopener">Open full size ↗</a><button type="button" id="lb-close">Close</button></span></div>
+</dialog>
+<script type="application/json" id="bar-data">{"T":[1,10,20,50,100,200,300,400,560,1000,2000],"c":{"Versus":[[25,"United States",104.9,9,60.56,0.0019],[24,"Hong Kong",96.9,35,48.37,1.2e-05],[23,"Hong Kong",96.9,35,48.37,1.2e-05],[20,"United Arab Emirates",83.5,82,27.81,0.00058],[17,"Canada",75.9,569,16.2,0.0011],[16,"Canada",75.9,569,16.2,2.7e-14],[15,"Canada",75.9,569,16.2,2.7e-14],[15,"Canada",75.9,569,16.2,2.7e-14],[13,"Canada",75.9,569,16.2,2.7e-14],[11,"Bangladesh",71.7,1985,9.77,5.9e-19],[9,"Zimbabwe",71.2,3257,8.95,2.7e-24]],"Ground":[[178,"Hove County Ground",109.3,15,67.36,0.14],[177,"Hove County Ground",109.3,15,67.36,9.9e-05],[165,"Jaffrey Sports Club Ground",84.4,89,29.21,0.00065],[132,"Jaffrey Sports Club Ground",84.4,89,29.21,1.3e-05],[107,"M.Chinnaswamy Stadium",80.1,395,22.7,1.7e-09],[72,"M.Chinnaswamy Stadium",80.1,395,22.7,2.4e-07],[54,"M.Chinnaswamy Stadium",80.1,395,22.7,1.9e-09],[38,"National Stadium",73.2,738,12.09,9.2e-12],[31,"National Stadium",73.2,738,12.09,9.2e-12],[13,"Gaddafi Stadium",72.3,1011,10.67,1.3e-11],[3,"Sharjah CA Stadium",62.2,3578,-4.76,0.95]],"Country":[[22,"South Africa",70.8,3864,8.47,4.7e-08],[22,"South Africa",70.8,3864,8.47,4.7e-08],[22,"South Africa",70.8,3864,8.47,4.7e-08],[19,"South Africa",70.8,3864,8.47,5.5e-08],[18,"South Africa",70.8,3864,8.47,5.5e-08],[16,"South Africa",70.8,3864,8.47,1e-27],[16,"South Africa",70.8,3864,8.47,1e-27],[15,"South Africa",70.8,3864,8.47,1e-27],[14,"South Africa",70.8,3864,8.47,1e-27],[11,"South Africa",70.8,3864,8.47,1e-27],[10,"South Africa",70.8,3864,8.47,5.9e-36]],"Weekday":[[7,"Tue",67.1,7077,2.69,1.4e-05],[7,"Tue",67.1,7077,2.69,1.4e-05],[7,"Tue",67.1,7077,2.69,1.4e-05],[7,"Tue",67.1,7077,2.69,1.4e-05],[7,"Tue",67.1,7077,2.69,1.4e-05],[7,"Tue",67.1,7077,2.69,1.4e-05],[7,"Tue",67.1,7077,2.69,1.4e-05],[7,"Tue",67.1,7077,2.69,1.4e-05],[7,"Tue",67.1,7077,2.69,1.4e-05],[7,"Tue",67.1,7077,2.69,1.4e-05],[7,"Tue",67.1,7077,2.69,1.4e-05]],"Player":[[1936,"Johann Louw",328.6,1,403.12,1.0],[937,"Shahid Afridi",103.1,303,57.95,1e-05],[645,"Shahid Afridi",103.1,303,57.95,5.6e-08],[314,"Shahid Afridi",103.1,303,57.95,1.5e-14],[152,"Shahid Afridi",103.1,303,57.95,1.4e-16],[44,"Shahid Afridi",103.1,303,57.95,6.2e-26],[10,"Shahid Afridi",103.1,303,57.95,2e-20],[2,"Sanath T Jayasuriya",77.6,433,18.79,0.28],[0],[0],[0]],"MatchDate":[[2757,"10-11-1993",152.2,3,133.06,0.33],[2708,"23-11-2008",135.9,16,108.07,0.0022],[1048,"27-02-2011",108.6,21,66.32,5e-06],[43,"02-02-2007",82.7,78,26.7,8e-06],[1],[0],[0],[0],[0],[0],[0]]}}</script>
+<script type="application/json" id="shuffle-data">{"s":[1349,1237,587,928,1036,2267,740,1440,1002,1255,1062,2150,1772,1537,2587,1692,1110,1777,1137,1929,1145,2577,1235,2457,717,1339,1322,1511,399,3241,813,1008,1290,2182,509,1537,876,1167,1419,831,785,869,1258,1125,351,991,1357,1843,2320,3595,1527,1179,1310,2250,928,886,1026,1155,870,1358,1340,1390,1398,1176,1429,1946,1438,1392,1747,1117,1256,866,1248,1266,1014,2676,538,2484,1227,868,1250,2905,1445,2253,1064,1267,1750,1063,1271,1155,757,1009,1120,2043,990,1270,6454,1081,1830,912,1278,971,1324,600,1288,940,944,1091,921,988,1358,1630,1764,701,1250,1817,2253,1539,1164,1300,712,1181,1514,875,1615,1197,1054,748,1069,874,1660,1652,1530,1075,2340,1033,597,1254,1087,1110,982,552,3008,964,1621,599,966,1368,875,1107,1299,1194,482,1390,1524,1456,1135,1096,1340,1069,1523,1449,1325,1131,967,982,2135,1419,812,905,2683,1269,1335,679,1016,1853,1136,1275,1361,1126,946,1033,1570,1480,979,1122,2472,812,1172,2263,1375,2391,1243,623,2078,1135,1261,1116,919,4167,2533,1307,1793,2166,820,1069,1023,2625,784,2274,1729,1070,1460,1573,963,2614,735,754,830,1508,2936,428,995,1559,2534,1533,5379,1132,844,790,1230,1377,537,766,1247,93,1083,127,1348,1397,1742,836,1018,1276,1049,1089,1411,978,983,1251,963,2114,2975,1268,1467,1485,1499,1574,1051,937,1212,2253,1094,1994,1070,1096,896,982,971,1012,581,1114,1006,745,837,1278,1200,1039,1247,3181,1541,1549,3300,8675,364,783,1117,823,1131,1274,884,1009,1161,1376,1520,1460,1817,1561,1139,1097,1103,1146,1573,804,1426,1398,647,1118,973,778,968,1012,725,897,1628,1382,1885,1163,1204,1243,1055,771,106,1501,851,1663,1888,1545,1994,1368,1224,1259,777,850,1467,972,608,740,1213,988,222,1239,1767,1391,1476,1094,865,1231,908,925,1050,1253,2188,1558,569,914,1510,596,1075,1127,2527,1496,4672,1488,1552,1445,998,1788,1332,1545,1062,1226,1735,1515,368,751,714,1066,1006,1281,3598,1377,1199,1896,862,1187,1120,624,1159,838,497,1454,1354,820,740,109,2560,1144,577,2683,947,850,1028,1464,1177,1242,1412,1561,943,1203,1939,1238,1173,1451,1348,1175,1092,1322,1086,926,2470,1402,1964,1010,808,1027,2574,3012,870,838,880,813,1142,1403,867,2307,1301,1031,862,1387,1183,1059,1056,2886,1377,803,1474,755,980,929,837,1170,2808,1903,2278,943,3045,776,1132,2109,3765,821,605,2691,2307,1052,1136,952,1174,1078,1084,1209,1732,1199,1248,2217,961,1240,1318,1448,688,1853,1364,2218,1041,738,1013,1605,3080,707,827,1025,1311,2983,1215,1272,817,1320,1266,1749,1250,1003,969,663,931,1028,965,1128,1535,2970,1271,1508,2439,1532,1030,1186,566,820,594,2097,2383,1179,874,1272,777,2651,1197,1121,1115,788,1486,1242,756,1191,586,1245,3010,1215,1292,2350,1524,1128,794,2309,1450,2402,1304,841,1763,1116,1331,1248,1282,1159,2820,1428,639,1034,1258,1138,1308,3327,1194,1299,1257,1013,1685,1452,1405,716,1610,1094,2545,1347,1533,1349,1154,1126,804,1051,812,1457,335,784,1680,1232,2142,1820,1347,1725,2089,1068,992,962,1361,935,748,784,1193,1665,707,836,1362,1665,732,1208,1512,962,1534,767,1222,1391,452,1271,1364,971,1455,847,786,1238,1279,697,867,844,1149,1006,1895,312,1124,3524,1553,456,437,1107,1215,2489,1301,1689,1108,1800,1915,404,1178,773,2573,1374,838,2942,1213,1610,1029,1378,2976,628,1021,1189,1156,1473,1200,1028,2394,1061,1113,1330,1207,907,1110,917,757,1081,1378,832,1299,1174,834,617,1261,1582,1424,1311,1236,2169,1183,1825,2047,1588,1221,1109,737,923,927,1656,1608,1757,615,2021,1590,669,1108,714,656,1252,457,460,1261,1818,1703,1048,841,910,1593,1461,908,753,996,1067,1244,1687,1453,2014,3480,738,933,767,937,1118,724,902,916,1095,1465,1275,3343,1248,703,1457,1255,1474,886,838,2285,1051,3275,1777,1133,1558,1110,1784,814,2730,4930,1017,1173,952,1974,920,1580,1924,1424,2747,1703,1781,2332,1854,1401,1401,1039,1226,1339,3299,1220,1448,737,783,1135,1100,979,1286,1054,1274,977,860,1330,935,1193,1591,1277,1028,979,1008,736,848,912,730,1139,679,763,1332,752,1420,1139,1102,729,1178,3200,1399,1129,1175,913,1139,1729,1743,977,1096,1252,1680,1376,2185,1496,1243,810,1326,816,926,987,2212,1402,1611,1326,1304,1273,1697,1416,781,712,1228,1278,657,1524,1250,1257,531,1300,1211,1248,1597,1604,706,1196,1200,529,4238,1493,1027,745,2351,1043,1825,956,1364,922,2961,1078,1270,1115,905,457,1092,2774,732,1305,2057,640,1683,1030,3304,935,788,793,1063,1468,887,1742,1120,1388,2882,1046,1963,2727,1176,2111,1109,1163,1074,1295,1135,1580,697,1411,2390,500,1272,3378,1549,854,2307,692,917,1354,2761,1238,827,1540,2881,963,642,1159,1128,2396,2409,1326,1360,1025,1190,1382,921,580,1416,3975,4865,1108,1080,1028,1663,1576,1266,1676,1976,916,616,1030,896,2185,1574,1244,1266,556,812,912,1750,922,1615,869,1081,1137,1095,1710,1314,842,1526,950,1506,2532,1100,763,1247,2639,721,1263,2375,1056,1135,955,1259,1036,1219,882,1420,848,1351,1291,917,812,1458,790,666,1115,735,999,1488,1492,2182,808,602,2167,2476,1127,801,788,1440,2227,616,889,1655,1042,820,1323,1035,1983,1368,845,1753,1170,838,706,1636,962,1865,1186,1278,2058,1109,732,786,916,1652,1375,1733,1482,1051,1687,1025,705,821,1255,1241,868,635,1079,513,1371,2482,1791,1248,1270,1555,1076,1671,1217,506,911,1318,1022,1082,779,882,2273,1373,897,1591,1034,1118,1915,761,1433,1206,1470,1112,848,818,47,1132,1341,1178,1168,838,1382,1121,994,1381,1068,1395,1298,1480,1319,2363,1567,740,1225,659,1592,1162,2455,1187,1450,1122,1276,1153,1304,1812,1224,1045,1064,992,1682,1806,1243,3381,1130,735,1280,1185,2346,1579,1155,1268,1732,1203,727,1615,1395,1224,1850,833,853,2428,4147,1086,1720,1170,1422,627,1455,275,1168,964,1084,1052,1001,1398,1864,608,1157,608,794,1021,2664,1037,1298,958,1210,1188,882,1036,1360,1613,838,1006,716,1041,1413,1070,3147,1015,956,1905,1020,779,1106,1146,867,1429,1179,771,1392,884,2669,740,2344,1044,580,2098,770,1709,1038,1479,1056,1061,1149,822,1392,1189,1176,918,806,1159,1755,1825,912,648,1096,1018,702,838,2185,844,884,998,1489,1035,600,984,1202,1351,1122,1031,1238,1165,1291,1012,847,877,1050,1522,3669,863,1443,1447,1489,378,1702,1420,1528,1752,1847,619,784,1168,1662,889,1570,1552,1389,1679,1095,869,1185,1112,781,1622,463,1732,1226,1320,1674,824,780,1102,1525,1163,2773,1420,655,1136,1133,1684,1401,1487,1073,626,1974,1423,922,1253,846,1439,821,1064,1360,1241,816,1566,816,1163,825,766,1153,1933,2335,1051,731,3193,1072,1506,2089,2588,1389,492,1017,1702,1416,829,911,939,1129,1354,1372,884,929,2871,717,1492,2313,892,1370,2508,910,961,549,1495,1150,1048,1222,1395,755,1395,1594,1340,1191,912,2039,2200,1061,551,980,1192,1170,1428,1523,931,972,1438,1068,861,1347,1463,1060,2499,837,774,1647,2492,2017,2426,1232,1370,1081,1287,2175,1567,815,2104,1177,1152,802,763,978,1578,804,1480,983,1113,827,2496,1033,963,1055,1575,1092,2351,1575,503,1460,960,929,1931,2197,1082,3528,949,745,2953,1024,927,552,1357,1176,1656,1817,1328,1254,982,951,616,2487,1413,1024,900,1852,822,966,897,3695,2147,739,1317,777,1073,1147,1123,1498,1045,2140,1035,1516,1237,1152,1759,3318,3153,1003,1068,1164,1022,991,1206,1407,1203,1337,1021,1368,789,1712,1035,1618,850,1033,1203,1229,1170,2559,1254,655,838,917,288,1662,1164,781,2509,1228,1038,921,1071,2444,1341,1482,1825,1247,1309,817,823,1443,743,1256,937,160,1026,1259,2606,1134,963,1062,1503,2165,1591,1496,603,768,1200,1993,1162,1127,1308,1020,1567,726,1735,758,1245,831,1493,1002,1135,745,1252,1491,1364,900,1069,2212,1132,1422,1187,619,964,1268,302,1333,887,1636,1358,701,1713,1300,1323,872,817,1464,523,1146,1343,855,1277,1581,2332,1083,1140,1082,932,1552,782,1027,878,2297,2015,932,2388,941,566,1168,1647,1038,959,1213,1189,582,1480,965,963,1702,1104,745,2568,1321,1418,1353,1382,974,575,1452,804,774,1231,1405,748,690,1003,1375,1996,1189,1544,941,2540,1323,960,2990,908,2971,1218,1424,865,1036,1091,1082,1081,669,829,1863,1226,2049,1306,1447,3569,1116,1207,1254,780,1195,1247,1093,1638,1451,2646,1312,1298,832,993,114,1351,3164,1095,674,995,962,930,1485,1470,1309,2107,1470,1020,1087,1079,1358,1240,1180,3125,1556,1291,487,968,1213,1364,638,1489,1653,1657,724,1221,1088,1001,1739,1022,890,1369,1539,1086,860,1402,765,2490,1710,789,649,2530,1511,2523,851,896,929,756,985,139,807,1033,1235,2083,3363,1170,1394,1048,1737,1247,856,2197,932,2131,2248,1680,1364,1452,622,2117,2531,898,1225,1351,2325,1118,1271,853,1892,3387,1144,1580,1204,2416,1005,961,919,1711,1137,1222,2722,1388,1365,1089,768,915,1005,1399,614,722,1094,1588,1373,1875,1168,838,1142,909,1312,1604,1648,1195,947,1193,728,952,955,1326,1465,989,1248,1180,1206,883,2412,698,1240,1335,1449,589,1120,1485,1388,1231,868,1046,461,888,1228,2367,1085,1296,967,1169,788,1029,832,2645,809,1864,1632,2239,1313,1394,1128,1267,1100,853,985,978,793,2309,1522,1324,3254,1202,1023,1955,926,1357,1124,1224,1220,2019,1348,2361,1714,2828,3573,928,912,1868,518,1220,184,995,979,1188,1291,1317,1474,995,1207,3125,1765,1665,776,1587,358,691,1159,1054,1425,1221,1252,2503,993,1502,1400,1380,1473,2028,1790,1434,798,2598,858,1829,1386,1294,1634,1789,1014,1653,83,771,1258,1281,1214,481,806,1048,1169,888,1273,955,1184,1253,2201,995,902,1129,3808,1266,2409,2085,736,1519,1831,2064,1553,1075,1014,1671,1096,1544,1338,2972,1336,1341,1154,191,1689,1054,922,969,1571,1385,786,1399,1445,1853,986,767,1209,944,1643,1388,1143,1318,474,1626,810,910,839,1010,1152,1484,1130,803,1446,1126,651,1030,1158,1021,1224,1296,609,865,790,1108,1027,1138,882,1087,1033,1624,1252,1285,1281,844,1213,1326,1221,1903,850,1290,1296,2923,1481,1355,1307,738,1173,1460,643,2840,1570,2419,1082,1762,2056,1104,1525,2390,775,1347,817,1676,999,1390,1098,992,740,1083,1304,2593,1441,1446,1177,1233,1166,738,1097,1379,816,1902,1702,1499,1403,1518,983,2361,1138,625,1335,1646,939,669,1075,1450,1168,1053,2769,1426,930,828,942,679,1190,1492,1018,142,1436,1152,2228,1135,980,1183,1119,2660,1171,1819,1755,1190,630,1544,1422,1066,939,1353,995,584,1263,1114,899,1194,1096,1375,2361,1466,1364,1153,1355,1371,2252,609,609,696,2435,2673,2896,1523,1464,638,1925,548,1653,1414,1144,1627,1355,1880,1349,1236,1457,998,1015,642,699,1310,1232,2058,473,1016,529,685,1003,885,594,663,1502,943,1328,1292,2334,2302,1039,1063,922,944,2181,1206,874,1045,716,1600,848,1151,798,1376,931,1508,890,1248,1135,2536,1030,991,1161,555,431,1418,1121,2582,1558,1641,939,1411,719,2174,1257,719,1441,1028,1521,1618,511,970,1220,971,987,2810,984,1404,1119,1218,2204,1167,1016,1229,1343,599,797,2452,1922,1463,963,1007,1673,1079,1079,2576,1059,1288,1699,2684,1209,1403,1323,1301,183,1143,1280,833,524,996,2476,1109,1191,1164,831,1636,631,1275,1214,4794,2560,705,1243,941,1092,1007,1656,1484,1697,3287,723,969,1349,1190,1375,762,1637,993,1345,1019,1498,1073,1023,1605,2674,1206,1254,777,1483,1117,878,1242,984,1319,1461,1025,1304,1281,2407,1199,760,1165,968,1209,1283,286,742,1332,781,1215,2336,1858,4142,856,2287,1285,1181,983,1146,1130,2307,2496,1068,939,1386,1261,1279,393,787,1116,996,1256,938,1380,942,1178,692,675,1504,888,1013,542,4283,1213,1060,1157,1637,894,814,737,1112,1024,153,1096,1768,1066,1286,1106,1000,1418,1304,3545,1108,1397,1175,1185,2673,1638,1459,895,1740,2515,1178,829,741,1725,756,1400,561,991,141,1034,1268,729,1533,1352,869,2733,1114,2424,562,1042,1776,2921,1169,649,1098,1418,1653,753,1031,1220,1105,685,1121,1495,1769,757,1578,1743,1019,1993,978,2490,1386,914,1486,893,800,1443,1175,823,1571,1570,1222,917,652,690,1045,822,964,691,1103,1595,1077,2242,969,2171,918,909,993,1357,2599,1726,1222,1285,1358,1243,882,1099,1400,1212,1905,1019,1182,808,622,2806,1385,2411,464,946,1194,1987,1308,1229,1063,2053,1123,1117,2644,952,845,1305,871,815,2235,1078,317,2757,2760,1390,1365,1501,1384,1458,1128,1166,2464,1719,868,1794,945,3676,2261,1320,1403,1576,2281,777,1251,2356,941,1020,3696,820,741,1617,1449,703,1291,617,1385,1035,915,1026,831,1508,1807,1562,984,1670,861,889,2112,1280,1476,1194,1323,1581,1287,1440,1064,731,750,3840,1700,1713,3957,1998,1018,978,1443,1100,1120,930,1132,995,1784,1213,1568,1232,1211,1868,1069,895,1363,1207,677,1139,2258,1371,1159,1777,1486,1574,1075,50,1506,2755,868,1000,3101,656,1234,1089,688,1155,1240,1011,1011,1279,924,1505,1039,1157,1707,1378,1146,1205,2538,1028,1276,997,1763,2346,773,3148,768,932,1519,994,1066,821,1390,2008,1567,1397,945,791,759,1021,419,1551,1372,577,1828,1627,1509,1193,2265,1227,830,1737,1219,1180,653,894,1145,840,1006,1690,1081,763,1109,1125,1170,1058,1449,678,1229,1105,723,1735,1311,1236,713,1597,1506,1684,939,2277,1888,2796,1281,1027,1578,748,1445,1330,1212,1312,1050,2992,884,1021,1200,538,1775,1503,820,1221,2131,621,746,999,1151,1428,874,778,3654,949,751,1425,623,1304,1266,910,708,2419,725,1465,1312,1110,814,666,988,2556,1390,939,1844,733,603,1293,1393,1178,1078,1102,1353,984,2847,2300,1167,688,1537,1222,1187,728,1116,1745,1281,686,2565,4147,1140,1441,1547,938,1133,893,1113,1445,1105,1933,1599,1391,1489,255,745,1476,1275,1024,1061,1747,1129,1160,2523,1381,734,1182,1177,1502,1494,1509,1456,1744,1466,1267,1142,758,1294,883,949,1321,1378,987,1506,834,710,1281,2229,1455,3206,1957,1113,2001,1252,1400,895,1238,1672,1214,733,1073,2251,2730,1017,795,1230,741,632,766,1289,1408,964,1287,1458,1028,1433,1113,1013,5332,2847,1325,528,1105,1388,1156,1220,1248,843,1317,1371,1216,872,1012,804,2008,1066,1257,1146,2428,909,1276,938,1957,2601,1174,363,882,828,1505,1213,1310,1091,1466,2006,1601,1043,956,923,749,1347,696,413],"n":[20,19,16,20,22,39,18,16,18,18,17,29,20,18,41,19,18,35,15,31,17,35,16,40,14,21,20,19,5,40,16,22,18,29,15,17,15,17,21,16,13,14,21,14,6,16,13,36,34,50,18,21,22,37,16,16,15,19,14,19,21,20,19,16,20,15,18,19,26,14,19,13,20,22,13,34,9,34,19,19,21,36,19,40,20,18,20,19,16,22,14,16,20,36,22,16,78,16,18,20,21,12,20,16,19,11,22,20,18,17,16,18,18,15,18,30,22,20,15,21,14,14,15,14,18,17,21,14,20,15,22,18,18,22,30,14,15,19,21,20,17,15,32,16,18,15,19,17,19,14,19,14,13,20,17,22,15,22,17,15,22,21,21,18,17,15,35,18,17,17,39,22,22,16,22,36,17,16,17,15,14,22,18,20,20,19,38,19,19,29,18,36,19,15,39,14,18,16,16,53,42,17,20,40,17,13,14,44,16,37,17,12,20,19,15,38,11,11,11,20,35,7,14,20,31,14,80,15,11,14,18,16,15,13,18,3,14,4,19,21,22,15,18,21,16,15,18,13,16,20,15,34,40,16,21,19,39,21,14,18,18,18,21,28,17,21,20,16,16,12,16,14,16,22,14,18,14,13,20,38,15,12,41,108,6,16,12,14,21,20,20,16,21,20,25,20,22,18,27,19,21,17,21,13,20,20,22,15,20,15,19,13,9,14,22,18,31,17,17,16,16,21,2,19,15,19,36,17,22,18,19,21,16,17,21,17,15,13,20,18,4,17,33,21,21,22,15,13,17,13,18,16,32,21,16,11,18,14,21,21,40,15,59,18,22,19,16,36,14,20,15,17,19,18,5,16,13,14,14,22,58,18,15,21,16,17,15,13,18,16,11,17,17,17,13,3,54,17,15,42,22,15,12,19,18,22,21,18,13,22,20,14,13,20,21,19,17,20,19,12,36,15,22,20,15,15,38,35,11,22,15,20,16,17,16,38,22,13,19,22,19,20,22,40,21,15,19,15,20,14,15,16,39,20,34,13,41,16,22,39,51,13,6,38,40,18,17,14,22,15,22,16,14,18,19,29,15,21,21,19,16,21,19,35,19,17,13,21,42,13,15,19,20,51,20,17,18,21,17,14,13,16,15,13,14,15,17,20,22,38,16,19,35,21,21,21,13,22,12,38,40,19,16,20,18,44,20,21,22,22,22,16,16,14,17,20,42,22,22,32,21,16,16,27,19,32,18,16,18,18,19,21,22,19,33,18,15,19,21,15,17,62,16,19,22,15,18,18,22,12,18,12,54,20,19,18,18,21,15,10,20,16,7,14,21,13,22,32,18,17,21,21,22,16,15,21,16,16,17,21,15,19,17,21,19,17,18,14,18,21,18,16,14,20,16,17,19,15,21,19,14,14,16,14,18,17,18,5,19,43,17,13,10,14,15,35,19,22,15,18,20,13,17,16,41,18,17,42,22,21,16,18,41,13,20,18,15,14,21,16,36,19,18,16,18,16,16,14,16,20,18,11,19,15,14,14,15,17,16,22,17,32,15,19,32,18,19,21,16,20,22,24,26,21,14,34,20,15,19,15,9,19,9,14,21,35,18,14,21,10,18,22,15,16,19,19,16,19,18,19,51,17,15,14,14,16,17,18,17,21,19,18,38,14,14,17,18,19,15,22,38,18,41,22,21,17,16,20,16,59,75,15,16,14,20,14,24,21,20,60,22,21,35,22,20,21,16,16,18,37,19,20,16,16,18,16,18,16,16,20,15,22,16,20,16,17,22,14,22,16,17,16,21,19,18,13,18,21,13,18,15,19,12,22,43,16,19,21,21,16,21,30,15,13,14,19,21,31,21,21,18,16,15,13,14,34,18,19,19,20,21,22,19,19,14,16,21,15,17,20,21,13,15,17,13,19,21,15,22,15,13,71,22,16,18,37,20,19,20,15,15,44,17,20,18,19,3,19,35,16,18,39,14,20,16,36,14,15,12,22,18,14,31,22,17,36,17,19,36,21,37,21,14,22,17,21,18,17,19,43,14,16,53,19,14,33,15,21,20,37,22,9,17,43,12,13,18,19,34,41,16,18,22,19,15,12,16,19,66,82,22,17,19,31,22,18,34,21,14,15,15,17,27,20,17,19,13,14,22,30,16,18,21,20,17,21,19,19,14,19,15,20,41,14,14,21,33,14,20,38,19,17,17,22,17,18,18,17,14,21,17,14,19,22,15,16,18,14,16,35,18,24,13,9,31,32,18,17,16,21,17,16,19,20,21,13,18,22,36,13,14,17,19,15,11,19,22,21,15,21,33,16,16,16,13,17,17,20,17,20,21,17,12,19,18,18,19,15,21,14,22,35,18,20,20,20,18,19,16,13,16,17,18,17,15,10,30,17,15,18,16,22,33,15,20,22,20,16,14,19,3,18,18,18,14,15,18,18,14,22,19,20,16,17,19,39,20,16,21,15,21,18,42,19,20,17,20,17,14,19,21,22,21,17,18,22,21,35,20,16,20,18,35,19,17,17,21,17,14,19,18,17,18,18,12,50,67,15,20,21,19,15,17,6,20,21,19,14,22,22,20,14,18,15,13,15,33,18,17,20,18,16,19,22,20,16,19,19,13,14,20,22,47,18,17,37,16,21,18,18,19,21,21,14,18,18,37,15,36,10,18,31,17,28,17,21,18,19,20,13,19,19,20,19,13,13,31,19,16,16,19,20,16,20,35,16,15,19,30,18,14,13,18,19,17,18,22,16,16,15,17,15,16,21,72,20,17,22,19,6,20,22,17,20,31,16,19,17,35,11,18,18,19,19,20,15,22,17,12,14,14,18,19,21,20,17,9,19,22,18,40,17,21,19,16,19,14,20,18,10,28,20,13,16,14,20,19,18,22,21,17,19,18,17,20,15,22,33,39,18,16,45,16,19,35,40,20,13,17,18,22,15,16,15,15,16,20,13,17,31,21,14,43,21,18,36,17,20,12,20,16,15,17,20,17,16,20,21,16,16,19,30,19,15,22,16,19,21,16,15,11,19,15,22,13,18,14,41,12,17,31,42,40,43,22,20,19,15,33,19,17,19,18,22,16,15,18,21,17,20,21,15,20,37,16,16,17,17,19,40,17,11,20,18,19,31,35,21,50,18,13,33,17,16,16,19,16,19,30,16,15,16,15,15,38,19,16,16,36,15,18,21,76,40,12,18,13,17,17,21,17,13,41,17,22,16,16,18,50,41,15,18,19,19,16,17,14,21,22,18,22,15,20,16,20,22,20,18,18,16,37,19,15,14,14,5,18,20,12,32,14,14,18,14,35,21,20,21,19,18,17,15,17,22,19,15,3,18,17,27,22,21,14,15,30,38,22,13,14,17,38,16,18,18,18,20,14,20,15,17,17,17,20,22,17,21,22,21,16,13,41,15,22,22,17,17,18,5,19,16,21,22,17,31,20,22,18,15,20,14,19,19,21,20,16,36,15,17,18,15,22,13,13,15,31,42,14,37,16,17,16,19,19,22,22,20,20,17,10,18,32,20,19,31,17,17,18,21,21,16,18,16,14,18,29,22,17,15,21,41,22,17,14,57,17,18,35,13,39,19,21,17,22,18,17,17,15,14,37,22,32,18,37,69,14,15,17,16,13,17,14,21,22,34,20,21,17,21,2,21,47,18,14,22,19,18,21,17,15,34,17,15,17,19,19,21,19,37,19,16,15,17,21,18,17,17,31,19,13,21,19,19,30,13,11,21,17,20,17,19,16,36,17,16,22,37,22,40,19,12,19,21,17,3,18,12,18,39,56,20,14,18,18,16,15,39,19,37,41,20,19,19,19,31,40,16,16,18,39,21,17,18,22,52,17,22,20,44,20,13,12,22,20,20,36,21,14,14,17,14,17,19,16,14,20,19,21,29,19,14,19,18,17,22,17,20,16,17,15,16,18,19,18,17,19,22,18,15,36,13,21,20,17,22,17,19,21,22,17,15,15,17,21,37,18,16,14,20,17,18,15,35,18,18,16,33,15,20,17,13,17,15,15,17,14,34,21,17,41,13,19,20,14,19,19,22,19,36,22,42,22,40,65,15,16,21,9,18,7,22,21,19,14,18,20,16,17,39,20,20,15,37,5,18,19,13,17,18,17,35,19,20,20,16,17,32,22,21,16,41,12,24,17,19,19,35,18,29,5,17,17,21,19,14,12,21,14,15,18,22,14,20,37,14,12,18,57,16,37,39,14,21,32,22,19,17,15,17,21,19,18,39,14,16,19,5,22,14,21,13,18,20,16,17,21,21,16,15,17,22,16,31,20,19,15,20,15,13,15,19,13,21,14,14,16,20,13,19,20,16,18,19,11,17,19,18,20,20,19,20,22,18,18,22,16,13,19,19,18,34,11,18,16,55,16,19,18,14,21,20,17,41,19,36,14,22,34,18,19,38,15,14,22,20,17,16,13,17,13,20,19,33,20,21,19,16,21,14,19,18,16,39,19,21,20,31,17,33,15,15,20,17,18,13,17,22,21,18,34,27,19,14,13,17,22,18,19,3,19,19,40,16,11,22,21,34,16,19,17,18,10,21,17,22,17,13,20,14,16,21,16,18,21,14,35,17,19,17,21,16,36,22,13,14,43,37,41,19,22,16,22,11,20,18,15,18,19,31,17,20,21,15,18,18,18,15,22,33,13,15,14,19,19,12,17,13,16,21,18,17,43,34,19,19,22,14,32,18,14,13,18,19,13,22,9,22,12,22,18,16,15,43,17,19,17,14,5,20,17,36,19,16,18,17,17,16,17,12,20,20,21,20,16,21,19,13,16,44,17,17,18,17,44,17,18,19,19,16,14,38,19,16,16,20,19,14,22,44,19,21,20,34,15,17,18,16,4,18,17,20,14,18,29,15,38,17,17,18,14,13,17,63,36,13,20,15,13,22,21,18,19,59,10,19,18,17,16,14,18,12,22,15,17,22,14,18,34,16,21,16,13,21,18,18,13,20,20,18,19,19,34,21,17,22,16,19,17,16,15,22,18,22,32,20,54,13,38,21,18,15,18,17,28,41,16,15,21,19,15,14,16,15,22,22,15,16,17,17,18,15,18,16,22,13,59,20,17,22,18,15,15,15,19,13,4,21,20,19,19,21,17,16,19,47,19,22,21,15,39,19,20,15,19,38,16,16,13,19,13,18,11,12,3,21,22,12,21,19,17,29,20,38,13,18,19,43,17,14,15,19,21,17,21,21,17,14,22,19,37,17,21,19,17,35,18,36,19,16,19,16,20,19,12,16,19,22,21,16,10,11,16,15,17,18,15,18,14,35,15,20,18,10,16,17,35,19,13,22,22,18,15,19,22,22,20,13,16,15,15,43,21,32,14,18,20,36,17,19,16,21,16,18,40,12,16,18,21,20,38,17,7,34,32,20,18,20,20,21,18,20,33,20,15,32,18,61,36,22,17,15,21,11,18,29,16,22,57,17,13,20,19,15,22,13,18,22,20,17,16,22,29,21,16,19,16,17,35,22,19,19,20,21,22,22,13,15,16,41,21,30,55,32,16,21,20,18,18,11,16,20,31,17,18,15,17,18,21,15,22,18,14,18,41,18,13,31,18,14,15,2,19,39,15,17,43,13,20,16,22,15,22,22,13,20,14,16,20,22,20,18,20,19,35,16,14,14,20,32,15,40,16,16,17,21,22,10,21,33,22,21,21,16,18,15,6,20,20,15,23,21,15,19,37,15,22,19,17,20,14,18,15,15,21,22,22,16,15,15,14,19,15,15,20,15,20,20,22,16,13,20,21,20,11,33,37,35,22,12,18,20,22,21,16,17,17,32,16,14,18,7,21,20,18,15,40,11,16,15,15,18,16,14,57,17,17,19,17,14,17,19,19,39,10,21,20,19,9,11,19,32,20,18,22,18,15,15,22,16,17,17,19,17,34,30,21,16,22,17,21,17,19,30,13,13,36,51,16,19,22,16,22,14,22,18,15,25,19,20,22,5,15,22,22,19,20,35,12,20,29,16,15,18,15,21,18,20,21,22,21,19,18,14,20,20,22,14,18,20,18,13,12,20,34,22,48,30,14,32,20,19,17,21,18,20,15,15,33,36,22,17,20,13,17,16,22,15,16,18,20,21,17,15,18,67,40,21,7,15,18,21,30,20,15,19,21,19,10,22,14,39,19,17,16,37,11,21,15,21,43,13,5,13,19,20,14,22,12,20,32,21,11,18,16,16,20,13,7],"w":"236102266046146136042512164502356215453561261356134266621606124602014562523526024245061156161242452256012566126122351265052260325461452351233045616323142416413601601645056562245151612525614613565136404123415234123014560534313456262011425213612346545623600312421256463413506253312462460215623012151340456424534042361246464565256445236124615642462325151013461562460345134515645562456251652350256256060525063612466346240134524460344524214616345262402461246014621624456462356456306054620356136252564156015656216234236456446145402355616223246212612534030114601250556523501563512626464625151156145636035464662440662341361655264266346346055236265616451236016126015662512314245134346606645603605156136456245635356145613426516462451624523502536123623415035425325652613451611412445025635241205626061623165561361346145605056651204561656126024233431313523366135615125464541241262610151355646156513601345606526361456315625012344514562342406225425132516554625223506402356161463501213561361346012402612232614453662462452640234123505551232513601305146563461560402364600111256203564620645136160525604125612535623460424622515624625601464601215206105354264156401436144245451312451361542035135134612346124625622563412621534624560634612460523456535045542466151302245413635613443661451563435613124126563501254541362253114025604561355625610556352312602416624663454024453356134602456341256350356134564614655234256341222151425514620262615326323226446236010230354546060350126631605661356426234512265252361563644532624512361456052361530556521512143445130136212456060203455356126164615625035663615126456461532452516144056461216234255242424126145645012235235061415023561123501630125652413561624125624051456525614552544614605314622356323202412650605245636023556146245455014620636120506134615216135612340126624625530134620414212315620641446344123236450245056402601143444523424356232432451346234614602456260515666212605354234255631502256013565565624505035545634642320156346341364562251233561241456600242356425324356152611564560662450662412435615646045646406525640656236345613614625461346256523113463421366550236356415153540502006022402625361664456646125326565635012356635062361422462534525142525605606561335302624626305612116241602432560125134564561356612456442341365642662003455601615526226324250235254462464621236112364615312560501245023401235112456025125601501234614653352404624135613453653034616565602034634602622153625260101265612351346562656350121446510501332361461560236246134454511235204300502056460246242426056512125545326346455125615010525545456101534256456242460146406343562241560345253640145124563614635050255614623513630446256515413626034432452666045614612465621251542502643614605630256304423561235603234056240166563464152504246230125606250304545360163455112625055204564605602"}</script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isNarrow = () => matchMedia("(max-width: 999px)").matches;
+  const cssVar = (n) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)) || 0;
+  const parseT = (s) => {
+    if (s == null || s === "") return null;
+    const p = String(s).split(":").map(Number);
+    return p.some(Number.isNaN) ? null : p.reduce((a, b) => a * 60 + b, 0);
+  };
+  const fmt = (t) => { t = Math.max(0, Math.floor(t)); return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ---------- theme ----------
+  $("#theme-btn").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("cypher-2017-theme", root.dataset.theme); } catch (e) {}
+  });
+
+  // ---------- chapters (video moments → story sections) ----------
+  const CHAPTERS = [
+    ["00:16", "What drives strike rates?", "tuesday"],
+    ["01:54", "A strike rate of 328", "blank"],
+    ["03:14", "The opponent: 16%", "tuesday"],
+    ["04:08", "Tuesdays", "tuesday"],
+    ["05:00", "What doesn't matter", "tuesday"],
+    ["05:26", "The same question every year", "same"],
+    ["07:00", "Not machine learning", "recipe"],
+    ["07:41", "In praise of spreadsheets", "now"],
+    ["09:20", "Do calculators help?", "recipe"],
+    ["10:52", "Correlation is useful", "recipe"],
+    ["12:08", "Do computers hurt?", "recipe"],
+    ["14:16", "TV and marks", "same"],
+    ["16:07", "Significance, and xkcd", "luck"],
+    ["17:50", "Chicks, requests, jeans", "same"],
+    ["19:54", "Library books and leaving", "same"],
+    ["20:44", "The three steps", "recipe"],
+    ["21:14", "Forecasts and email networks", "recipe"],
+    ["23:00", "The analyst's new role", "job"],
+    ["23:41", "What a lost customer costs", "job"],
+    ["25:39", "A better model", "job"],
+    ["26:27", "India's districts in six clusters", "job"],
+    ["31:15", "Making humans smarter", "job"],
+    ["31:50", "Innovation, for the World Bank", "job"],
+    ["34:20", "“Focus on communication”", "job"],
+    ["35:27", "Will domain experts take over?", "leg"],
+    ["37:22", "The technology behind it", "now"],
+    ["38:01", "Visualization or analysis?", "leg"],
+    ["40:33", "What the comments said", "leg"],
+  ].map(([t, title, sec]) => ({ t: parseT(t), label: t, title, sec }));
+  $("#chapters").innerHTML = CHAPTERS.map((c, i) =>
+    `<li><a href="?t=${c.label}" data-chap="${i}" class="ts-chap"><span class="ct">${c.label}</span><span>${c.title}</span></a></li>`).join("");
+  const chapLinks = $$("#chapters a");
+  const chapFor = (t) => { let i = -1; CHAPTERS.forEach((c, k) => { if (c.t <= t + 0.5) i = k; }); return i; };
+  const sections = $$(".chap");
+  const secTitle = (id) => document.getElementById(id)?.dataset.title || "";
+
+  // ---------- URL state: ?t=mm:ss&view=video#section ----------
+  const urlState = () => {
+    const u = new URL(location.href);
+    return { t: parseT(u.searchParams.get("t")), view: u.searchParams.get("view") };
+  };
+  const buildUrl = ({ t, hash } = {}) => {
+    const u = new URL(location.href);
+    if (t != null) u.searchParams.set("t", fmt(t)); else if (t === null) u.searchParams.delete("t");
+    if (body.classList.contains("watch")) u.searchParams.set("view", "video"); else u.searchParams.delete("view");
+    if (hash !== undefined) u.hash = hash ? "#" + hash : "";
+    return u.pathname + u.search.replace(/%3A/gi, ":") + u.hash;
+  };
+  let urlT = urlState().t;
+
+  // ---------- one persistent YouTube player (IFrame Player API) ----------
+  // Created once inside .vwrap and never moved or re-created: story/video focus only changes CSS, so playback never resets.
+  const VID = "vl3bE2pCrdE";
+  let player = null, ready = false, pending = null, lastT = urlT || 0, poll = 0;
+  const resume = $("#resume"), resumeBtn = $("#resume-btn");
+  let resumeT = urlT || 0;
+  const state = () => (ready && player.getPlayerState ? player.getPlayerState() : -1);
+  const getT = () => (ready && player.getCurrentTime ? player.getCurrentTime() || lastT : lastT);
+  const showResume = (t) => { resumeT = t; resumeBtn.querySelector("span").textContent = `Play from ${fmt(t)}`; resume.classList.add("show"); };
+  const hideResume = () => resume.classList.remove("show");
+  window.onYouTubeIframeAPIReady = () => {
+    const vars = { playsinline: 1, rel: 0, modestbranding: 1 };
+    if (urlT) vars.start = Math.floor(urlT);
+    if (/^https?:/.test(location.protocol)) vars.origin = location.origin;
+    player = new YT.Player("yt", {
+      videoId: VID, width: "100%", height: "100%", playerVars: vars,
+      events: {
+        onReady: () => {
+          ready = true;
+          $(".vwrap .poster")?.remove();
+          player.getIframe().title = "Automating Analysis, Anand S, Cypher 2017 (YouTube)";
+          if (pending != null) { const t = pending; pending = null; startAt(t); }
+          else if (urlT) { body.classList.add("playing"); onTime(); showResume(urlT); }
+        },
+        onStateChange: (e) => {
+          if (e.data === 1) {
+            body.classList.add("playing");
+            hideResume();
+            if (body.classList.contains("dock-collapsed")) { body.classList.remove("dock-collapsed"); syncMin(); }
+            clearInterval(poll); poll = setInterval(() => { lastT = player.getCurrentTime(); onTime(); }, 300);
+          } else {
+            clearInterval(poll);
+            if (ready) { lastT = player.getCurrentTime() || lastT; onTime(); }
+          }
+        },
+      },
+    });
+  };
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+  const startAt = (t) => {
+    body.classList.add("playing");
+    lastT = t;
+    const s = state();
+    if (s === 1 || s === 2 || s === 3) player.seekTo(t, true);
+    else player.loadVideoById({ videoId: VID, startSeconds: t });
+    player.playVideo();
+    onTime();
+    setTimeout(() => { const s2 = state(); if (s2 !== 1 && s2 !== 3) showResume(t); }, 1800);
+  };
+  const ensureDockVisible = () => {
+    if (isNarrow()) { body.classList.remove("dock-collapsed"); syncMin(); return; }
+    const r = $("#dock").getBoundingClientRect();
+    if (r.top > innerHeight - 80 || r.bottom < 60) $("#room").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  };
+  const playAt = (t, { push = false, el = null } = {}) => {
+    if (push) {
+      const sec = el && el.closest(".chap");
+      history.pushState({ t }, "", buildUrl({ t, hash: sec ? sec.id : undefined }));
+      urlT = t;
+    }
+    ensureDockVisible();
+    if (ready) startAt(t); else { pending = t; lastT = t; onTime(); }
+    if (el) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+  };
+  resumeBtn.addEventListener("click", () => {
+    if (!ready) return;
+    const s = state();
+    if (s === 2 || s === 1) player.playVideo(); else startAt(resumeT);
+    hideResume();
+  });
+  const enhanceTs = (root = document) => {
+    $$("a.ts", root).forEach((a) => {
+      if (a.dataset.t) return;
+      const t = parseT(new URL(a.href, location.href).searchParams.get("t"));
+      a.dataset.t = t;
+      a.insertAdjacentHTML("afterbegin", '<i class="bi bi-play-fill" aria-hidden="true"></i>');
+      a.setAttribute("aria-label", `Play the video from ${a.textContent.trim()}`);
+    });
+  };
+  enhanceTs();
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a.ts, a.ts-chap");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    const t = a.classList.contains("ts-chap") ? CHAPTERS[+a.dataset.chap].t : +a.dataset.t;
+    const dlg = a.closest("dialog");
+    if (dlg) dlg.close();
+    playAt(t, { push: true, el: a.classList.contains("ts") && !dlg ? a : null });
+  });
+
+  // now-playing sync
+  const nowT = $("#now-t"), nowTitle = $("#now-title"), nowStory = $("#now-story");
+  let curChap = -2;
+  const onTime = () => {
+    const t = getT();
+    nowT.textContent = fmt(t);
+    const i = chapFor(t);
+    if (i === curChap) return;
+    curChap = i;
+    chapLinks.forEach((a, k) => { a.classList.toggle("is-now", k === i); if (k === i) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    if (i < 0) return;
+    const c = CHAPTERS[i];
+    nowTitle.textContent = c.title;
+    nowStory.innerHTML = `In the story: <a href="#${c.sec}">${esc(secTitle(c.sec))} ↓</a>`;
+    sections.forEach((s) => s.classList.toggle("is-now", s.id === c.sec));
+    const link = chapLinks[i], box = link.closest(".chapters");
+    if (box && box.scrollHeight > box.clientHeight) {
+      const lr = link.getBoundingClientRect(), br = box.getBoundingClientRect();
+      if (lr.top < br.top || lr.bottom > br.bottom) box.scrollTop += lr.top - br.top - box.clientHeight / 3;
+    }
+  };
+  if (urlT) onTime();
+  // story → chapter hints: mark the moments whose timestamps are on screen
+  const tsSeen = new Set();
+  let hintRaf = 0;
+  const tsIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? tsSeen.add(e.target) : tsSeen.delete(e.target)));
+    hintRaf ||= requestAnimationFrame(() => {
+      hintRaf = 0;
+      const idx = new Set([...tsSeen].map((a) => chapFor(+a.dataset.t)));
+      chapLinks.forEach((a, k) => a.classList.toggle("in-view", idx.has(k)));
+    });
+  });
+  $$("a.ts").filter((a) => !a.closest("dialog, .dock")).forEach((a) => tsIO.observe(a));
+  const shareBtn = $("#share-btn");
+  shareBtn.addEventListener("click", async () => {
+    const t = Math.floor(getT());
+    const sec = curChap >= 0 ? CHAPTERS[curChap].sec : "";
+    const u = new URL(location.href);
+    u.search = "?t=" + fmt(t); u.hash = sec ? "#" + sec : "";
+    const label = shareBtn.querySelector("span");
+    try { await navigator.clipboard.writeText(u.href.replace(/%3A/gi, ":")); label.textContent = `Copied ${fmt(t)}`; }
+    catch (e) { history.replaceState(history.state, "", u.pathname + u.search.replace(/%3A/gi, ":") + u.hash); label.textContent = "Link in address bar"; }
+    setTimeout(() => (label.textContent = "Share moment"), 2200);
+  });
+
+  // ---------- story ⇄ video focus (same iframe, CSS only) ----------
+  const modeBtn = $("#mode-btn"), modeLabel = $("#dock-mode-label");
+  const pickAnchor = () => {
+    const top = 80 + (isNarrow() && body.classList.contains("watch") ? cssVar("--dock-h") : 0);
+    return $$(".story .chap > *").find((el) => el.getBoundingClientRect().bottom > top);
+  };
+  const setMode = (watch, { replace = true } = {}) => {
+    if (body.classList.contains("watch") === watch) return;
+    const anchor = pickAnchor();
+    const before = anchor ? anchor.getBoundingClientRect().top : 0;
+    const storyVisible = $("#room").getBoundingClientRect().top < innerHeight * 0.5;
+    body.classList.toggle("watch", watch);
+    if (watch) body.classList.remove("dock-collapsed");
+    syncMin();
+    modeBtn.setAttribute("aria-pressed", String(watch));
+    modeBtn.innerHTML = watch
+      ? '<i class="bi bi-book" aria-hidden="true"></i> <span>Focus story</span>'
+      : '<i class="bi bi-arrows-angle-expand" aria-hidden="true"></i> <span>Focus video</span>';
+    modeLabel.textContent = watch ? "Video focus" : "Story focus";
+    if (replace) history.replaceState(history.state, "", buildUrl());
+    updateDockH();
+    // keep the paragraph the reader was on in place while the column resizes
+    if (anchor && storyVisible) {
+      const start = performance.now();
+      const keep = () => {
+        const d = anchor.getBoundingClientRect().top - before;
+        if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: "instant" });
+        if (performance.now() - start < 700) requestAnimationFrame(keep);
+      };
+      requestAnimationFrame(keep);
+    }
+  };
+  modeBtn.addEventListener("click", () => setMode(!body.classList.contains("watch")));
+  $("#hero-watch").addEventListener("click", (e) => {
+    e.preventDefault();
+    setMode(true);
+    $("#room").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  });
+  const updateDockH = () => {
+    const h = isNarrow() && body.classList.contains("watch") ? $("#dock").offsetHeight : 0;
+    document.documentElement.style.setProperty("--dock-h", h + "px");
+  };
+  new ResizeObserver(updateDockH).observe($("#dock"));
+  addEventListener("resize", updateDockH);
+  const minBtn = $("#min-btn");
+  function syncMin() {
+    const c = body.classList.contains("dock-collapsed");
+    minBtn.setAttribute("aria-expanded", String(!c));
+    minBtn.setAttribute("aria-label", c ? "Show the mini video" : "Hide the mini video");
+    minBtn.innerHTML = `<i class="bi ${c ? "bi-chevron-up" : "bi-chevron-down"}" aria-hidden="true"></i>`;
+  }
+  minBtn.addEventListener("click", () => { body.classList.toggle("dock-collapsed"); syncMin(); });
+  if (isNarrow() && !urlT) { body.classList.add("dock-collapsed"); syncMin(); }
+  if (urlState().view === "video") setMode(true, { replace: false });
+  if (urlT) showResume(urlT);
+
+  // ---------- history ----------
+  addEventListener("popstate", () => {
+    const { t, view } = urlState();
+    setMode(view === "video", { replace: false });
+    if (t != null && t !== urlT) {
+      lastT = t;
+      if (ready) { const s = state(); if (s === 1 || s === 2 || s === 3) player.seekTo(t, true); else player.cueVideoById({ videoId: VID, startSeconds: t }); }
+      onTime();
+      if (state() !== 1) showResume(t);
+    }
+    urlT = t;
+  });
+
+  // ---------- section jump nav ----------
+  const menu = $("#jump-menu"), backdrop = $("#jump-backdrop"), curBtn = $("#jump-cur"), curLabel = $("#jump-cur-label");
+  const groups = [];
+  sections.forEach((s) => {
+    const g = s.dataset.act;
+    if (!groups.length || groups[groups.length - 1].name !== g) groups.push({ name: g, items: [] });
+    groups[groups.length - 1].items.push(s);
+  });
+  menu.innerHTML = groups.map((g) => `<div class="jm-group">${g.name}</div><div class="jump-grid">${g.items.map((s) => {
+    const h = (s.querySelector("h2, h3")?.textContent || "").trim();
+    const same = h.replace(/\W/g, "").toLowerCase() === s.dataset.title.replace(/\W/g, "").toLowerCase();
+    return `<a href="#${s.id}" data-sec="${s.id}">${esc(s.dataset.title)}${same ? "" : `<small>${esc(h)}</small>`}</a>`;
+  }).join("")}</div>`).join("");
+  const openMenu = (open) => {
+    menu.classList.toggle("open", open); backdrop.classList.toggle("open", open);
+    curBtn.setAttribute("aria-expanded", String(open));
+    if (open) (menu.querySelector("a.is-cur") || menu.querySelector("a")).focus();
+    else if (menu.contains(document.activeElement)) curBtn.focus();
+  };
+  curBtn.addEventListener("click", () => openMenu(!menu.classList.contains("open")));
+  backdrop.addEventListener("click", () => openMenu(false));
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) openMenu(false); });
+  menu.addEventListener("keydown", (e) => { if (e.key === "Escape") openMenu(false); });
+  let curIdx = 0;
+  const goSec = (i) => {
+    i = Math.max(0, Math.min(sections.length - 1, i));
+    sections[i].scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    history.pushState(history.state, "", buildUrl({ hash: sections[i].id }));
+  };
+  $("#jump-prev").addEventListener("click", () => goSec(curIdx - 1));
+  $("#jump-next").addEventListener("click", () => goSec(curIdx + 1));
+  const progress = $("#progress"), jumpNav = $(".jump");
+  const onScroll = () => {
+    const line = innerHeight * 0.3 + cssVar("--dock-h");
+    let i = 0;
+    sections.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (i !== curIdx || !curLabel.dataset.init) {
+      curIdx = i; curLabel.dataset.init = 1;
+      curLabel.textContent = sections[i].dataset.title;
+      $$("a", menu).forEach((a) => a.classList.toggle("is-cur", a.dataset.sec === sections[i].id));
+      $("#jump-prev").disabled = i === 0;
+      $("#jump-next").disabled = i === sections.length - 1;
+    }
+    body.classList.toggle("on-hero", $("#room").getBoundingClientRect().top > innerHeight * 0.75);  // hides the idle mini video on phones
+    jumpNav.classList.toggle("on-hero", $("#room").getBoundingClientRect().top > innerHeight * 0.75 && !menu.classList.contains("open"));
+    const h = document.documentElement.scrollHeight - innerHeight;
+    progress.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + "%";
+  };
+  let ticking = false;
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { onScroll(); ticking = false; }); } }, { passive: true });
+  onScroll();
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea, select, dialog, [contenteditable]")) return;
+    if (e.key === "v" || e.key === "V") setMode(!body.classList.contains("watch"));
+    else if (e.key === "[") goSec(curIdx - 1);
+    else if (e.key === "]") goSec(curIdx + 1);
+  });
+
+  // ---------- popups: transcript and citations ----------
+  const pop = $("#pop"), popBody = $("#pop-body"), popTitle = $("#pop-title"), popSearch = $("#pop-search"), popQ = $("#pop-q"), popCount = $("#pop-count");
+  let popReturn = null;
+  const openPop = (title, html, { search = false } = {}) => {
+    popReturn = document.activeElement;
+    popTitle.textContent = title; popBody.innerHTML = html; enhanceTs(popBody);
+    popSearch.classList.toggle("on", search); popQ.value = ""; popCount.textContent = "";
+    pop.showModal(); popBody.scrollTop = 0;
+    if (search) popQ.focus();
+  };
+  pop.addEventListener("close", () => popReturn?.focus?.());
+  $("#pop-close").addEventListener("click", () => pop.close());
+  pop.addEventListener("click", (e) => { if (e.target === pop) pop.close(); });
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  popQ.addEventListener("input", () => {
+    const q = popQ.value.trim();
+    const blocks = $$(":scope > p, :scope > ul, :scope > ol", popBody).filter((b) => !b.classList.contains("intro"));
+    $$("mark", popBody).forEach((m) => m.replaceWith(m.textContent));
+    popBody.normalize();
+    let n = 0;
+    blocks.forEach((b) => {
+      const hit = !q || b.textContent.toLowerCase().includes(q.toLowerCase());
+      b.classList.toggle("hide", !hit);
+      if (!hit || !q) return;
+      n++;
+      const re = new RegExp(escRe(q), "gi");
+      const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+      const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach((node) => {
+        if (!re.test(node.nodeValue)) return; re.lastIndex = 0;
+        const span = document.createElement("span");
+        span.innerHTML = esc(node.nodeValue).replace(re, (m) => `<mark>${m}</mark>`);
+        node.replaceWith(...span.childNodes);
+      });
+    });
+    popCount.textContent = q ? `${n} passage${n === 1 ? "" : "s"}` : "";
+  });
+  let transcriptHtml = null;
+  document.addEventListener("click", async (e) => {
+    const a = e.target.closest("a[data-transcript]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (!transcriptHtml) {
+      try {
+        const res = await fetch("transcript.md");
+        if (!res.ok) throw new Error(res.status);
+        let md = await res.text();
+        md = md.replace(/<!--[\s\S]*?-->/g, "").replace(/^\s*# Transcript.*\n/, "")
+          .replace(/\[(\d{1,2}):(\d{2})\]/g, (m, a1, b1) => `<a class="ts" href="?t=${a1}:${b1}">${a1}:${b1}</a>`);
+        transcriptHtml = window.marked ? marked.parse(md) : md.split(/\n\n+/).map((p) => `<p>${p}</p>`).join("");
+        transcriptHtml = '<p class="intro">A machine transcript, corrected against other machine transcripts. It is not word-perfect: [square brackets] mark doubtful words. Times match the YouTube video. Tap one to play that moment.</p>' + transcriptHtml;
+      } catch (err) { location.href = a.href; return; }
+    }
+    openPop("Transcript", transcriptHtml, { search: true });
+  });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-pop]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    const tpl = document.getElementById(a.dataset.pop);
+    openPop(tpl.dataset.title, tpl.innerHTML);
+  });
+
+  // ---------- lightbox ----------
+  const lb = $("#lightbox"), lbImg = $("#lb-img"), lbCap = $("#lb-cap"), lbOpen = $("#lb-open");
+  let lbReturn = null;
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-lightbox]");
+    if (!el || e.metaKey || e.ctrlKey || e.button !== 0) return;
+    e.preventDefault();
+    const src = el.getAttribute("href");
+    const img = el.querySelector("img");
+    lbImg.src = src; lbImg.alt = img ? img.alt : (el.dataset.caption || "");
+    lbCap.textContent = el.dataset.caption || "";
+    lbOpen.href = src;
+    lbReturn = document.activeElement;
+    lb.showModal();
+    $("#lb-close").focus();
+  });
+  $("#lb-close").addEventListener("click", () => lb.close());
+  lb.addEventListener("click", (e) => { if (e.target === lb || e.target === lbImg) lb.close(); });
+  lb.addEventListener("close", () => lbReturn?.focus?.());
+
+
+  // ---------- lab 1: the program's minimum-group-size rule, on the 2011 file ----------
+  {
+    const D = JSON.parse($("#bar-data").textContent), bar = $("#bar"), out = $("#bar-n"), say = $("#bar-say"), board = $("#board");
+    const NAME = { Versus: "Opponent", Ground: "Ground", Country: "Team", Weekday: "Weekday", Player: "Batter", MatchDate: "Date" };
+    const head = board.querySelector(".bhead").outerHTML;
+    const SAY = [
+      "With no bar, the fastest “batter” is Johann Louw: one innings, 23 runs off seven balls. A single innings can't pass a test, so the batters still can't be ranked. This is why the program has a bar.",
+      "At 10, the batters are in, at 58%. The two rows above them rest on very little: the ground's 67% is Hove, on 15 innings, and the date's 108% is a single day.",
+      "At 20, some flukes have gone. Hong Kong still tops the opponents, on 35 innings.",
+      "At 50, the batter is twice as far ahead as anything else.",
+      "At 100, 152 batters are in and the batter is well ahead. The dates have gone: only one has 100 innings.",
+      "At 200, only 44 batters are left. Afridi still leads.",
+      "At 300, ten batters are left. Afridi, with 303 innings, only just gets in.",
+      "At 400 it's down to two batters, Jayasuriya and Tendulkar. They're too alike to tell apart, so the program drops the column.",
+      "At 1% of the data, the program ranks four columns. No batter and no date has enough innings to be compared.",
+      "At 1,000, Canada is out too, and the 16% goes with it. Now the ground leads. The ranking changes with the rule.",
+      "At 2,000, only three grounds are left, and the gap between them could be luck. The ground has gone the way of the batter.",
+    ];
+    const DAY = { Tue: "Tuesday" };
+    const draw = () => {
+      const i = +bar.value, n = D.T[i];
+      out.textContent = n.toLocaleString("en-IN");
+      bar.setAttribute("aria-valuetext", `${n} innings`);
+      const rows = Object.keys(NAME).map((k) => {
+        const r = D.c[k][i], ok = r.length > 1 && r[5] <= 0.01;
+        return { k, ok, lift: ok ? r[4] : -1, who: ok ? `${k === "Versus" ? "Against " : ""}${DAY[r[1]] || r[1]}: ${r[2]}` : r[0] < 2 ? "Did not bat" : "Gap could be luck", n: r[3] };
+      }).sort((a, b) => b.lift - a.lift);
+      board.innerHTML = head + rows.map((r, j) => `<div class="brow${r.ok ? "" : " dnb"}${j === 0 ? " top" : ""}"><span class="bn">${NAME[r.k]}</span><span class="bp">${r.ok ? `<b class="plate">+${Math.floor(r.lift + 0.5)}%</b>` : '<i class="hook"></i>'}</span><span class="bw">${esc(r.who)}</span></div>`).join("");
+      say.textContent = SAY[i];
+    };
+    bar.addEventListener("input", draw); draw();
+  }
+
+  // ---------- lab 2: shuffle the weekdays across whole match days ----------
+  {
+    const D = JSON.parse($("#shuffle-data").textContent), W = [...D.w].map(Number), DAYS = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
+    const svg = $("#sh-svg"), say = $("#sh-say");
+    const gap = (w) => {
+      const s = new Float64Array(7), n = new Float64Array(7);
+      w.forEach((d, i) => { s[d] += D.s[i]; n[d] += D.n[i]; });
+      let hi = 0, lo = 0; const a = [...s].map((x, i) => x / n[i]);
+      a.forEach((x, i) => { if (x > a[hi]) hi = i; if (x < a[lo]) lo = i; });
+      return { g: a[hi] - a[lo], hi, lo };
+    };
+    const real = gap(W).g, BW = 0.25, NB = 24, bins = new Array(NB).fill(0);
+    let runs = 0, over = 0, last = null;
+    const shuffle = () => {
+      const w = W.slice();
+      for (let i = w.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [w[i], w[j]] = [w[j], w[i]]; }
+      last = gap(w); runs++; if (last.g >= real) over++;
+      bins[Math.min(NB - 1, Math.floor(last.g / BW))]++;
+    };
+    const X = (g) => 20 + (g / (BW * NB)) * 680;
+    const draw = () => {
+      const top = Math.max(8, ...bins), H = 150, base = 205;
+      svg.innerHTML = `<line class="base" x1="20" x2="700" y1="${base}" y2="${base}"/>`
+        + bins.map((b, i) => b ? `<rect class="b${i * BW >= real - BW / 2 ? " over" : ""}" x="${X(i * BW) + 1}" width="${X(BW) - X(0) - 2}" y="${base - (b / top) * H}" height="${(b / top) * H}"/>` : "").join("")
+        + `<line class="rl" x1="${X(real)}" x2="${X(real)}" y1="34" y2="${base}"/><text class="rt" x="${X(real) + 8}" y="46">Real week: ${real.toFixed(1)}</text>`
+        + [0, 1, 2, 3, 4, 5].map((g) => `<text class="ax" x="${X(g)}" y="${base + 26}" text-anchor="middle">${g}</text>`).join("");
+      svg.setAttribute("aria-label", runs ? `${runs} shuffles. ${over} made a gap of ${real.toFixed(1)} or more.` : "No shuffles yet. The real gap is 3.1 runs per hundred balls.");
+      say.innerHTML = !runs ? "No shuffles yet. How many in a hundred do you think will match the real week?"
+        : runs === 1 || !draw.many ? `In that shuffle, ${DAYS[last.hi]} came out fastest and ${DAYS[last.lo]} slowest, ${last.g.toFixed(1)} apart. <strong>${over} of ${runs} shuffle${runs === 1 ? "" : "s"} matched or beat the real gap.</strong>`
+        : `<strong>${over} of ${runs.toLocaleString("en-IN")} shuffles matched or beat the real gap: ${(100 * over / runs).toFixed(over && over / runs < 0.1 ? 1 : 0)}%.</strong> The usual cut-off for “significant” is 5%, and the program's own is 1%.`;
+    };
+    $("#sh-1").addEventListener("click", () => { shuffle(); draw.many = false; draw(); });
+    $("#sh-100").addEventListener("click", () => { for (let i = 0; i < 100; i++) shuffle(); draw.many = true; draw(); });
+    $("#sh-0").addEventListener("click", () => { bins.fill(0); runs = over = 0; last = null; draw(); });
+    draw();
+  }
+})();
+</script>
+</body>
+</html>
